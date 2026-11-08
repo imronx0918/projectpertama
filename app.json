@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Kita",
+    "slug": "kita",
+    "scheme": "kita",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "backgroundColor": "#FDFBF7",
+    "android": {
+      "package": "com.imron.kita",
+      "googleServicesFile": "./google-services.json",
+      "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_PHONE_CALL",
+        "android.permission.FOREGROUND_SERVICE_CAMERA",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.CALL_PHONE",
+        "android.permission.MANAGE_OWN_CALLS"
+      ]
+    },
+    "plugins": [
+      "expo-dev-client",
+      "expo-font",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Kita butuh kamera supaya kalian bisa saling tatap 💞",
+          "microphonePermission": "Kita butuh mikrofon supaya suaramu sampai ke dia 🎙️"
+        }
+      ],
+      "@config-plugins/react-native-callkeep",
+      [
+        "expo-image-picker",
+        { "photosPermission": "Pilih foto untuk dikirim ke pasanganmu 📷" }
+      ]
+    ]
+  }
+}
