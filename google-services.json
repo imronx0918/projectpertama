@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "648069077700",
+    "project_id": "kita-project1",
+    "storage_bucket": "kita-project1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:648069077700:android:df38a059988e3a4bd1c791",
+        "android_client_info": {
+          "package_name": "com.imron.kita"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-YsXp61rlYm7lDMfZfOGlmsIwx2iipOU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
