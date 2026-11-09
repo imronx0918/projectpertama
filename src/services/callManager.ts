@@ -8,9 +8,10 @@ import {
 } from 'react-native-webrtc';
 import InCallManager from 'react-native-incall-manager';
 import * as Crypto from 'expo-crypto';
-import { PROFILES, partnerOf, type PartnerId } from '@/config/couple';
+import { partnerOf, type PartnerId } from '@/config/couple';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useCallStore, type CallKind, type EndReason } from '@/store/useCallStore';
+import { getProfile } from '@/store/useProfileStore';
 import { getIceServers } from './iceServers';
 import { cancelIncomingCall, startOngoingCall, stopOngoingCall } from './callNotifications';
 import {
@@ -374,4 +375,4 @@ export function watchIncomingCalls(who: PartnerId) {
   });
 }
 
-export const callerName = (id: PartnerId) => PROFILES[id].nickname;
+export const callerName = (id: PartnerId) => getProfile(id).nickname;

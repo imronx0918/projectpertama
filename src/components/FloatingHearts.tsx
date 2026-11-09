@@ -1,5 +1,5 @@
 import React, { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -33,6 +33,10 @@ export interface HeartsBurstOptions {
   /** Lebar sebaran horizontal (px). Default: 85% lebar layar */
   spread?: number;
   colors?: string[];
+  /** Emoji partikel (mis. ['⭐','✨']). Kosong = hati Lottie */
+  glyphs?: string[];
+  /** 'up' = naik dari bawah (default), 'down' = berjatuhan dari atas */
+  direction?: 'up' | 'down';
 }
 
 export interface FloatingHeartsHandle {
@@ -52,6 +56,8 @@ interface Particle {
   tilt: number;
   color: string;
   speed: number;
+  glyph?: string;
+  dir: 1 | -1;
 }
 
 const DEFAULT_COLORS = ['#FFD1DC', '#F48FB1', '#E8618C', '#FFB3C6', '#CDB4DB', '#F9A8C9'];
@@ -79,7 +85,7 @@ const HeartParticle = memo(function HeartParticle({ p }: { p: Particle }) {
       opacity: interpolate(t, [0, 0.06, 0.7, 1], [0, 1, 0.95, 0]),
       transform: [
         { translateX: Math.sin(t * Math.PI * p.waves) * p.sway },
-        { translateY: -t * p.travel },
+        { translateY: -t * p.travel * p.dir },
         { scale: interpolate(t, [0, 0.12, 0.35, 1], [0.35, 1.12, 1, 0.7]) },
         { rotate: `${Math.sin(t * Math.PI * 2) * p.tilt}deg` },
       ],
@@ -95,14 +101,18 @@ const HeartParticle = memo(function HeartParticle({ p }: { p: Particle }) {
         style,
       ]}
     >
-      <LottieView
-        source={heartAnimation}
-        autoPlay
-        loop={false}
-        speed={p.speed}
-        style={styles.fill}
-        colorFilters={[{ keypath: 'heart', color: p.color }]}
-      />
+      {p.glyph ? (
+        <Text style={{ fontSize: p.size * 0.82, lineHeight: p.size, textAlign: 'center' }}>{p.glyph}</Text>
+      ) : (
+        <LottieView
+          source={heartAnimation}
+          autoPlay
+          loop={false}
+          speed={p.speed}
+          style={styles.fill}
+          colorFilters={[{ keypath: 'heart', color: p.color }]}
+        />
+      )}
     </Animated.View>
   );
 });
@@ -125,16 +135,24 @@ export const FloatingHearts = forwardRef<FloatingHeartsHandle>(function Floating
       originY = height - 96,
       spread = width * 0.85,
       colors = DEFAULT_COLORS,
+      glyphs = [],
+      direction = 'up',
     }: HeartsBurstOptions = {}) => {
+      const down = direction === 'down';
       const fresh: Particle[] = Array.from({ length: count }, (_, i) => {
         const size = rand(20, 48);
+        // Berjatuhan: mulai tersebar di atas layar, jatuh melewati batas bawah
+        const startY = down ? rand(-80, height * 0.15) : originY + rand(-12, 24);
         return {
           key: `h${seq.current++}`,
-          x: Math.min(width - size / 2, Math.max(size / 2, originX + triangular() * (spread / 2))),
-          y: originY + rand(-12, 24),
+          x: down
+            ? rand(size / 2, width - size / 2)
+            : Math.min(width - size / 2, Math.max(size / 2, originX + triangular() * (spread / 2))),
+          y: startY,
           size,
-          // terbang melewati batas atas layar
-          travel: originY + rand(80, 220),
+          travel: down ? height - startY + rand(60, 160) : originY + rand(80, 220),
+          dir: down ? -1 : 1,
+          glyph: glyphs.length ? pick(glyphs) : undefined,
           // hati kecil terbang lebih lambat → ilusi kedalaman (parallax)
           duration: rand(2300, 3600) + (48 - size) * 25,
           // gelombang: 4 hati pertama keluar seketika, sisanya menyusul
@@ -142,7 +160,7 @@ export const FloatingHearts = forwardRef<FloatingHeartsHandle>(function Floating
           sway: rand(10, 38) * (Math.random() > 0.5 ? 1 : -1),
           waves: rand(1.5, 3.5),
           tilt: rand(8, 22),
-          color: pick(colors),
+          color: pick(colors.length ? colors : DEFAULT_COLORS),
           speed: rand(0.8, 1.25),
         };
       });

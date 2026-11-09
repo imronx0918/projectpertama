@@ -14,6 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { PIN_LENGTH, PROFILES, type PartnerId } from '@/config/couple';
+import { useProfile } from '@/store/useProfileStore';
 import { BreathingGradient } from '@/components/BreathingGradient';
 import { GradientAvatar } from '@/components/GradientAvatar';
 import { haptic } from '@/lib/haptics';
@@ -133,7 +134,7 @@ export default function LoginScreen() {
 }
 
 function WhoCard({ id, selected, dimmed, onPress }: { id: PartnerId; selected: boolean; dimmed: boolean; onPress: () => void }) {
-  const p = PROFILES[id];
+  const p = useProfile(id);
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: withTiming(dimmed ? 0.5 : 1) }));
 

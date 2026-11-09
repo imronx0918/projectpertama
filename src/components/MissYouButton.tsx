@@ -16,6 +16,8 @@ import { alpha, gradients, motion, palette } from '@/theme/tokens';
 
 interface Props {
   onPress: () => void;
+  /** Tekan lama → buka baki emote */
+  onLongPress?: () => void;
   size?: number;
   style?: StyleProp<ViewStyle>;
 }
@@ -24,7 +26,7 @@ interface Props {
  * Tombol "Miss You" 💗 — idle-nya berdetak pelan seperti jantung (lub-dub, jeda),
  * saat ditekan: squish → pop membesar → kembali. Haptic & hati terbang di-handle parent.
  */
-export function MissYouButton({ onPress, size = 58, style }: Props) {
+export function MissYouButton({ onPress, onLongPress, size = 58, style }: Props) {
   const beat = useSharedValue(1);
   const press = useSharedValue(1);
   const halo = useSharedValue(0);
@@ -63,6 +65,8 @@ export function MissYouButton({ onPress, size = 58, style }: Props) {
           press.value = withSequence(withSpring(1.22, { damping: 6, stiffness: 260 }), withSpring(1, motion.spring));
         }}
         onPress={onPress}
+        onLongPress={onLongPress}
+        delayLongPress={320}
       >
         <View style={{ width: size, height: size }} className="items-center justify-center">
           <Animated.View

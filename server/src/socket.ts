@@ -1,12 +1,46 @@
 import type { Server, Socket } from 'socket.io';
 import { config, partnerOf, type UserId } from './config';
 import { verifyToken } from './auth';
-import { calls, messages, users, type Call, type CallStatus, type MessageType } from './db';
+import { calls, messages, users, type Call, type CallStatus, type Message, type MessageType } from './db';
 import { sendPush } from './push';
 
 const RING_MS = 45_000;
 const FINAL: ReadonlySet<CallStatus> = new Set(['rejected', 'ended', 'missed']);
 const room = (u: UserId) => `user:${u}`;
+
+/** Emote yang dikenal server (kunci sama dengan src/config/emotes.ts di app) */
+const EMOTES: Record<string, string> = {
+  hug: '🤗 Mengirim pelukan hangat',
+  kiss: '😘 Mengirim ciuman',
+  night: '🌙 Selamat tidur, mimpi indah ya',
+  cheer: '💪 Semangat ya, sayang!',
+  sorry: '🥺 Maafin aku ya…',
+};
+const NICK_MAX = 24;
+
+/** Nama panggilan terkini: dari database (hasil persetujuan) atau bawaan .env */
+const nick = (u: UserId) => users.get(u)?.nickname || config.nicknames[u];
+const profiles = () => ({
+  imron: { nickname: nick('imron') },
+  rofiatul: { nickname: nick('rofiatul') },
+});
+
+function pushBody(m: Message): string {
+  switch (m.type) {
+    case 'image':
+      return '📷 Mengirim foto';
+    case 'love':
+      return '💗 Lagi kangen banget sama kamu';
+    case 'emote':
+      return EMOTES[m.meta?.emote ?? ''] ?? '💞';
+    case 'nickname':
+      return m.meta?.target === m.senderId
+        ? `💌 Ingin dipanggil "${m.meta?.nickname}" — setuju?`
+        : `💌 Ingin memanggilmu "${m.meta?.nickname}" — setuju?`;
+    default:
+      return (m.text ?? '').slice(0, 140);
+  }
+}
 
 type Ack<T = unknown> = (res: T) => void;
 const safeAck = <T>(ack: unknown): Ack<T> => (typeof ack === 'function' ? (ack as Ack<T>) : () => undefined);
@@ -79,6 +113,9 @@ export function registerSocket(io: Server) {
     setPresence(me, socket.id, true);
 
     socket.emit('room:state', { partnerLastReadAt: users.get(partner)?.last_read ?? 0 });
+    socket.emit('profiles', profiles());
+    // Status permintaan nama bisa berubah setelah pesannya dibuat → kirim ulang yang 30 hari terakhir
+    for (const m of messages.recentNicknameRequests(Date.now() - 30 * 86_400_000)) socket.emit('message:new', m);
     // App baru dibuka karena push panggilan → langsung serahkan panggilan yang masih berdering
     for (const c of calls.ringingFor(me, Date.now() - RING_MS)) socket.emit('call:incoming', c);
 
@@ -94,10 +131,13 @@ export function registerSocket(io: Server) {
     socket.on('message:send', (m: Record<string, unknown>, ack) => {
       const reply = safeAck<{ ok: boolean; message?: unknown }>(ack);
       const type = m?.type as MessageType;
+      const meta = (m?.meta ?? {}) as Record<string, unknown>;
+      const emote = typeof meta.emote === 'string' ? meta.emote : '';
       const valid =
         typeof m?.id === 'string' &&
         m.id.length <= 64 &&
         (type === 'love' ||
+          (type === 'emote' && emote in EMOTES) ||
           (type === 'text' && typeof m.text === 'string' && m.text.trim().length > 0 && m.text.length <= 4000) ||
           (type === 'image' && typeof m.imageUrl === 'string' && m.imageUrl.startsWith('/media/')));
       if (!valid) return reply({ ok: false });
@@ -110,16 +150,68 @@ export function registerSocket(io: Server) {
         imageUrl: type === 'image' ? (m.imageUrl as string) : undefined,
         width: typeof m.width === 'number' ? m.width : undefined,
         height: typeof m.height === 'number' ? m.height : undefined,
+        meta: type === 'emote' ? { emote } : undefined,
       });
       reply({ ok: true, message });
       if (!created) return; // kiriman ulang (reconnect) — sudah pernah disebarkan
 
       io.to(room(partner)).emit('message:new', message);
+      notifyPartner(message);
+    });
+
+    function notifyPartner(message: Message) {
+      if (isActive(partner)) return;
+      void sendPush(partner, {
+        notification: { title: nick(me), body: pushBody(message) },
+        android: { priority: 'high', notification: { channelId: 'chat', color: '#F48FB1', tag: 'kita-chat' } },
+      });
+    }
+
+    // ───────────── Nama panggilan (butuh persetujuan pasangan) ─────────────
+
+    /** target = nama siapa yang diubah (diri sendiri atau pasangan). Yang menyetujui selalu pasangan. */
+    socket.on('nickname:request', (p: { id?: string; target?: UserId; nickname?: string }, ack) => {
+      const reply = safeAck<{ ok: boolean; message?: Message; error?: string }>(ack);
+      const nickname = typeof p?.nickname === 'string' ? p.nickname.trim().replace(/\s+/g, ' ') : '';
+      if (typeof p?.id !== 'string' || p.id.length > 64 || (p.target !== me && p.target !== partner)) {
+        return reply({ ok: false, error: 'bad-request' });
+      }
+      if (!nickname || nickname.length > NICK_MAX) return reply({ ok: false, error: 'bad-nickname' });
+      if (nickname === nick(p.target)) return reply({ ok: false, error: 'same-nickname' });
+
+      const { message, created } = messages.insert({
+        id: p.id,
+        senderId: me,
+        type: 'nickname',
+        meta: { target: p.target, nickname, previous: nick(p.target), status: 'pending' },
+      });
+      reply({ ok: true, message });
+      if (!created) return;
+      io.to(room(partner)).emit('message:new', message);
+      notifyPartner(message);
+    });
+
+    socket.on('nickname:respond', (p: { id?: string; approve?: boolean }, ack) => {
+      const reply = safeAck<{ ok: boolean }>(ack);
+      const m = messages.get(String(p?.id));
+      // Hanya pasangan dari si peminta yang boleh memutuskan, dan hanya sekali
+      if (!m || m.type !== 'nickname' || m.senderId === me || m.meta?.status !== 'pending' || !m.meta.target) {
+        return reply({ ok: false });
+      }
+      const meta = { ...m.meta, status: p.approve ? ('approved' as const) : ('rejected' as const) };
+      messages.setMeta(m.id, meta);
+      if (p.approve && meta.nickname) users.setNickname(meta.target!, meta.nickname);
+      reply({ ok: true });
+
+      const updated = messages.get(m.id)!;
+      io.to(room(me)).to(room(partner)).emit('message:new', updated); // klien meng-upsert berdasarkan id
+      if (p.approve) io.to(room(me)).to(room(partner)).emit('profiles', profiles());
       if (!isActive(partner)) {
-        const body =
-          type === 'image' ? '📷 Mengirim foto' : type === 'love' ? '💗 Lagi kangen banget sama kamu' : message.text!.slice(0, 140);
         void sendPush(partner, {
-          notification: { title: config.nicknames[me], body },
+          notification: {
+            title: nick(me),
+            body: p.approve ? `🎉 Setuju! Sekarang "${meta.nickname}"` : `Belum setuju dengan nama "${meta.nickname}" 🙈`,
+          },
           android: { priority: 'high', notification: { channelId: 'chat', color: '#F48FB1', tag: 'kita-chat' } },
         });
       }
@@ -152,7 +244,7 @@ export function registerSocket(io: Server) {
 
       io.to(room(partner)).emit('call:incoming', calls.get(c.id));
       void sendPush(partner, {
-        data: { type: 'incoming_call', callId: c.id, kind: c.kind, callerName: config.nicknames[me] },
+        data: { type: 'incoming_call', callId: c.id, kind: c.kind, callerName: nick(me) },
         android: { priority: 'high', ttl: 30_000 },
       });
 

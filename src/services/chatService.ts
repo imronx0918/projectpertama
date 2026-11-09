@@ -1,5 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import type { PartnerId } from '@/config/couple';
+import type { EmoteKey } from '@/config/emotes';
+import { useProfileStore } from '@/store/useProfileStore';
 import { api } from '@/lib/api';
 import { getSocket, request } from '@/lib/socket';
 import { useChatStore } from '@/store/useChatStore';
@@ -24,6 +26,7 @@ async function deliver(m: Message) {
       imageUrl: m.imageUrl,
       width: m.width,
       height: m.height,
+      meta: m.meta,
     });
     if (res.ok && res.message) {
       store().upsertMessages([res.message]);
@@ -59,6 +62,8 @@ export function attachChat() {
   const onTyping = ({ on }: { on: boolean }) => store().setRoom({ partnerTypingPing: on ? Date.now() : null });
   const onRead = ({ at }: { at: number }) => store().setRoom({ partnerLastReadAt: at });
   const onState = ({ partnerLastReadAt }: { partnerLastReadAt: number }) => store().setRoom({ partnerLastReadAt });
+  const onProfiles = (p: Record<PartnerId, { nickname?: string }>) =>
+    useProfileStore.getState().setNicknames({ imron: p.imron?.nickname, rofiatul: p.rofiatul?.nickname });
   const onConnect = () => {
     void syncMissed();
     flushOutbox();
@@ -68,6 +73,7 @@ export function attachChat() {
   s.on('room:typing', onTyping);
   s.on('room:read', onRead);
   s.on('room:state', onState);
+  s.on('profiles', onProfiles);
   s.on('connect', onConnect);
   if (s.connected) onConnect();
 
@@ -76,6 +82,7 @@ export function attachChat() {
     s.off('room:typing', onTyping);
     s.off('room:read', onRead);
     s.off('room:state', onState);
+    s.off('profiles', onProfiles);
     s.off('connect', onConnect);
   };
 }
@@ -91,6 +98,38 @@ export const sendText = (me: PartnerId, text: string) =>
   queue({ id: Crypto.randomUUID(), senderId: me, type: 'text', text });
 
 export const sendLove = (me: PartnerId) => queue({ id: Crypto.randomUUID(), senderId: me, type: 'love' });
+
+/** "Kangen" tetap tipe 'love' (kompatibel dengan pesan lama); emote lain bertipe 'emote'. */
+export const sendEmote = (me: PartnerId, emote: EmoteKey) =>
+  emote === 'love'
+    ? sendLove(me)
+    : queue({ id: Crypto.randomUUID(), senderId: me, type: 'emote', meta: { emote } });
+
+export type NicknameError = 'bad-nickname' | 'same-nickname' | 'offline' | 'bad-request';
+
+/** Minta ganti nama panggilan (milik sendiri atau pasangan) — berlaku setelah pasangan setuju. */
+export async function requestNickname(target: PartnerId, nickname: string): Promise<NicknameError | null> {
+  try {
+    const res = await request<{ ok: boolean; message?: Message; error?: NicknameError }>('nickname:request', {
+      id: Crypto.randomUUID(),
+      target,
+      nickname,
+    });
+    if (res.ok && res.message) store().upsertMessages([res.message]);
+    return res.ok ? null : (res.error ?? 'bad-request');
+  } catch {
+    return 'offline';
+  }
+}
+
+export async function respondNickname(id: string, approve: boolean) {
+  try {
+    const res = await request<{ ok: boolean }>('nickname:respond', { id, approve });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 export async function sendImage(
   me: PartnerId,

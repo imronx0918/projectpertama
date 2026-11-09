@@ -19,7 +19,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { PROFILES, partnerOf, type PartnerId, type Profile } from '@/config/couple';
+import { partnerOf, type PartnerId, type Profile } from '@/config/couple';
+import { useProfile } from '@/store/useProfileStore';
 import { BreathingGradient } from '@/components/BreathingGradient';
 import { GlowButton } from '@/components/GlowButton';
 import { GradientAvatar } from '@/components/GradientAvatar';
@@ -56,7 +57,8 @@ const END_COPY: Record<EndReason, string> = {
 
 export default function CallScreen() {
   const me = useAuthStore((s) => s.me) as PartnerId;
-  const partner = PROFILES[partnerOf(me)];
+  const partner = useProfile(partnerOf(me));
+  const mine = useProfile(me);
   const insets = useSafeAreaInsets();
 
   const status = useCallStore((s) => s.status);
@@ -148,7 +150,7 @@ export default function CallScreen() {
 
       {/* ── Lapisan 4: PiP kamera sendiri, bisa digeser & menempel ke sudut ── */}
       {isVideo && localStream && (status === 'connected' || status === 'connecting') && (
-        <DraggablePip stream={localStream} camOn={camOn} me={PROFILES[me]} topInset={insets.top} bottomInset={insets.bottom} />
+        <DraggablePip stream={localStream} camOn={camOn} me={mine} topInset={insets.top} bottomInset={insets.bottom} />
       )}
     </Animated.View>
   );

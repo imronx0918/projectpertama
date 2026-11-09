@@ -41,9 +41,27 @@ db.exec(`
   );
 `);
 
+// Migrasi kecil (aman dijalankan berulang): kolom baru untuk emote & nama panggilan
+function addColumn(table: string, column: string, type: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+}
+addColumn('messages', 'meta', 'TEXT');
+addColumn('users', 'nickname', 'TEXT');
+
 // ───────────── Messages ─────────────
 
-export type MessageType = 'text' | 'image' | 'love';
+export type MessageType = 'text' | 'image' | 'love' | 'emote' | 'nickname';
+export type NicknameStatus = 'pending' | 'approved' | 'rejected';
+export interface MessageMeta {
+  /** type 'emote' */
+  emote?: string;
+  /** type 'nickname': nama siapa yang diubah, menjadi apa, statusnya */
+  target?: UserId;
+  nickname?: string;
+  previous?: string;
+  status?: NicknameStatus;
+}
 export interface Message {
   id: string;
   senderId: UserId;
@@ -52,6 +70,7 @@ export interface Message {
   imageUrl?: string;
   width?: number;
   height?: number;
+  meta?: MessageMeta;
   createdAt: number;
 }
 interface MessageRow {
@@ -62,6 +81,7 @@ interface MessageRow {
   image_url: string | null;
   width: number | null;
   height: number | null;
+  meta: string | null;
   created_at: number;
 }
 const toMessage = (r: MessageRow): Message => ({
@@ -72,12 +92,17 @@ const toMessage = (r: MessageRow): Message => ({
   imageUrl: r.image_url ?? undefined,
   width: r.width ?? undefined,
   height: r.height ?? undefined,
+  meta: r.meta ? JSON.parse(r.meta) : undefined,
   createdAt: r.created_at,
 });
 
 const qInsertMessage = db.prepare(
-  `INSERT OR IGNORE INTO messages (id, sender_id, type, text, image_url, width, height, created_at)
-   VALUES (@id, @senderId, @type, @text, @imageUrl, @width, @height, @createdAt)`,
+  `INSERT OR IGNORE INTO messages (id, sender_id, type, text, image_url, width, height, meta, created_at)
+   VALUES (@id, @senderId, @type, @text, @imageUrl, @width, @height, @meta, @createdAt)`,
+);
+const qSetMeta = db.prepare('UPDATE messages SET meta = ? WHERE id = ?');
+const qRecentNickname = db.prepare<[number], MessageRow>(
+  "SELECT * FROM messages WHERE type = 'nickname' AND created_at > ? ORDER BY created_at ASC",
 );
 const qGetMessage = db.prepare<[string], MessageRow>('SELECT * FROM messages WHERE id = ?');
 const qSince = db.prepare<[number, number], MessageRow>(
@@ -99,6 +124,7 @@ export const messages = {
       imageUrl: m.imageUrl ?? null,
       width: m.width ?? null,
       height: m.height ?? null,
+      meta: m.meta ? JSON.stringify(m.meta) : null,
       createdAt: Date.now(),
     });
     return { message: toMessage(qGetMessage.get(m.id)!), created: res.changes > 0 };
@@ -106,6 +132,13 @@ export const messages = {
   since: (ts: number, limit = 500) => qSince.all(ts, limit).map(toMessage),
   latest: (limit = 150) => qLatest.all(limit).map(toMessage),
   before: (ts: number, limit = 50) => qBefore.all(ts, limit).map(toMessage),
+  get(id: string): Message | undefined {
+    const r = qGetMessage.get(id);
+    return r ? toMessage(r) : undefined;
+  },
+  setMeta: (id: string, meta: MessageMeta) => qSetMeta.run(JSON.stringify(meta), id),
+  /** Permintaan nama terbaru — dikirim ulang saat tersambung agar statusnya selalu mutakhir */
+  recentNicknameRequests: (since: number) => qRecentNickname.all(since).map(toMessage),
 };
 
 // ───────────── Users ─────────────
@@ -114,17 +147,20 @@ interface UserRow {
   id: UserId;
   last_read: number;
   fcm_token: string | null;
+  nickname: string | null;
 }
 const qGetUser = db.prepare<[string], UserRow>('SELECT * FROM users WHERE id = ?');
 const qSetToken = db.prepare('UPDATE users SET fcm_token = ? WHERE id = ?');
 const qClearToken = db.prepare('UPDATE users SET fcm_token = NULL WHERE fcm_token = ?');
 const qSetRead = db.prepare('UPDATE users SET last_read = ? WHERE id = ?');
+const qSetNickname = db.prepare('UPDATE users SET nickname = ? WHERE id = ?');
 
 export const users = {
   get: (id: UserId) => qGetUser.get(id),
   setToken: (id: UserId, token: string) => qSetToken.run(token, id),
   clearToken: (token: string) => qClearToken.run(token),
   setLastRead: (id: UserId, ts: number) => qSetRead.run(ts, id),
+  setNickname: (id: UserId, nickname: string) => qSetNickname.run(nickname, id),
 };
 
 // ───────────── Calls ─────────────

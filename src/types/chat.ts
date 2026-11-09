@@ -1,6 +1,17 @@
 import type { PartnerId } from '@/config/couple';
 
-export type MessageType = 'text' | 'image' | 'love';
+export type MessageType = 'text' | 'image' | 'love' | 'emote' | 'nickname';
+export type NicknameStatus = 'pending' | 'approved' | 'rejected';
+
+export interface MessageMeta {
+  /** type 'emote' */
+  emote?: string;
+  /** type 'nickname': nama siapa yang diubah, menjadi apa, dan statusnya */
+  target?: PartnerId;
+  nickname?: string;
+  previous?: string;
+  status?: NicknameStatus;
+}
 
 export interface Message {
   id: string;
@@ -12,6 +23,7 @@ export interface Message {
   localUri?: string;
   width?: number;
   height?: number;
+  meta?: MessageMeta;
   createdAt: number;
   /** true = belum dikonfirmasi server (masih di outbox) */
   pending?: boolean;
