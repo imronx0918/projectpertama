@@ -49,6 +49,12 @@
           "photosPermission": "Pilih foto untuk dikirim ke pasanganmu 📷"
         }
       ]
-    ]
+    ],
+    "owner": "imronx0918",
+    "extra": {
+      "eas": {
+        "projectId": "7722314c-5896-45e2-a16f-df275dd6d9df"
+      }
+    }
   }
 }
