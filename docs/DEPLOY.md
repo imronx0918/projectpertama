@@ -208,16 +208,19 @@ cp .env.example .env
 ```
 Ganti juga `https://kita.domainmu.com` di **`eas.json`** (3 tempat) dengan domainmu.
 
-### 6.2 Daftarkan `google-services.json` ke EAS
-File ini di-*gitignore*, jadi EAS menerimanya sebagai file rahasia (`app.config.js` sudah siap membacanya):
+### 6.2 `google-services.json`
+File ini **sudah ada di repo** (proyek Firebase `kita-project1`), jadi EAS otomatis memakainya. Tidak ada langkah tambahan.
 ```bash
 npm install
 npm i -g eas-cli
 eas login
 eas init
-eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json \
-  --environment development --environment preview --environment production --visibility secret
 ```
+> Isi file ini bukan rahasia besar (setiap APK Android memang membawanya). Kalau repo-mu **publik**, batasi
+> API key-nya di Google Cloud Console → *APIs & Services → Credentials* → pilih *Android apps* →
+> package `com.imron.kita` + SHA-1 dari `eas credentials`.
+>
+> Yang **benar-benar rahasia** adalah *service account* (Bagian 1 langkah 3): file itu hanya boleh ada di VPS.
 
 ### 6.3 Build dev client (untuk mencoba & mengembangkan)
 ```bash

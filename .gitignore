@@ -4,7 +4,6 @@ dist/
 android/
 ios/
 *.keystore
-google-services.json
 GoogleService-Info.plist
 functions/lib/
 functions/node_modules/
