@@ -1,0 +1,22 @@
+# /etc/systemd/system/kita.service
+[Unit]
+Description=Kita server (chat + signaling)
+After=network.target
+
+[Service]
+Type=simple
+User=kita
+WorkingDirectory=/opt/kita/server
+ExecStart=/usr/bin/node --env-file=/opt/kita/server/.env dist/index.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+# Pengamanan dasar
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/kita/server/data
+
+[Install]
+WantedBy=multi-user.target

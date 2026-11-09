@@ -286,7 +286,7 @@ function Composer({ me, partnerNickname, onMissYou }: { me: PartnerId; partnerNi
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.72 });
     const asset = res.assets?.[0];
     if (res.canceled || !asset) return;
-    void sendImage(me, { uri: asset.uri, width: asset.width, height: asset.height });
+    void sendImage(me, { uri: asset.uri, width: asset.width, height: asset.height, mimeType: asset.mimeType });
   };
 
   return (

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { withSpring, withTiming, type EntryAnimationsValues } from 'react-native-reanimated';
 import { PROFILES } from '@/config/couple';
+import { mediaSource } from '@/lib/api';
 import { formatTime } from '@/lib/format';
 import { alpha, palette } from '@/theme/tokens';
 import type { Message, ReadState } from '@/types/chat';
@@ -115,7 +116,7 @@ function ImageBubble({ message, isMine, readState, tailClass }: { message: Messa
     // Bingkai putih tebal ala polaroid — terasa seperti foto kenangan, bukan lampiran file
     <View className={`rounded-3xl bg-white p-1.5 ${tailClass}`} style={{ boxShadow: '0px 10px 26px rgba(59,63,92,0.12)' }}>
       <Image
-        source={message.imageUrl ? { uri: message.imageUrl } : { uri: message.localUri }}
+        source={mediaSource(message.imageUrl) ?? { uri: message.localUri }}
         placeholder={message.localUri ? { uri: message.localUri } : undefined}
         style={{ width: W, height: W * ratio, borderRadius: 20 }}
         contentFit="cover"

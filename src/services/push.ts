@@ -1,21 +1,19 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import { getToken, onTokenRefresh } from '@react-native-firebase/messaging';
-import { doc, serverTimestamp, setDoc } from '@react-native-firebase/firestore';
-import { db, messaging } from '@/lib/firebase';
-import type { PartnerId } from '@/config/couple';
+import { api } from '@/lib/api';
+import { messaging } from '@/lib/firebase';
 
-const saveToken = (me: PartnerId, fcmToken: string) =>
-  setDoc(doc(db, 'users', me), { fcmToken, updatedAt: serverTimestamp() }, { merge: true });
+const saveToken = (token: string) => api('/push-token', { method: 'POST', json: { token } }).catch(() => undefined);
 
-/** Simpan FCM token di users/{me} → Cloud Function tahu ke HP mana harus "membangunkan". */
-export async function registerPushToken(me: PartnerId) {
+/** Kirim FCM token ke server-mu → server tahu ke HP mana harus "membangunkan". */
+export async function registerPushToken() {
   if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {
     await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
   }
   try {
-    await saveToken(me, await getToken(messaging));
+    await saveToken(await getToken(messaging));
   } catch (e) {
     console.warn('[push] token', e);
   }
-  return onTokenRefresh(messaging, (t) => void saveToken(me, t));
+  return onTokenRefresh(messaging, (t) => void saveToken(t));
 }

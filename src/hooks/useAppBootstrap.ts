@@ -1,45 +1,44 @@
 import { useEffect } from 'react';
-import { onAuthStateChanged } from '@react-native-firebase/auth';
-import { auth } from '@/lib/firebase';
-import { profileByEmail } from '@/config/couple';
+import { AppState } from 'react-native';
+import { connectSocket, disconnectSocket, getSocket } from '@/lib/socket';
 import { useAuthStore } from '@/store/useAuthStore';
 import { prefetchIceServers } from '@/services/iceServers';
 import { registerPushToken } from '@/services/push';
 import { registerCallKeepEvents, setupCallKeep } from '@/services/callkeep';
+import { signOut } from '@/services/auth';
 import { answerFromNative, endFromNative, watchIncomingCalls } from '@/services/callManager';
 
-/** Semua "kabel" global: auth guard, FCM token, listener panggilan masuk, CallKeep. */
+/** Semua "kabel" global: koneksi socket, presence, FCM token, panggilan masuk, CallKeep. */
 export function useAppBootstrap() {
   const me = useAuthStore((s) => s.me);
-
-  // Sesi Firebase hilang (token dicabut / reinstall) → kembali ke layar PIN
-  useEffect(
-    () =>
-      onAuthStateChanged(auth, (user) => {
-        const profile = profileByEmail(user?.email);
-        const current = useAuthStore.getState().me;
-        if (!profile && current) useAuthStore.getState().setMe(null);
-        if (profile && current !== profile.id) useAuthStore.getState().setMe(profile.id);
-      }),
-    [],
-  );
+  const token = useAuthStore((s) => s.token);
 
   useEffect(() => {
-    if (!me) return;
+    if (!me || !token) return;
+    connectSocket(token, signOut);
     prefetchIceServers();
     void setupCallKeep();
 
+    // Presence → server hanya mengirim notifikasi chat saat app kita tidak sedang terbuka
+    const s = getSocket();
+    const sendPresence = () => s.emit('presence', { active: AppState.currentState === 'active' });
+    s.on('connect', sendPresence);
+    const appSub = AppState.addEventListener('change', sendPresence);
+
     let offToken: (() => void) | undefined;
-    void registerPushToken(me).then((off) => (offToken = off));
+    void registerPushToken().then((off) => (offToken = off));
     const offIncoming = watchIncomingCalls(me);
     const offCallKeep = registerCallKeepEvents({ onAnswer: answerFromNative, onEnd: endFromNative });
 
     return () => {
+      s.off('connect', sendPresence);
+      appSub.remove();
       offToken?.();
       offIncoming();
       offCallKeep();
+      disconnectSocket();
     };
-  }, [me]);
+  }, [me, token]);
 
-  return me;
+  return me && token ? me : null;
 }

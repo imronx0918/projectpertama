@@ -1,5 +1,4 @@
-import { httpsCallable } from '@react-native-firebase/functions';
-import { functions } from '@/lib/firebase';
+import { api } from '@/lib/api';
 
 export interface IceServer {
   urls: string | string[];
@@ -12,15 +11,12 @@ const FALLBACK: IceServer[] = [{ urls: ['stun:stun.l.google.com:19302', 'stun:st
 
 let cache: { servers: IceServer[]; expiresAt: number } | null = null;
 
-/**
- * Kredensial TURN berumur pendek (HMAC, coturn `use-auth-secret`) dari Cloud Function.
- * Secret TURN tidak pernah ada di APK.
- */
+/** Kredensial TURN berumur pendek dari server-mu. Secret TURN tidak pernah ada di APK. */
 export async function getIceServers(): Promise<IceServer[]> {
   if (cache && Date.now() < cache.expiresAt) return cache.servers;
   try {
-    const res = await httpsCallable<void, { iceServers: IceServer[]; ttl: number }>(functions, 'turnCredentials')();
-    cache = { servers: res.data.iceServers, expiresAt: Date.now() + (res.data.ttl - 300) * 1000 };
+    const res = await api<{ iceServers: IceServer[]; ttl: number }>('/turn-credentials');
+    cache = { servers: res.iceServers, expiresAt: Date.now() + (res.ttl - 300) * 1000 };
     return cache.servers;
   } catch (e) {
     console.warn('[ice] TURN credentials unavailable, STUN only', e);

@@ -225,7 +225,7 @@ export async function startCall(kind: CallKind) {
 
 // ───────────────────────── Incoming ─────────────────────────
 
-/** Tampilkan layar Incoming custom (dipanggil oleh listener Firestore saat app hidup). */
+/** Tampilkan layar Incoming custom (dipanggil oleh listener socket saat app hidup). */
 export function presentIncoming(call: CallDoc, { ring }: { ring: boolean }) {
   const s = store();
   if (s.status !== 'idle') {
@@ -326,7 +326,7 @@ export function toggleSpeaker() {
 
 // ───────────────────────── Cleanup ─────────────────────────
 
-/** Idempotent: aman dipanggil berkali-kali (listener Firestore + CallKeep + tombol). */
+/** Idempotent: aman dipanggil berkali-kali (listener socket + CallKeep + tombol). */
 function finish(reason: EndReason) {
   if (finishing) return;
   finishing = true;

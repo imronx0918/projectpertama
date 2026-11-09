@@ -13,7 +13,7 @@ export interface Message {
   width?: number;
   height?: number;
   createdAt: number;
-  /** true = belum dikonfirmasi server (latency compensation Firestore) */
+  /** true = belum dikonfirmasi server (masih di outbox) */
   pending?: boolean;
   failed?: boolean;
 }

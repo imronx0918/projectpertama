@@ -8,8 +8,6 @@ export interface Profile {
   /** Nama panggilan sayang yang tampil di UI */
   nickname: string;
   initials: string;
-  /** Akun Firebase Auth yang dibuat manual (tanpa halaman register) */
-  email: string;
   /** Warna bubble chat milik orang ini */
   bubble: string;
   bubbleText: string;
@@ -20,8 +18,8 @@ export interface Profile {
 }
 
 /**
- * ✏️ Ubah nickname / avatar sesuai panggilan kalian.
- * Email harus sama dengan akun yang kamu buat di Firebase Console → Authentication.
+ * ✏️ Ubah nickname / avatar sesuai panggilan kalian
+ * (samakan juga NICKNAME_* di server/.env untuk teks notifikasi).
  */
 export const PROFILES: Record<PartnerId, Profile> = {
   imron: {
@@ -29,7 +27,6 @@ export const PROFILES: Record<PartnerId, Profile> = {
     name: 'Imron',
     nickname: 'Mas Sayang',
     initials: 'I',
-    email: 'imron@kita.local',
     bubble: '#AEC6CF',
     bubbleText: '#23384A',
     gradient: ['#AEC6CF', '#CDB4DB', '#FFD1DC'],
@@ -39,7 +36,6 @@ export const PROFILES: Record<PartnerId, Profile> = {
     name: 'Rofiatul',
     nickname: 'Dek Rofi',
     initials: 'R',
-    email: 'rofiatul@kita.local',
     bubble: '#FFD1DC',
     bubbleText: '#5A2A3A',
     gradient: ['#FFD1DC', '#F48FB1', '#CDB4DB'],
@@ -51,12 +47,5 @@ export const ROOM_ID = 'kita';
 
 export const partnerOf = (id: PartnerId): PartnerId => (id === 'imron' ? 'rofiatul' : 'imron');
 
-export const profileByEmail = (email?: string | null): Profile | undefined =>
-  Object.values(PROFILES).find((p) => p.email.toLowerCase() === email?.toLowerCase());
-
-/**
- * PIN tidak pernah disimpan di kode. PIN 6 digit diturunkan menjadi password
- * Firebase Auth → brute-force dibatasi server Firebase, bukan oleh client.
- */
-export const pinToPassword = (pin: string) => `kita#${pin}`;
+/** PIN tidak pernah ada di kode app; server hanya menyimpan hash scrypt-nya. */
 export const PIN_LENGTH = 6;

@@ -1,93 +1,103 @@
-import {
-  collection,
-  doc,
-  limit,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc,
-  type FirebaseFirestoreTypes,
-} from '@react-native-firebase/firestore';
-import { getDownloadURL, putFile, ref } from '@react-native-firebase/storage';
 import * as Crypto from 'expo-crypto';
-import { db, storage } from '@/lib/firebase';
-import { ROOM_ID, partnerOf, type PartnerId } from '@/config/couple';
+import type { PartnerId } from '@/config/couple';
+import { api } from '@/lib/api';
+import { getSocket, request } from '@/lib/socket';
 import { useChatStore } from '@/store/useChatStore';
 import type { Message } from '@/types/chat';
 
 /*
- * Skema Firestore:
- *   rooms/kita                 { typing: {imron: ts|null, rofiatul: ts|null}, lastRead: {imron: ts, rofiatul: ts} }
- *   rooms/kita/messages/{id}   { senderId, type, text?, imageUrl?, width?, height?, createdAt, clientTs }
+ * Protokol Socket.io (lihat server/src/socket.ts):
+ *   → message:send {id,type,text?,imageUrl?,width?,height?}  ← ack {ok, message}
+ *   → messages:sync {since}                                   ← ack Message[]
+ *   → typing {on} · read
+ *   ← message:new · room:typing {on} · room:read {at} · room:state {partnerLastReadAt}
  */
-const roomRef = () => doc(db, 'rooms', ROOM_ID);
-const messagesCol = () => collection(db, 'rooms', ROOM_ID, 'messages');
+const store = useChatStore.getState;
 
-const noop = () => undefined;
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const toMillis = (v: any, fallback: number): number =>
-  v && typeof v.toMillis === 'function' ? v.toMillis() : fallback;
-
-/** Firestore menolak `undefined` — buang field kosong. */
-const clean = <T extends object>(o: T) =>
-  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
-
-export function subscribeMessages(onChange: (messages: Message[]) => void, max = 150) {
-  const q = query(messagesCol(), orderBy('createdAt', 'desc'), limit(max));
-  return onSnapshot(
-    q,
-    // metadata changes → status "pending" berubah jadi "terkirim" tanpa reload
-    { includeMetadataChanges: true },
-    (snap) => {
-      const list: Message[] = snap.docs.map((d: FirebaseFirestoreTypes.QueryDocumentSnapshot) => {
-        const x = d.data();
-        return {
-          id: d.id,
-          senderId: x.senderId,
-          type: x.type,
-          text: x.text,
-          imageUrl: x.imageUrl,
-          width: x.width,
-          height: x.height,
-          createdAt: toMillis(x.createdAt, x.clientTs ?? Date.now()),
-          pending: d.metadata.hasPendingWrites,
-        };
-      });
-      list.sort((a, b) => b.createdAt - a.createdAt);
-      onChange(list);
-    },
-    (err) => console.warn('[chat] messages listener', err),
-  );
+/** Kirim satu pesan dari outbox. Gagal = tetap di outbox, dicoba lagi saat reconnect. */
+async function deliver(m: Message) {
+  try {
+    const res = await request<{ ok: boolean; message?: Message }>('message:send', {
+      id: m.id,
+      type: m.type,
+      text: m.text,
+      imageUrl: m.imageUrl,
+      width: m.width,
+      height: m.height,
+    });
+    if (res.ok && res.message) {
+      store().upsertMessages([res.message]);
+      store().removeOutbox(m.id);
+    } else if (!res.ok) {
+      store().patchOutbox(m.id, { failed: true });
+    }
+  } catch {
+    /* offline / timeout */
+  }
 }
 
-function writeMessage(m: Omit<Message, 'createdAt' | 'pending' | 'localUri' | 'failed'>) {
-  return setDoc(doc(messagesCol(), m.id), {
-    ...clean(m),
-    createdAt: serverTimestamp(),
-    clientTs: Date.now(),
-  });
+function flushOutbox() {
+  for (const m of store().outbox) {
+    if (m.failed || (m.type === 'image' && !m.imageUrl)) continue;
+    void deliver(m);
+  }
 }
 
-/**
- * Tidak di-`await` oleh UI: Firestore sudah menampilkan pesan secara lokal
- * (latency compensation) dan akan sync otomatis walau sedang offline.
- */
-export function sendText(me: PartnerId, text: string) {
-  writeMessage({ id: Crypto.randomUUID(), senderId: me, type: 'text', text }).catch((e) =>
-    console.warn('[chat] sendText', e),
-  );
+async function syncMissed() {
+  try {
+    const since = store().messages[0]?.createdAt ?? 0;
+    store().upsertMessages(await request<Message[]>('messages:sync', { since }));
+  } catch {
+    /* dicoba lagi saat reconnect berikutnya */
+  }
 }
 
-export function sendLove(me: PartnerId) {
-  writeMessage({ id: Crypto.randomUUID(), senderId: me, type: 'love' }).catch(noop);
+/** Pasang listener realtime chat. Dipanggil sekali oleh useChatSync. */
+export function attachChat() {
+  const s = getSocket();
+  const onNew = (m: Message) => store().upsertMessages([m]);
+  const onTyping = ({ on }: { on: boolean }) => store().setRoom({ partnerTypingPing: on ? Date.now() : null });
+  const onRead = ({ at }: { at: number }) => store().setRoom({ partnerLastReadAt: at });
+  const onState = ({ partnerLastReadAt }: { partnerLastReadAt: number }) => store().setRoom({ partnerLastReadAt });
+  const onConnect = () => {
+    void syncMissed();
+    flushOutbox();
+  };
+
+  s.on('message:new', onNew);
+  s.on('room:typing', onTyping);
+  s.on('room:read', onRead);
+  s.on('room:state', onState);
+  s.on('connect', onConnect);
+  if (s.connected) onConnect();
+
+  return () => {
+    s.off('message:new', onNew);
+    s.off('room:typing', onTyping);
+    s.off('room:read', onRead);
+    s.off('room:state', onState);
+    s.off('connect', onConnect);
+  };
 }
 
-export async function sendImage(me: PartnerId, asset: { uri: string; width: number; height: number }) {
+/** Pesan langsung tampil (optimistic) lalu dikirim; offline pun aman. */
+function queue(m: Omit<Message, 'createdAt' | 'pending'>) {
+  const msg: Message = { ...m, createdAt: Date.now(), pending: true };
+  store().addOutbox(msg);
+  void deliver(msg);
+}
+
+export const sendText = (me: PartnerId, text: string) =>
+  queue({ id: Crypto.randomUUID(), senderId: me, type: 'text', text });
+
+export const sendLove = (me: PartnerId) => queue({ id: Crypto.randomUUID(), senderId: me, type: 'love' });
+
+export async function sendImage(
+  me: PartnerId,
+  asset: { uri: string; width: number; height: number; mimeType?: string },
+) {
   const id = Crypto.randomUUID();
-  const { addOutbox, patchOutbox, removeOutbox } = useChatStore.getState();
-  addOutbox({
+  const msg: Message = {
     id,
     senderId: me,
     type: 'image',
@@ -96,38 +106,23 @@ export async function sendImage(me: PartnerId, asset: { uri: string; width: numb
     height: asset.height,
     createdAt: Date.now(),
     pending: true,
-  });
+  };
+  store().addOutbox(msg);
   try {
-    const fileRef = ref(storage, `rooms/${ROOM_ID}/images/${id}.jpg`);
-    await putFile(fileRef, asset.uri, { contentType: 'image/jpeg' });
-    const imageUrl = await getDownloadURL(fileRef);
-    await writeMessage({ id, senderId: me, type: 'image', imageUrl, width: asset.width, height: asset.height });
-    removeOutbox(id);
+    const form = new FormData();
+    const type = asset.mimeType ?? 'image/jpeg';
+    // Format file khas React Native untuk multipart upload
+    form.append('file', { uri: asset.uri, name: `${id}.${type.split('/')[1] ?? 'jpg'}`, type } as unknown as Blob);
+    const { url } = await api<{ url: string }>('/upload', { method: 'POST', body: form });
+    store().patchOutbox(id, { imageUrl: url });
+    await deliver({ ...msg, imageUrl: url });
   } catch (e) {
     console.warn('[chat] sendImage', e);
-    patchOutbox(id, { failed: true });
+    store().patchOutbox(id, { failed: true });
   }
 }
 
-export const setTyping = (me: PartnerId, on: boolean) =>
-  setDoc(roomRef(), { typing: { [me]: on ? serverTimestamp() : null } }, { merge: true }).catch(noop);
+/** volatile: kalau offline dibuang saja — status "mengetik" basi tidak berguna. */
+export const setTyping = (_me: PartnerId, on: boolean) => getSocket().volatile.emit('typing', { on });
 
-export const markRead = (me: PartnerId) =>
-  setDoc(roomRef(), { lastRead: { [me]: serverTimestamp() } }, { merge: true }).catch(noop);
-
-export function subscribeRoom(me: PartnerId) {
-  const p = partnerOf(me);
-  let lastTypingValue: number | null = null;
-  return onSnapshot(roomRef(), (snap) => {
-    const x = snap.data() ?? {};
-    const typingTs = x.typing?.[p] ? toMillis(x.typing[p], Date.now()) : null;
-    const prev = useChatStore.getState().partnerTypingPing;
-    // Pakai waktu *terima* lokal, bukan jam server → kebal clock skew antar HP
-    const ping = typingTs === null ? null : typingTs !== lastTypingValue ? Date.now() : prev;
-    lastTypingValue = typingTs;
-    useChatStore.getState().setRoom({
-      partnerTypingPing: ping,
-      partnerLastReadAt: toMillis(x.lastRead?.[p], 0),
-    });
-  });
-}
+export const markRead = (_me: PartnerId) => getSocket().emit('read');

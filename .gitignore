@@ -9,3 +9,4 @@ GoogleService-Info.plist
 functions/lib/
 functions/node_modules/
 .env*
+!.env.example

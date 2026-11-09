@@ -1,26 +1,11 @@
-import {
-  addDoc,
-  collection,
-  doc,
-  getDoc,
-  onSnapshot,
-  query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  where,
-  type FirebaseFirestoreTypes,
-} from '@react-native-firebase/firestore';
-import { db } from '@/lib/firebase';
 import type { PartnerId } from '@/config/couple';
+import { getSocket, request } from '@/lib/socket';
 import type { CallKind } from '@/store/useCallStore';
 
 /*
- * Signaling via Firestore (bukan Socket.io):
- *   calls/{callId}                    { callerId, calleeId, kind, status, offer, answer?, createdAt }
- *   calls/{callId}/callerCandidates   ICE candidate milik penelepon
- *   calls/{callId}/calleeCandidates   ICE candidate milik penerima
- * Cloud Function `onCallCreated` mengirim FCM high-priority → CallKeep berdering walau HP terkunci.
+ * Signaling via Socket.io ke server-mu (server/src/socket.ts).
+ * API-nya sengaja sama dengan versi Firestore sebelumnya → callManager.ts tidak berubah.
+ * Server juga mengirim FCM high-priority → CallKeep berdering walau HP terkunci.
  */
 export type RemoteCallStatus = 'ringing' | 'accepted' | 'rejected' | 'ended' | 'missed';
 export type Role = 'caller' | 'callee';
@@ -44,60 +29,63 @@ export interface CallDoc {
   createdAt: number;
 }
 
-const callRef = (id: string) => doc(db, 'calls', id);
-const candidatesCol = (id: string, role: Role) => collection(db, 'calls', id, `${role}Candidates`);
+export async function createCall(c: Pick<CallDoc, 'id' | 'callerId' | 'calleeId' | 'kind' | 'offer'>) {
+  const res = await request<{ ok: boolean }>('call:create', c);
+  if (!res.ok) throw new Error('call-create-rejected');
+}
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function toCall(id: string, x: any): CallDoc {
-  return {
-    id,
-    callerId: x.callerId,
-    calleeId: x.calleeId,
-    kind: x.kind,
-    status: x.status,
-    offer: x.offer,
-    answer: x.answer,
-    createdAt: x.createdAt?.toMillis?.() ?? Date.now(),
+export async function answerCall(callId: string, answer: SDP) {
+  const res = await request<{ ok: boolean }>('call:answer', { callId, answer });
+  if (!res.ok) throw new Error('call-answer-rejected');
+}
+
+export async function setCallStatus(callId: string, status: RemoteCallStatus) {
+  getSocket().emit('call:status', { callId, status });
+}
+
+export const getCall = (callId: string) => request<CallDoc | null>('call:get', { callId }).catch(() => null);
+
+export function listenCall(id: string, cb: (c: CallDoc | null) => void) {
+  const s = getSocket();
+  const handler = (c: CallDoc) => {
+    if (c.id === id) cb(c);
+  };
+  s.on('call:update', handler);
+  return () => {
+    s.off('call:update', handler);
   };
 }
 
-export const createCall = (c: Pick<CallDoc, 'id' | 'callerId' | 'calleeId' | 'kind' | 'offer'>) =>
-  setDoc(callRef(c.id), { ...c, status: 'ringing', createdAt: serverTimestamp() });
-
-export const answerCall = (id: string, answer: SDP) =>
-  updateDoc(callRef(id), { answer, status: 'accepted', acceptedAt: serverTimestamp() });
-
-export const setCallStatus = (id: string, status: RemoteCallStatus) =>
-  updateDoc(callRef(id), { status, [`${status}At`]: serverTimestamp() }).catch(() => undefined);
-
-export async function getCall(id: string): Promise<CallDoc | null> {
-  const snap = await getDoc(callRef(id));
-  const data = snap.data();
-  return data ? toCall(id, data) : null;
+export async function pushCandidate(callId: string, role: Role, candidate: IceCandidateJSON) {
+  getSocket().emit('call:ice', { callId, role, candidate });
 }
 
-export const listenCall = (id: string, cb: (c: CallDoc | null) => void) =>
-  onSnapshot(callRef(id), (snap) => {
-    const data = snap.data();
-    cb(data ? toCall(id, data) : null);
-  });
+/** Candidate realtime + yang sudah di-buffer server sebelum kita terhubung. */
+export function listenCandidates(callId: string, role: Role, cb: (c: IceCandidateJSON) => void) {
+  const seen = new Set<string>();
+  const deliver = (c: IceCandidateJSON) => {
+    if (seen.has(c.candidate)) return;
+    seen.add(c.candidate);
+    cb(c);
+  };
+  const s = getSocket();
+  const handler = (e: { callId: string; role: Role; candidate: IceCandidateJSON }) => {
+    if (e.callId === callId && e.role === role) deliver(e.candidate);
+  };
+  s.on('call:ice', handler);
+  request<IceCandidateJSON[]>('call:candidates', { callId, role })
+    .then((list) => list.forEach(deliver))
+    .catch(() => undefined);
+  return () => {
+    s.off('call:ice', handler);
+  };
+}
 
-export const pushCandidate = (id: string, role: Role, c: IceCandidateJSON) =>
-  addDoc(candidatesCol(id, role), c).catch(() => undefined);
-
-export const listenCandidates = (id: string, role: Role, cb: (c: IceCandidateJSON) => void) =>
-  onSnapshot(candidatesCol(id, role), (snap) =>
-    snap.docChanges().forEach((ch: FirebaseFirestoreTypes.DocumentChange) => {
-      if (ch.type === 'added') cb(ch.doc.data() as IceCandidateJSON);
-    }),
-  );
-
-/** Panggilan masuk saat app sedang terbuka/hidup di background. */
-export const listenIncoming = (me: PartnerId, cb: (c: CallDoc) => void) =>
-  onSnapshot(
-    query(collection(db, 'calls'), where('calleeId', '==', me), where('status', '==', 'ringing')),
-    (snap) =>
-      snap.docChanges().forEach((ch: FirebaseFirestoreTypes.DocumentChange) => {
-        if (ch.type === 'added') cb(toCall(ch.doc.id, ch.doc.data()));
-      }),
-  );
+/** Panggilan masuk (server juga mengirim ulang yang masih berdering saat kita baru tersambung). */
+export function listenIncoming(_me: PartnerId, cb: (c: CallDoc) => void) {
+  const s = getSocket();
+  s.on('call:incoming', cb);
+  return () => {
+    s.off('call:incoming', cb);
+  };
+}

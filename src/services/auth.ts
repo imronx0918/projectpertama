@@ -1,17 +1,17 @@
-import { signInWithEmailAndPassword, signOut as fbSignOut } from '@react-native-firebase/auth';
-import { auth } from '@/lib/firebase';
-import { PROFILES, pinToPassword, type PartnerId } from '@/config/couple';
+import type { PartnerId } from '@/config/couple';
+import { api } from '@/lib/api';
+import { disconnectSocket } from '@/lib/socket';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useChatStore } from '@/store/useChatStore';
 
-/** Login eksklusif: ID sudah hardcoded (PROFILES), user cukup memilih dirinya + PIN. */
+/** Login eksklusif: ID sudah tetap (imron / rofiatul), cukup PIN 6 digit. Verifikasi di server. */
 export async function signInWithPin(who: PartnerId, pin: string) {
-  await signInWithEmailAndPassword(auth, PROFILES[who].email, pinToPassword(pin));
-  useAuthStore.getState().setMe(who);
+  const { token } = await api<{ token: string }>('/auth/login', { method: 'POST', json: { who, pin } });
+  useAuthStore.getState().setSession(who, token);
 }
 
-export async function signOut() {
-  await fbSignOut(auth).catch(() => undefined);
+export function signOut() {
+  disconnectSocket();
   useChatStore.getState().clear();
-  useAuthStore.getState().setMe(null);
+  useAuthStore.getState().clear();
 }

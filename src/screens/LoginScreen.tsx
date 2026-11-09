@@ -18,6 +18,7 @@ import { BreathingGradient } from '@/components/BreathingGradient';
 import { GradientAvatar } from '@/components/GradientAvatar';
 import { haptic } from '@/lib/haptics';
 import { signInWithPin } from '@/services/auth';
+import { ApiError } from '@/lib/api';
 import { gradients, motion, palette, shadows } from '@/theme/tokens';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'] as const;
@@ -39,12 +40,19 @@ export default function LoginScreen() {
     try {
       await signInWithPin(who, code);
       haptic.success();
-    } catch {
+    } catch (e) {
       haptic.error();
       shake.value = withSequence(
         ...[-12, 12, -9, 9, -5, 5, 0].map((v) => withTiming(v, { duration: 55 })),
       );
-      setError('PIN-nya belum pas, coba lagi ya 🥺');
+      const status = e instanceof ApiError ? e.status : 0;
+      setError(
+        status === 429
+          ? 'Terlalu banyak salah, istirahat 5 menit dulu ya 🌙'
+          : status === 401
+            ? 'PIN-nya belum pas, coba lagi ya 🥺'
+            : 'Server belum bisa dihubungi 📡',
+      );
       setPin('');
     } finally {
       setLoading(false);

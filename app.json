@@ -35,7 +35,6 @@
       "expo-dev-client",
       "expo-font",
       "@react-native-firebase/app",
-      "@react-native-firebase/auth",
       [
         "@config-plugins/react-native-webrtc",
         {
@@ -46,7 +45,9 @@
       "@config-plugins/react-native-callkeep",
       [
         "expo-image-picker",
-        { "photosPermission": "Pilih foto untuk dikirim ke pasanganmu 📷" }
+        {
+          "photosPermission": "Pilih foto untuk dikirim ke pasanganmu 📷"
+        }
       ]
     ]
   }
