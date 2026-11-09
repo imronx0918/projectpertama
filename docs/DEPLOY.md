@@ -13,10 +13,10 @@ HP Imron ◄──┐                                   ┌──► HP Rofiatul
 
 Yang kamu butuhkan:
 - **VPS Ubuntu 22.04/24.04** dengan akses root (1 vCPU / 1 GB RAM sudah cukup). Lokasi Jakarta/Singapura paling bagus.
-- **Domain/subdomain**, misalnya `kita.domainmu.com`.
+- **Domain:** `kita.minhajulmuttaqin.ponpes.id`
 - **Akun Google** untuk Firebase. Hanya dipakai untuk FCM, paket gratis Spark.
 
-Di panduan ini ganti `kita.domainmu.com` dengan domainmu dan `IP_PUBLIK_VPS` dengan IP VPS-mu.
+Domain `kita.minhajulmuttaqin.ponpes.id` sudah terisi di semua perintah & konfigurasi. Yang perlu kamu ganti hanya `IP_PUBLIK_VPS` dengan IP VPS-mu.
 
 ---
 
@@ -36,11 +36,11 @@ Itu saja. Authentication, Firestore, Storage, dan paket Blaze **tidak perlu**.
 ## Bagian 2 — Siapkan VPS
 
 ### 2.1 Arahkan domain
-Di panel DNS domainmu, buat **A record**:
+Di panel DNS `minhajulmuttaqin.ponpes.id` (biasanya cPanel/panel registrar PANDI), buat **A record**:
 ```
-kita.domainmu.com  →  IP_PUBLIK_VPS
+kita.minhajulmuttaqin.ponpes.id  →  IP_PUBLIK_VPS
 ```
-Cek dari laptop dengan `ping kita.domainmu.com`. IP yang muncul harus IP VPS-mu (propagasi bisa 1–30 menit).
+Cek dari laptop dengan `ping kita.minhajulmuttaqin.ponpes.id`. IP yang muncul harus IP VPS-mu (propagasi bisa 1–30 menit).
 
 ### 2.2 Install software
 Login ke VPS (`ssh root@IP_PUBLIK_VPS`), lalu jalankan:
@@ -105,7 +105,7 @@ PIN_HASH_ROFIATUL=scrypt:....
 NICKNAME_IMRON=Mas Sayang
 NICKNAME_ROFIATUL=Dek Rofi
 TURN_SECRET=<hasil openssl kedua>
-TURN_HOST=kita.domainmu.com
+TURN_HOST=kita.minhajulmuttaqin.ponpes.id
 FIREBASE_SERVICE_ACCOUNT=/opt/kita/server/firebase-service-account.json
 ```
 Simpan dengan `Ctrl+O`, `Enter`, lalu keluar dengan `Ctrl+X`.
@@ -138,15 +138,14 @@ Log bisa dilihat dengan `journalctl -u kita -f`.
 
 ```bash
 cp /opt/kita/deploy/nginx/kita.conf /etc/nginx/sites-available/kita
-sed -i 's/kita.domainmu.com/DOMAINMU/g' /etc/nginx/sites-available/kita   # ganti DOMAINMU
 ln -s /etc/nginx/sites-available/kita /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
 
-certbot --nginx -d kita.domainmu.com     # isi email, setujui → HTTPS aktif + auto-renew
+certbot --nginx -d kita.minhajulmuttaqin.ponpes.id     # isi email, setujui → HTTPS aktif + auto-renew
 ```
 Uji dari laptop:
 ```bash
-curl https://kita.domainmu.com/health    # → {"ok":true}
+curl https://kita.minhajulmuttaqin.ponpes.id/health    # → {"ok":true}
 ```
 
 ---
@@ -159,8 +158,8 @@ coturn berjalan sebagai user `turnserver`, yang tidak boleh membaca folder Let's
 cat > /etc/letsencrypt/renewal-hooks/deploy/coturn.sh <<'EOF'
 #!/bin/sh
 mkdir -p /etc/coturn/certs
-cp /etc/letsencrypt/live/kita.domainmu.com/fullchain.pem /etc/coturn/certs/
-cp /etc/letsencrypt/live/kita.domainmu.com/privkey.pem /etc/coturn/certs/
+cp /etc/letsencrypt/live/kita.minhajulmuttaqin.ponpes.id/fullchain.pem /etc/coturn/certs/
+cp /etc/letsencrypt/live/kita.minhajulmuttaqin.ponpes.id/privkey.pem /etc/coturn/certs/
 chown -R turnserver:turnserver /etc/coturn/certs
 systemctl restart coturn
 EOF
@@ -175,9 +174,8 @@ nano /etc/turnserver.conf
 ```
 Ubah bagian berikut:
 - `external-ip=` → IP publik VPS
-- `realm=` dan `server-name=` → domainmu
 - `static-auth-secret=` → **sama persis** dengan `TURN_SECRET` di `.env`
-- `cert=/etc/coturn/certs/fullchain.pem` dan `pkey=/etc/coturn/certs/privkey.pem`
+- `cert=` dan `pkey=` sudah mengarah ke `/etc/coturn/certs/` (hasil langkah 5.1)
 
 ```bash
 sed -i 's/#TURNSERVER_ENABLED=1/TURNSERVER_ENABLED=1/' /etc/default/coturn
@@ -188,12 +186,12 @@ systemctl restart coturn
 ### 5.3 Uji TURN
 1. Ambil kredensial sementara (butuh token login. Cara paling mudah: login di app, atau uji via `curl` ke `/auth/login`).
    ```bash
-   TOKEN=$(curl -s -X POST https://kita.domainmu.com/auth/login \
+   TOKEN=$(curl -s -X POST https://kita.minhajulmuttaqin.ponpes.id/auth/login \
      -H 'Content-Type: application/json' -d '{"who":"imron","pin":"140223"}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
-   curl -s https://kita.domainmu.com/turn-credentials -H "Authorization: Bearer $TOKEN"
+   curl -s https://kita.minhajulmuttaqin.ponpes.id/turn-credentials -H "Authorization: Bearer $TOKEN"
    ```
 2. Buka https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/
-3. Masukkan `turn:kita.domainmu.com:3478` beserta *username* dan *credential* dari langkah 1 → **Gather candidates**.
+3. Masukkan `turn:kita.minhajulmuttaqin.ponpes.id:3478` beserta *username* dan *credential* dari langkah 1 → **Gather candidates**.
 4. Kalau muncul baris bertipe **`relay`**, TURN sudah berfungsi ✅.
 
 ---
@@ -204,9 +202,9 @@ systemctl restart coturn
 Di laptop, folder proyek:
 ```bash
 cp .env.example .env
-# isi: EXPO_PUBLIC_API_URL=https://kita.domainmu.com
+# sudah berisi EXPO_PUBLIC_API_URL=https://kita.minhajulmuttaqin.ponpes.id
 ```
-Ganti juga `https://kita.domainmu.com` di **`eas.json`** (3 tempat) dengan domainmu.
+`eas.json` juga sudah mengarah ke `https://kita.minhajulmuttaqin.ponpes.id`.
 
 ### 6.2 `google-services.json`
 File ini **sudah ada di repo** (proyek Firebase `kita-project1`), jadi EAS otomatis memakainya. Tidak ada langkah tambahan.
@@ -259,7 +257,7 @@ apt install -y sqlite3
 ## Kalau ada masalah
 | Gejala | Cek |
 |---|---|
-| App: "Server belum bisa dihubungi" | `curl https://domainmu/health`; cek `EXPO_PUBLIC_API_URL`; `systemctl status kita` |
+| App: "Server belum bisa dihubungi" | `curl https://kita.minhajulmuttaqin.ponpes.id/health`; cek `EXPO_PUBLIC_API_URL`; `systemctl status kita` |
 | Chat tidak realtime | Blok `location /socket.io/` di Nginx (header `Upgrade`) |
 | Notifikasi/dering tidak muncul | `journalctl -u kita \| grep push`; pastikan path service account benar; matikan battery optimization di HP |
 | Video call nyambung tapi hitam di 4G | TURN: uji di Bagian 5.3; port UDP 49152–65535 terbuka di firewall provider |

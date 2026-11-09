@@ -117,7 +117,7 @@ Tanpa TURN, video call di 4G sering "nyambung tapi hitam/tanpa suara". Karena it
 ```bash
 # Di VPS (Ubuntu)
 sudo apt install coturn certbot
-sudo certbot certonly --standalone -d turn.domainkamu.com
+sudo certbot certonly --standalone -d kita.minhajulmuttaqin.ponpes.id
 sudo cp docs/coturn/turnserver.conf /etc/turnserver.conf   # edit external-ip, realm, secret
 sudo sed -i 's/#TURNSERVER_ENABLED=1/TURNSERVER_ENABLED=1/' /etc/default/coturn
 sudo ufw allow 3478 && sudo ufw allow 5349 && sudo ufw allow 49152:65535/udp
@@ -177,7 +177,7 @@ npm run hash-pin -- 123456          # hash PIN → .env
 npm start                           # produksi: systemd (deploy/systemd/kita.service)
 
 # App (di laptop)
-cp .env.example .env                # EXPO_PUBLIC_API_URL=https://kita.domainmu.com
+cp .env.example .env                # EXPO_PUBLIC_API_URL=https://kita.minhajulmuttaqin.ponpes.id
 npm install
 eas build --profile development --platform android
 npm start

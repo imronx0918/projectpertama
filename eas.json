@@ -11,7 +11,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://kita.domainmu.com"
+        "EXPO_PUBLIC_API_URL": "https://kita.minhajulmuttaqin.ponpes.id"
       }
     },
     "preview": {
@@ -20,12 +20,12 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://kita.domainmu.com"
+        "EXPO_PUBLIC_API_URL": "https://kita.minhajulmuttaqin.ponpes.id"
       }
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://kita.domainmu.com"
+        "EXPO_PUBLIC_API_URL": "https://kita.minhajulmuttaqin.ponpes.id"
       }
     }
   }
