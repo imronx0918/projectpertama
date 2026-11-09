@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@config-plugins/react-native-callkeep": "^11.0.0",
-    "@config-plugins/react-native-webrtc": "^12.0.0",
+    "@config-plugins/react-native-callkeep": "^12.0.0",
+    "@config-plugins/react-native-webrtc": "^13.0.0",
     "@expo-google-fonts/dancing-script": "^0.4.1",
     "@expo-google-fonts/nunito": "^0.4.1",
     "@expo/vector-icons": "^15.0.2",
@@ -49,6 +49,7 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@types/react": "~19.1.10",
+    "babel-preset-expo": "~54.0.12",
     "typescript": "~5.9.2"
   }
 }
