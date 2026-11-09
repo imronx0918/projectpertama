@@ -3,7 +3,7 @@
     "name": "Kita",
     "slug": "kita",
     "scheme": "kita",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -23,13 +23,15 @@
         "android.permission.WAKE_LOCK",
         "android.permission.USE_FULL_SCREEN_INTENT",
         "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_PHONE_CALL",
         "android.permission.FOREGROUND_SERVICE_CAMERA",
-        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
-        "android.permission.READ_PHONE_STATE",
-        "android.permission.CALL_PHONE",
-        "android.permission.MANAGE_OWN_CALLS"
-      ]
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE"
+      ],
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundImage": "./assets/images/adaptive-background.png",
+        "backgroundColor": "#F4F4F9"
+      }
     },
     "plugins": [
       "expo-dev-client",
@@ -42,19 +44,37 @@
           "microphonePermission": "Kita butuh mikrofon supaya suaramu sampai ke dia 🎙️"
         }
       ],
-      "@config-plugins/react-native-callkeep",
       [
         "expo-image-picker",
         {
           "photosPermission": "Pilih foto untuk dikirim ke pasanganmu 📷"
         }
-      ]
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#FDFBF7"
+        }
+      ],
+      "./plugins/withKitaAndroid"
     ],
     "owner": "imronx0918",
     "extra": {
       "eas": {
         "projectId": "7722314c-5896-45e2-a16f-df275dd6d9df"
       }
+    },
+    "icon": "./assets/images/icon.png",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7722314c-5896-45e2-a16f-df275dd6d9df",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }

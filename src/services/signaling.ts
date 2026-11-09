@@ -5,7 +5,7 @@ import type { CallKind } from '@/store/useCallStore';
 /*
  * Signaling via Socket.io ke server-mu (server/src/socket.ts).
  * API-nya sengaja sama dengan versi Firestore sebelumnya → callManager.ts tidak berubah.
- * Server juga mengirim FCM high-priority → CallKeep berdering walau HP terkunci.
+ * Server juga mengirim FCM high-priority → notifikasi panggilan berdering walau HP terkunci.
  */
 export type RemoteCallStatus = 'ringing' | 'accepted' | 'rejected' | 'ended' | 'missed';
 export type Role = 'caller' | 'callee';

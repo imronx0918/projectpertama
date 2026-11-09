@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+import notifee, { EventType } from '@notifee/react-native';
 import { connectSocket, disconnectSocket, getSocket } from '@/lib/socket';
 import { useAuthStore } from '@/store/useAuthStore';
 import { prefetchIceServers } from '@/services/iceServers';
 import { registerPushToken } from '@/services/push';
-import { registerCallKeepEvents, setupCallKeep } from '@/services/callkeep';
+import { ensureChannels, handleNotificationEvent, takePendingAccept } from '@/services/callNotifications';
 import { signOut } from '@/services/auth';
-import { answerFromNative, endFromNative, watchIncomingCalls } from '@/services/callManager';
+import { acceptCall, watchIncomingCalls } from '@/services/callManager';
 
-/** Semua "kabel" global: koneksi socket, presence, FCM token, panggilan masuk, CallKeep. */
+/** Semua "kabel" global: koneksi socket, presence, FCM token, panggilan masuk, notifikasi. */
 export function useAppBootstrap() {
   const me = useAuthStore((s) => s.me);
   const token = useAuthStore((s) => s.token);
@@ -17,25 +18,44 @@ export function useAppBootstrap() {
     if (!me || !token) return;
     connectSocket(token, signOut);
     prefetchIceServers();
-    void setupCallKeep();
+    void ensureChannels();
 
-    // Presence → server hanya mengirim notifikasi chat saat app kita tidak sedang terbuka
     const s = getSocket();
     const sendPresence = () => s.emit('presence', { active: AppState.currentState === 'active' });
     s.on('connect', sendPresence);
-    const appSub = AppState.addEventListener('change', sendPresence);
+
+    // "Angkat" ditekan di notifikasi saat app mati / di latar belakang → angkat sekarang
+    const answered = new Set<string>();
+    const answer = (callId: string | null | undefined) => {
+      if (!callId || answered.has(callId)) return;
+      answered.add(callId);
+      void acceptCall(callId);
+    };
+    answer(takePendingAccept());
+    void notifee.getInitialNotification().then((init) => {
+      if (init?.pressAction?.id === 'accept') answer(init.notification.id);
+    });
+
+    const appSub = AppState.addEventListener('change', (state) => {
+      sendPresence();
+      if (state === 'active') answer(takePendingAccept());
+    });
+
+    // Tombol notifikasi saat app sedang terbuka
+    const offForeground = notifee.onForegroundEvent((event) => {
+      if (event.type === EventType.ACTION_PRESS) void handleNotificationEvent(event);
+    });
 
     let offToken: (() => void) | undefined;
     void registerPushToken().then((off) => (offToken = off));
     const offIncoming = watchIncomingCalls(me);
-    const offCallKeep = registerCallKeepEvents({ onAnswer: answerFromNative, onEnd: endFromNative });
 
     return () => {
       s.off('connect', sendPresence);
       appSub.remove();
+      offForeground();
       offToken?.();
       offIncoming();
-      offCallKeep();
       disconnectSocket();
     };
   }, [me, token]);

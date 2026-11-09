@@ -37,29 +37,40 @@ setInterval(() => {
   for (const [id, e] of ice) if (Date.now() - e.t > 10 * 60_000) ice.delete(id);
 }, 60_000).unref();
 
+let ioRef: Server | null = null;
+
+const broadcastCall = (c: Call) => ioRef?.to(room(c.callerId)).to(room(c.calleeId)).emit('call:update', c);
+
+function changeStatus(id: string, status: CallStatus) {
+  const before = calls.get(id);
+  if (!before || FINAL.has(before.status)) return false;
+  calls.setStatus(id, status);
+  broadcastCall(calls.get(id)!);
+  // Dibatalkan saat masih berdering → hentikan dering notifikasi di HP penerima
+  if (before.status === 'ringing' && (status === 'ended' || status === 'missed')) {
+    void sendPush(before.calleeId, {
+      data: { type: 'call_cancelled', callId: id },
+      android: { priority: 'high', ttl: 30_000 },
+    });
+  }
+  return true;
+}
+
+/** Tombol "Tolak" di notifikasi HP (app tidak tersambung socket) → lewat REST. */
+export function rejectCallByCallee(uid: UserId, callId: string): boolean {
+  const c = calls.get(callId);
+  if (!c || c.calleeId !== uid || c.status !== 'ringing') return false;
+  return changeStatus(callId, 'rejected');
+}
+
 export function registerSocket(io: Server) {
+  ioRef = io;
   io.use((socket, next) => {
     const uid = verifyToken(socket.handshake.auth?.token);
     if (!uid) return next(new Error('unauthorized'));
     socket.data.uid = uid;
     next();
   });
-
-  const broadcastCall = (c: Call) => io.to(room(c.callerId)).to(room(c.calleeId)).emit('call:update', c);
-
-  function changeStatus(id: string, status: CallStatus) {
-    const before = calls.get(id);
-    if (!before || FINAL.has(before.status)) return;
-    calls.setStatus(id, status);
-    broadcastCall(calls.get(id)!);
-    // Dibatalkan saat masih berdering → hentikan dering CallKeep di HP penerima
-    if (before.status === 'ringing' && (status === 'ended' || status === 'missed')) {
-      void sendPush(before.calleeId, {
-        data: { type: 'call_cancelled', callId: id },
-        android: { priority: 'high', ttl: 30_000 },
-      });
-    }
-  }
 
   io.on('connection', (socket: Socket) => {
     const me = socket.data.uid as UserId;

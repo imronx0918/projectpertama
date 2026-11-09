@@ -73,8 +73,8 @@ export default function ChatScreen() {
   const burstFromButton = useCallback(() => {
     heartsRef.current?.burst({
       count: 30,
-      originX: width - 52,
-      originY: height - insets.bottom - 130,
+      originX: width - 38,
+      originY: height - insets.bottom - 40,
       spread: width * 0.9,
     });
   }, [width, height, insets.bottom]);
@@ -290,11 +290,8 @@ function Composer({ me, partnerNickname, onMissYou }: { me: PartnerId; partnerNi
   };
 
   return (
-    <Animated.View style={padStyle} className="px-3 pt-2">
-      {/* Tombol Miss You menempel di atas composer → ikut naik bersama keyboard */}
-      <MissYouButton onPress={onMissYou} style={{ position: 'absolute', right: 18, top: -70 }} />
-
-      <View className="overflow-hidden rounded-[30px] border border-white/80" style={shadows.float}>
+    <Animated.View style={padStyle} className="flex-row items-end px-3 pt-2">
+      <View className="flex-1 overflow-hidden rounded-[30px] border border-white/80" style={shadows.float}>
         <BlurView intensity={50} tint="light" experimentalBlurMethod={BLUR_METHOD}>
           <View className="flex-row items-end bg-white/55 px-1.5 py-1.5">
             <Pressable
@@ -333,6 +330,9 @@ function Composer({ me, partnerNickname, onMissYou }: { me: PartnerId; partnerNi
           </View>
         </BlurView>
       </View>
+
+      {/* Tombol Miss You di pojok kanan bawah, sejajar bar ketik → tidak menutupi pesan */}
+      <MissYouButton onPress={onMissYou} size={52} style={{ marginLeft: 8, marginBottom: 2 }} />
     </Animated.View>
   );
 }

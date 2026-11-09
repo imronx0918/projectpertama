@@ -7,6 +7,7 @@ import { config, type UserId } from './config';
 import { login, requireAuth } from './auth';
 import { messages, users } from './db';
 import { turnCredentials } from './turn';
+import { rejectCallByCallee } from './socket';
 
 export const uploadDir = path.resolve(config.dataDir, 'uploads');
 mkdirSync(uploadDir, { recursive: true });
@@ -48,6 +49,10 @@ export function createRouter() {
     }
     users.setToken(uid(res), token);
     res.json({ ok: true });
+  });
+
+  r.post('/calls/:id/reject', requireAuth, (req, res) => {
+    res.json({ ok: rejectCallByCallee(uid(res), String(req.params.id)) });
   });
 
   /** Riwayat lama (scroll ke atas) */

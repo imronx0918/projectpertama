@@ -12,7 +12,7 @@ import { PROFILES, partnerOf, type PartnerId } from '@/config/couple';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useCallStore, type CallKind, type EndReason } from '@/store/useCallStore';
 import { getIceServers } from './iceServers';
-import { endNativeCall, markNativeCallActive } from './callkeep';
+import { cancelIncomingCall, startOngoingCall, stopOngoingCall } from './callNotifications';
 import {
   answerCall,
   createCall,
@@ -44,6 +44,8 @@ let pendingRemote: IceCandidateJSON[] = [];
 let ringTimer: ReturnType<typeof setTimeout> | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let finishing = false;
+/** Panggilan yang sedang diangkat (mis. dari tombol notifikasi) → jangan dibunyikan lagi */
+let acceptingId: string | null = null;
 
 const store = () => useCallStore.getState();
 const me = () => useAuthStore.getState().me as PartnerId;
@@ -118,7 +120,6 @@ async function createPeer(callId: string, role: Role) {
           reconnecting: false,
           startedAt: store().startedAt ?? Date.now(),
         });
-        markNativeCallActive(callId);
         break;
       case 'disconnected':
         // Jaringan berpindah (WiFi → 4G) sering pulih sendiri; beri waktu sebelum menyerah.
@@ -181,6 +182,7 @@ export async function startCall(kind: CallKind) {
 
     const stream = await getLocalStream(kind);
     store().patch({ localStream: stream });
+    void startOngoingCall(callerName(partnerOf(callerId)), kind);
 
     pc = await createPeer(callId, 'caller');
     stream.getTracks().forEach((t) => pc!.addTrack(t, stream));
@@ -243,24 +245,29 @@ export function presentIncoming(call: CallDoc, { ring }: { ring: boolean }) {
     camOn: call.kind === 'video',
   });
 
-  if (ring) {
+  if (ring && call.id !== acceptingId) {
     InCallManager.startRingtone('_DEFAULT_', [0, 700, 900], 'playback', 45);
     Vibration.vibrate([0, 600, 400, 600, 1400], true);
   }
 
-  // Penelepon membatalkan sebelum diangkat
+  // Penelepon membatalkan, tak terangkat, atau ditolak dari tombol notifikasi
   unsubs.push(
     listenCall(call.id, (c) => {
-      if (!c || c.status === 'ended' || c.status === 'missed') finish(c?.status === 'missed' ? 'missed' : 'ended');
+      if (!c || c.status === 'ended') finish('ended');
+      else if (c.status === 'missed') finish('missed');
+      else if (c.status === 'rejected') finish('rejected');
     }),
   );
 }
 
 export async function acceptCall(callId = store().callId) {
-  if (!callId) return;
+  if (!callId || acceptingId === callId) return;
+  acceptingId = callId;
   stopRinging();
+  void cancelIncomingCall(callId);
   try {
     const call = await getCall(callId);
+    stopRinging(); // jaga-jaga: socket bisa mengirim ulang call:incoming selagi menunggu
     if (!call || call.status !== 'ringing') return finish('ended');
 
     if (store().status === 'idle') presentIncoming(call, { ring: false });
@@ -269,6 +276,7 @@ export async function acceptCall(callId = store().callId) {
 
     const stream = await getLocalStream(call.kind);
     store().patch({ localStream: stream });
+    void startOngoingCall(callerName(call.callerId), call.kind);
 
     pc = await createPeer(callId, 'callee');
     stream.getTracks().forEach((t) => pc!.addTrack(t, stream));
@@ -326,10 +334,11 @@ export function toggleSpeaker() {
 
 // ───────────────────────── Cleanup ─────────────────────────
 
-/** Idempotent: aman dipanggil berkali-kali (listener socket + CallKeep + tombol). */
+/** Idempotent: aman dipanggil berkali-kali (listener socket + tombol notifikasi + tombol layar). */
 function finish(reason: EndReason) {
   if (finishing) return;
   finishing = true;
+  acceptingId = null;
   const { callId, localStream } = store();
 
   stopRinging();
@@ -346,7 +355,8 @@ function finish(reason: EndReason) {
   pc = null;
 
   InCallManager.stop();
-  if (callId) endNativeCall(callId);
+  void stopOngoingCall();
+  if (callId) void cancelIncomingCall(callId);
 
   store().patch({ status: 'ended', endReason: reason, reconnecting: false, localStream: null, remoteStream: null });
   setTimeout(() => {
@@ -359,20 +369,9 @@ function finish(reason: EndReason) {
 /** Dengarkan panggilan masuk selama user login. */
 export function watchIncomingCalls(who: PartnerId) {
   return listenIncoming(who, (call) => {
-    // App aktif → layar custom + ringtone. App background → CallKeep (FCM) yang berdering.
+    // App aktif → layar custom + ringtone. App background → notifikasi panggilan (FCM) yang berdering.
     presentIncoming(call, { ring: AppState.currentState === 'active' });
   });
-}
-
-/** Dari CallKeep: user mengangkat di lockscreen/notifikasi sistem. */
-export const answerFromNative = (callId: string) => void acceptCall(callId);
-
-/** Dari CallKeep: user menolak / menutup dari UI sistem. */
-export function endFromNative(callId: string) {
-  const { callId: current, status } = store();
-  if (current !== callId) return void setCallStatus(callId, 'rejected');
-  if (status === 'incoming') rejectCall();
-  else if (status !== 'ended' && status !== 'idle') void hangUp();
 }
 
 export const callerName = (id: PartnerId) => PROFILES[id].nickname;

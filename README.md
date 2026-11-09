@@ -5,7 +5,7 @@ dan detail kecil yang terasa manis — tombol "Miss You" yang menggetarkan HP
 dan menerbangkan puluhan hati, bubble pastel, serta layar telepon yang "bernapas".
 
 **Stack:** Expo (Custom Dev Client) · TypeScript · NativeWind v4 · Zustand + MMKV ·
-Reanimated 4 · Lottie · expo-haptics · react-native-webrtc · CallKeep ·
+Reanimated 4 · Lottie · expo-haptics · react-native-webrtc · Notifee (notifikasi panggilan) ·
 **server sendiri:** Node.js + Socket.io + SQLite di komputer sendiri via **Cloudflare Tunnel** ·
 Cloudflare TURN · FCM (hanya push).
 
@@ -84,7 +84,7 @@ sequenceDiagram
   alt App terbuka
     R->>R: layar Incoming custom + ringtone
   else HP terkunci / app mati
-    F->>R: Headless JS → CallKeep (UI telepon sistem)
+    F->>R: Headless JS → notifikasi panggilan "Kita" layar penuh (Notifee)
     R->>S: tersambung → server mengirim ulang panggilan yang masih berdering
   end
   R->>S: call:get + call:candidates (ICE yang sudah di-buffer)
@@ -129,7 +129,7 @@ Tanpa TURN, video call di 4G sering "nyambung tapi hitam/tanpa suara". Karena se
 npx create-expo-app@latest kita --template blank-typescript
 cd kita
 
-# 2) Dev Client (WAJIB: WebRTC, CallKeep, MMKV, Firebase adalah native module → tidak jalan di Expo Go)
+# 2) Dev Client (WAJIB: WebRTC, Notifee, MMKV, Firebase adalah native module → tidak jalan di Expo Go)
 npx expo install expo-dev-client
 
 # 3) Animasi, efek & UI
@@ -147,8 +147,9 @@ npx tailwindcss init   # lalu pakai tailwind.config.js dari repo ini
 npm i zustand react-native-mmkv@^3
 
 # 6) WebRTC + panggilan background
-npm i react-native-webrtc react-native-callkeep react-native-incall-manager
-npm i @config-plugins/react-native-webrtc @config-plugins/react-native-callkeep
+npm i react-native-webrtc react-native-incall-manager @notifee/react-native
+npm i @config-plugins/react-native-webrtc
+npx expo install expo-updates expo-splash-screen
 
 # 7) Realtime ke server sendiri + FCM (hanya push)
 npm i socket.io-client
@@ -202,7 +203,7 @@ src/
   components/               FloatingHearts, MissYouButton, MessageBubble, TypingIndicator,
                             GradientAvatar, GlowButton, BreathingGradient, HeartbeatRings
   screens/                  LoginScreen, ChatScreen, CallScreen
-  services/                 chatService, signaling, callManager, callkeep, iceServers, push, auth
+  services/                 chatService, signaling, callManager, callNotifications, iceServers, push, auth
   lib/                      api (REST), socket (Socket.io), storage (MMKV), haptics
   store/                    useAuthStore, useChatStore (MMKV), useCallStore
   hooks/                    useChatSync, usePartnerTyping, useCallTimer, useAppBootstrap
@@ -220,8 +221,8 @@ deploy/, docs/coturn/       konfigurasi Nginx, systemd & coturn (untuk jalur VPS
 - **Sudut membulat pada video Android:** `RTCView` memakai `SurfaceView` yang tidak selalu
   ter-*clip* oleh `borderRadius`. PiP sudah dibingkai gradien, namun di beberapa HP sudut video
   bisa tetap kotak.
-- **Lockscreen:** CallKeep memakai UI telepon sistem. Untuk menampilkan layar custom di atas
-  lockscreen, tambahkan `android:showWhenLocked` / `turnScreenOn` pada `MainActivity` lewat config plugin.
+- **Notifikasi layar penuh (Android 14+):** kalau panggilan masuk hanya muncul sebagai notifikasi kecil saat HP
+  terkunci, aktifkan *Pengaturan → Aplikasi → Kita → Notifikasi layar penuh*.
 - **Xiaomi/Oppo/Vivo:** aktifkan *Autostart* & matikan battery optimization untuk Kita, kalau tidak
   FCM bisa ditahan saat HP tidur.
 - **ICE restart** (renegosiasi saat jaringan berpindah) belum diimplementasikan; saat ini ada grace
