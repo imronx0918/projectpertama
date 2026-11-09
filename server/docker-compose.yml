@@ -1,0 +1,28 @@
+# Jalankan:  docker compose up -d --build
+# Server Kita + Cloudflare Tunnel. Tidak ada port yang dibuka ke internet:
+# cloudflared membuat koneksi KELUAR ke Cloudflare, jadi tidak perlu IP publik / port forwarding.
+services:
+  kita:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATA_DIR: /app/data
+      FIREBASE_SERVICE_ACCOUNT: /app/firebase-service-account.json
+    volumes:
+      - kita-data:/app/data          # database + foto
+      - ./firebase-service-account.json:/app/firebase-service-account.json:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - kita
+
+volumes:
+  kita-data:

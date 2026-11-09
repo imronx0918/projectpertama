@@ -36,8 +36,8 @@ export function createRouter() {
     else res.status(result.status).json({ error: result.error });
   });
 
-  r.get('/turn-credentials', requireAuth, (_req, res) => {
-    res.json(turnCredentials(uid(res)));
+  r.get('/turn-credentials', requireAuth, async (_req, res) => {
+    res.json(await turnCredentials(uid(res)));
   });
 
   r.post('/push-token', requireAuth, (req, res) => {
@@ -68,7 +68,10 @@ export function createRouter() {
   /** Foto hanya bisa dibuka dengan token kalian berdua */
   r.get('/media/:name', requireAuth, (req, res) => {
     const name = path.basename(String(req.params.name));
-    res.sendFile(path.join(uploadDir, name), { maxAge: '365d', immutable: true }, (err) => {
+    // "private" WAJIB: tanpa ini Cloudflare akan meng-cache .jpg di edge dan menyajikannya
+    // ke siapa pun TANPA token. Dengan "private" hanya HP kalian yang menyimpan cache-nya.
+    res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+    res.sendFile(path.join(uploadDir, name), { cacheControl: false }, (err) => {
       if (err && !res.headersSent) res.status(404).end();
     });
   });

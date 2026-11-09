@@ -22,6 +22,10 @@ export const config = {
     imron: process.env.NICKNAME_IMRON ?? 'Mas Sayang',
     rofiatul: process.env.NICKNAME_ROFIATUL ?? 'Dek Rofi',
   } as Record<UserId, string>,
+  // Cloudflare Realtime TURN (Dashboard → Realtime → TURN Server)
+  cfTurnKeyId: process.env.CLOUDFLARE_TURN_KEY_ID ?? '',
+  cfTurnApiToken: process.env.CLOUDFLARE_TURN_API_TOKEN ?? '',
+  // atau coturn sendiri (VPS)
   turnSecret: process.env.TURN_SECRET ?? '',
   turnHost: process.env.TURN_HOST ?? '',
   firebaseServiceAccount: process.env.FIREBASE_SERVICE_ACCOUNT ?? '',

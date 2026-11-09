@@ -6,7 +6,7 @@ import { createRouter } from './routes';
 import { registerSocket } from './socket';
 
 const app = express();
-app.set('trust proxy', 'loopback'); // di belakang Nginx
+app.set('trust proxy', ['loopback', 'uniquelocal']); // di belakang cloudflared / Nginx
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 app.use(createRouter());

@@ -6,7 +6,8 @@ dan menerbangkan puluhan hati, bubble pastel, serta layar telepon yang "bernapas
 
 **Stack:** Expo (Custom Dev Client) · TypeScript · NativeWind v4 · Zustand + MMKV ·
 Reanimated 4 · Lottie · expo-haptics · react-native-webrtc · CallKeep ·
-**server sendiri:** Node.js + Socket.io + SQLite · coturn (TURN) · FCM (hanya push).
+**server sendiri:** Node.js + Socket.io + SQLite di komputer sendiri via **Cloudflare Tunnel** ·
+Cloudflare TURN · FCM (hanya push).
 
 ---
 
@@ -22,16 +23,18 @@ flowchart LR
     B1[React Native UI] --> B2[Zustand + MMKV]
     B1 --> B3[react-native-webrtc]
   end
-  subgraph VPS[🖥️ Server sendiri]
-    N[Nginx HTTPS] --> S[Node.js<br/>Express + Socket.io]
+  CF[☁️ Cloudflare<br/>HTTPS kita.minhajulmuttaqin.ponpes.id]
+  subgraph PC[🖥️ Komputer sendiri 24 jam]
+    N[cloudflared<br/>tunnel keluar] --> S[Node.js<br/>Express + Socket.io]
     S --> D[(SQLite<br/>chat & panggilan)]
     S --> U[(uploads/<br/>foto)]
-    T[coturn<br/>STUN/TURN]
   end
+  T[Cloudflare TURN]
   F[FCM Google<br/>gratis]
 
-  A1 <-- WebSocket --> N
-  B1 <-- WebSocket --> N
+  A1 <-- WebSocket --> CF
+  B1 <-- WebSocket --> CF
+  CF <== tunnel ==> N
   S -- push high-priority --> F --> B1
   A3 <-. media P2P SRTP .-> B3
   A3 <-. relay jika NAT ketat .-> T <-.-> B3
@@ -49,7 +52,7 @@ FCM gratis, cukup paket Spark, dan dikirim langsung dari server-mu.
 | Penyimpanan | **SQLite** (WAL) — satu file `data/kita.db`, mudah di-backup |
 | Foto | `POST /upload` → `data/uploads/`, hanya bisa dibuka dengan token kalian |
 | Signaling WebRTC | Socket.io + buffer ICE candidate di server |
-| TURN | Endpoint `/turn-credentials` (HMAC berumur pendek) + coturn di VPS yang sama |
+| TURN | Endpoint `/turn-credentials` → kredensial dari **Cloudflare Realtime TURN** (atau coturn bila pakai VPS) |
 | Push | `firebase-admin` → FCM, hanya saat app pasangan tidak sedang terbuka |
 
 ### Keandalan chat
@@ -70,7 +73,7 @@ sequenceDiagram
   participant S as Server (Socket.io)
   participant F as FCM
   participant R as 📱 Rofiatul (callee)
-  participant TURN as coturn
+  participant TURN as Cloudflare TURN
 
   I->>S: GET /turn-credentials (saat login)
   S-->>I: iceServers + kredensial HMAC (TTL 6 jam)
@@ -107,23 +110,13 @@ Detail penting:
 | Biaya | Hampir nol | Bandwidth server (video ±1–2 Mbps) |
 | Kapan perlu | Selalu (fast path) | NAT simetris / CGNAT — **sangat umum di operator seluler Indonesia** |
 
-Tanpa TURN, video call di 4G sering "nyambung tapi hitam/tanpa suara". Karena itu:
-1. Pasang **coturn** di VPS kecil Jakarta/Singapura — konfigurasi siap pakai di
-   [`docs/coturn/turnserver.conf`](docs/coturn/turnserver.conf).
-2. Gunakan **kredensial berumur pendek** (`use-auth-secret`): secret hanya ada di VPS dan
-   endpoint `/turn-credentials` di server-mu, tidak pernah ada di APK.
-3. Sediakan `turns:` di port 5349 (TLS) agar tembus Wi-Fi kantor/kampus yang memblokir UDP.
-
-```bash
-# Di VPS (Ubuntu)
-sudo apt install coturn certbot
-sudo certbot certonly --standalone -d kita.minhajulmuttaqin.ponpes.id
-sudo cp docs/coturn/turnserver.conf /etc/turnserver.conf   # edit external-ip, realm, secret
-sudo sed -i 's/#TURNSERVER_ENABLED=1/TURNSERVER_ENABLED=1/' /etc/default/coturn
-sudo ufw allow 3478 && sudo ufw allow 5349 && sudo ufw allow 49152:65535/udp
-sudo systemctl restart coturn
-```
-Uji di <https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/> — harus muncul candidate bertipe `relay`.
+Tanpa TURN, video call di 4G sering "nyambung tapi hitam/tanpa suara". Karena server berjalan di belakang
+**Cloudflare Tunnel** (yang hanya meneruskan HTTP/WebSocket, bukan UDP), TURN memakai **Cloudflare Realtime TURN**:
+- Server memanggil API Cloudflare untuk membuat kredensial berumur pendek (6 jam), lalu menyimpannya di cache.
+  API token hanya ada di server, tidak pernah ada di APK.
+- Kalau API Cloudflare gagal, server otomatis mundur ke STUN saja, jadi app tetap jalan.
+- Pindah ke VPS kelak? Isi `TURN_SECRET`/`TURN_HOST` di `.env`, dan server memakai coturn sendiri
+  ([`docs/DEPLOY-VPS.md`](docs/DEPLOY-VPS.md)).
 
 ---
 
@@ -166,15 +159,15 @@ npx expo install --fix
 ```
 
 ### Deploy & menjalankan
-📘 **Panduan lengkap langkah demi langkah: [`docs/DEPLOY.md`](docs/DEPLOY.md)**: Firebase (khusus FCM), VPS,
-server Node.js, Nginx + HTTPS, coturn, lalu build APK.
+📘 **Panduan lengkap langkah demi langkah: [`docs/DEPLOY.md`](docs/DEPLOY.md)**: pindah DNS ke Cloudflare, Firebase
+(khusus FCM), Cloudflare TURN, Cloudflare Tunnel, menjalankan server di **Linux (Docker)** atau **Windows**,
+lalu build APK. Alternatif dengan VPS: [`docs/DEPLOY-VPS.md`](docs/DEPLOY-VPS.md).
 
 Ringkasnya:
 ```bash
-# Server (di VPS)
-cd server && npm ci && npm run build
-npm run hash-pin -- 123456          # hash PIN → .env
-npm start                           # produksi: systemd (deploy/systemd/kita.service)
+# Server (komputer 24 jam, Linux + Docker)
+cd server && cp .env.example .env   # isi JWT, hash PIN, token Tunnel & TURN Cloudflare
+docker compose up -d --build        # server Kita + cloudflared
 
 # App (di laptop)
 cp .env.example .env                # EXPO_PUBLIC_API_URL=https://kita.minhajulmuttaqin.ponpes.id
@@ -215,9 +208,10 @@ src/
   hooks/                    useChatSync, usePartnerTyping, useCallTimer, useAppBootstrap
 assets/lottie/heart.json    animasi hati "pop" + kilau (tint per partikel via colorFilters)
 server/                     Node.js: Express + Socket.io + SQLite + FCM + kredensial TURN
-deploy/                     konfigurasi Nginx & systemd
-docs/DEPLOY.md              panduan deploy lengkap
-docs/coturn/                konfigurasi TURN server
+server/docker-compose.yml   server + Cloudflare Tunnel dalam satu perintah
+docs/DEPLOY.md              panduan deploy (komputer sendiri + Cloudflare Tunnel)
+docs/DEPLOY-VPS.md          alternatif: VPS + Nginx + coturn
+deploy/, docs/coturn/       konfigurasi Nginx, systemd & coturn (untuk jalur VPS)
 ```
 
 ---
