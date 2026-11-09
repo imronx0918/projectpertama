@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { cert, initializeApp, type App } from 'firebase-admin/app';
 import { getMessaging, type TokenMessage } from 'firebase-admin/messaging';
 import { config, type UserId } from './config';
@@ -9,11 +9,27 @@ import { users } from './db';
  * Ini satu-satunya jalur yang bisa membangunkan HP Android yang terkunci / app yang dimatikan.
  */
 let app: App | null = null;
-if (config.firebaseServiceAccount && existsSync(config.firebaseServiceAccount)) {
-  app = initializeApp({ credential: cert(JSON.parse(readFileSync(config.firebaseServiceAccount, 'utf8'))) });
-} else {
-  console.warn('[push] FIREBASE_SERVICE_ACCOUNT tidak ditemukan — push dinonaktifkan');
+
+/** Kunci bermasalah tidak boleh menjatuhkan server: chat & telepon tetap jalan, hanya push yang nonaktif. */
+function initFirebase(file: string): App | null {
+  if (!file) {
+    console.warn('[push] FIREBASE_SERVICE_ACCOUNT kosong — push dinonaktifkan');
+    return null;
+  }
+  try {
+    if (!statSync(file).isFile()) {
+      console.error(`[push] ${file} adalah FOLDER, bukan file. Taruh file kunci Firebase di path tersebut. Push dinonaktifkan.`);
+      return null;
+    }
+    const app = initializeApp({ credential: cert(JSON.parse(readFileSync(file, 'utf8'))) });
+    console.log('[push] FCM aktif');
+    return app;
+  } catch (e) {
+    console.error(`[push] Gagal memuat ${file}: ${(e as Error).message}. Push dinonaktifkan.`);
+    return null;
+  }
 }
+app = initFirebase(config.firebaseServiceAccount);
 
 export async function sendPush(to: UserId, message: Omit<TokenMessage, 'token'>) {
   if (!app) return;
