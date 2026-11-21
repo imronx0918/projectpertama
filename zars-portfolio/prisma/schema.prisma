@@ -1,0 +1,104 @@
+// zars.my.id — Prisma schema
+// Default: SQLite (portabel). Untuk MySQL/MariaDB ganti provider = "mysql",
+// hapus folder prisma/migrations lalu jalankan `npx prisma migrate dev --name init`.
+// Field teks panjang sebaiknya diberi @db.Text saat memakai MySQL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// Satu baris saja (id = 1): identitas & pengaturan situs.
+model Profile {
+  id                Int      @id @default(1)
+  displayName       String
+  role              String // sub-headline peran IT
+  headline          String // headline utama hero
+  tagline           String // deskripsi singkat hero
+  bio               String
+  avatarUrl         String?
+  location          String?
+  email             String?
+  isAvailable       Boolean  @default(true)
+  statusText        String   @default("Available for Projects")
+  githubUrl         String?
+  linkedinUrl       String?
+  instagramUrl      String?
+  tiktokUrl         String?
+  accentPrimary     String   @default("#38BDF8")
+  accentSecondary   String   @default("#10B981")
+  yearsExperience   Int      @default(0)
+  projectsCompleted Int      @default(0)
+  updatedAt         DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  category    String // WEB | MOBILE | SYSTEM | IOT | DESIGN
+  summary     String
+  description String
+  thumbnail   String?
+  techStack   String // dipisah koma: "Next.js,Prisma,Docker" (kompatibel SQLite & MySQL)
+  demoUrl     String?
+  repoUrl     String?
+  featured    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([featured, sortOrder])
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String
+  category  String // WEB | SERVER | DESIGN | IOT
+  level     String // Expert | Advanced | Intermediate | Learning
+  icon      String   @default("code")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([category, sortOrder])
+}
+
+model Experience {
+  id           String    @id @default(cuid())
+  type         String // WORK | EDUCATION | CERTIFICATION
+  role         String
+  organization String
+  location     String?
+  startDate    DateTime
+  endDate      DateTime? // null = sampai sekarang
+  description  String
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  @@index([startDate])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  body      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+}
