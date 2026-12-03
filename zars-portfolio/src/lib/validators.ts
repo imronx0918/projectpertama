@@ -199,6 +199,31 @@ export const categorySchema = z
     return { ...v, slug: r.data };
   });
 
+export const productSchema = z
+  .object({
+    type: z.enum(["DIGITAL", "SERVICE"], { error: "Pilih jenis produk" }),
+    slug: slugField,
+    title: z.string().trim().min(3, "Judul minimal 3 karakter").max(120),
+    titleEn: en(120),
+    summary: z.string().trim().min(5, "Ringkasan minimal 5 karakter").max(200),
+    summaryEn: en(200),
+    description: z.string().trim().min(10, "Deskripsi minimal 10 karakter").max(10000),
+    descriptionEn: en(10000),
+    price: z.coerce.number({ error: "Harga harus angka" }).int("Harga tanpa desimal").min(1000, "Harga minimal Rp1.000").max(100_000_000),
+    thumbnail: optionalImage,
+    gallery: galleryField,
+    deliveryDays: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? Number(v) : null))
+      .pipe(z.number().int().min(1, "Minimal 1 hari").max(365).nullable()),
+    briefHint: en(500),
+    briefHintEn: en(500),
+    isActive: checkbox,
+    sortOrder: intField(),
+  })
+  .refine((v) => v.type !== "SERVICE" || v.deliveryDays !== null, { message: "Isi estimasi pengerjaan (hari)", path: ["deliveryDays"] });
+
 export type FieldErrors = Record<string, string[] | undefined>;
 export type ActionState = { ok: boolean; message?: string; errors?: FieldErrors; ts?: number };
 export const initialActionState: ActionState = { ok: false };

@@ -1,12 +1,13 @@
-import { ArrowRight, Briefcase, FolderKanban, Inbox, Plus, UserRound, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, FolderKanban, Inbox, NotebookPen, Plus, Receipt, UserRound, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { formatRupiah } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { cn, formatDateID } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
 
-function Stat({ label, value, icon: Icon, href, highlight }: { label: string; value: number; icon: LucideIcon; href: string; highlight?: boolean }) {
+function Stat({ label, value, icon: Icon, href, highlight }: { label: string; value: number | string; icon: LucideIcon; href: string; highlight?: boolean }) {
   return (
     <Link href={href} className="admin-card group p-5 transition hover:border-slate-300 hover:shadow-sm">
       <div className="flex items-center justify-between">
@@ -24,13 +25,15 @@ function Stat({ label, value, icon: Icon, href, highlight }: { label: string; va
 }
 
 export default async function AdminDashboard() {
-  const [projects, skills, experiences, unread, recentMessages, recentProjects] = await Promise.all([
+  const [projects, skills, experiences, unread, recentMessages, recentProjects, paid, openServices] = await Promise.all([
     prisma.project.count(),
     prisma.skill.count(),
     prisma.experience.count(),
     prisma.message.count({ where: { isRead: false } }),
     prisma.message.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.project.findMany({ orderBy: { updatedAt: "desc" }, take: 5, include: { category: true } }),
+    prisma.order.aggregate({ where: { status: "PAID" }, _sum: { total: true }, _count: true }),
+    prisma.orderItem.count({ where: { type: "SERVICE", order: { status: "PAID" }, NOT: { workStatus: "DONE" } } }),
   ]);
 
   const shortcuts = [
@@ -57,6 +60,12 @@ export default async function AdminDashboard() {
         <Stat label="Total Skill" value={skills} icon={Wrench} href="/admin/skills" />
         <Stat label="Total Pengalaman" value={experiences} icon={Briefcase} href="/admin/experiences" />
         <Stat label="Pesan Belum Dibaca" value={unread} icon={Inbox} href="/admin/messages" highlight />
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <Stat label="Pesanan Lunas" value={paid._count} icon={Receipt} href="/admin/orders?status=PAID" />
+        <Stat label="Pendapatan Lunas" value={formatRupiah(paid._sum.total ?? 0)} icon={Wallet} href="/admin/orders?status=PAID" />
+        <Stat label="Jasa Belum Selesai" value={openServices} icon={NotebookPen} href="/admin/orders?status=PAID" highlight />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">

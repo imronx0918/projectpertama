@@ -15,7 +15,7 @@ export function ImageUpload({
 }: {
   name: string;
   defaultValue?: string | null;
-  folder: "projects" | "profile";
+  folder: "projects" | "profile" | "products";
   aspect?: string;
   label?: string;
 }) {

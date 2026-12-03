@@ -33,5 +33,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/upload/:path*"],
+  // /api/admin/product-file sengaja tidak di sini (middleware memotong body >10 MB); route itu cek sesi sendiri.
+  matcher: ["/admin/:path*", "/api/upload/:path*", "/api/admin/brief-file/:path*"],
 };

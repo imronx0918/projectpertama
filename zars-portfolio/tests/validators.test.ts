@@ -39,3 +39,26 @@ test("categorySchema: slug dibentuk dari nama bila kosong, kind valid", () => {
   assert.equal(r.nameEn, null);
   assert.equal(categorySchema.safeParse({ kind: "X", name: "A", slug: "", sortOrder: "0" }).success, false);
 });
+
+import { productSchema } from "../src/lib/validators";
+
+const baseProduct = {
+  type: "DIGITAL", slug: "template-feed", title: "Template Feed", summary: "Ringkasan produk", description: "Deskripsi produk yang cukup panjang.",
+  price: "49000", thumbnail: "", gallery: "[]", sortOrder: "0",
+};
+
+test("productSchema: harga bulat rupiah ≥ 1000; EN opsional; aktif dari checkbox", () => {
+  const r = productSchema.parse({ ...baseProduct, titleEn: "", isActive: "on" });
+  assert.equal(r.price, 49000);
+  assert.equal(r.titleEn, null);
+  assert.equal(r.isActive, true);
+  assert.equal(r.deliveryDays, null);
+  assert.equal(productSchema.safeParse({ ...baseProduct, price: "500" }).success, false);
+  assert.equal(productSchema.safeParse({ ...baseProduct, price: "49000.5" }).success, false);
+});
+
+test("productSchema: jasa wajib estimasi hari 1–365; tipe lain ditolak", () => {
+  assert.equal(productSchema.safeParse({ ...baseProduct, type: "SERVICE", deliveryDays: "" }).success, false);
+  assert.equal(productSchema.parse({ ...baseProduct, type: "SERVICE", deliveryDays: "5" }).deliveryDays, 5);
+  assert.equal(productSchema.safeParse({ ...baseProduct, type: "FISIK" }).success, false);
+});
