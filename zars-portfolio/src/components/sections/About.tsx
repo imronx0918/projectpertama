@@ -1,4 +1,5 @@
 import { Briefcase, FolderOpen, Layers, Mail, MapPin, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
 import { SocialLinks } from "@/components/ui/SocialLinks";
@@ -75,9 +76,9 @@ export function About({ profile, lang, projectCount, fieldCount }: { profile: Pr
           <Reveal delay={0.2} className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-accent to-accent2 p-6 text-white">
             <p className="text-sm font-medium opacity-90">{dict[lang].shopTeaser.kicker}</p>
             <p className="mt-2 text-lg font-bold leading-snug">{dict[lang].shopTeaser.title}</p>
-            <a href="/shop" className="mt-4 inline-flex rounded-lg bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur hover:bg-white/30">
+            <Link href="/shop" className="mt-4 inline-flex rounded-lg bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur hover:bg-white/30">
               {dict[lang].shopTeaser.cta} →
-            </a>
+            </Link>
           </Reveal>
         </div>
       </div>

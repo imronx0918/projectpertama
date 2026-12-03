@@ -11,6 +11,13 @@ import { STORAGE_ROOT } from "@/lib/storage";
 export const runtime = "nodejs";
 // shortcut: 95 MB karena Cloudflare (paket gratis) menolak body >100 MB; berkas lebih besar → taruh link Drive di deskripsi.
 const MAX_BYTES = 95 * 1024 * 1024;
+const safeDecode = (v: string) => {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return v;
+  }
+};
 
 /**
  * Unggah berkas produk digital (admin). Body = isi berkas mentah (bukan multipart) agar di-stream ke disk;
@@ -22,7 +29,7 @@ export async function POST(req: Request) {
   const declared = Number(req.headers.get("content-length") ?? 0);
   if (declared > MAX_BYTES) return NextResponse.json({ error: "Maksimal 95 MB" }, { status: 413 });
 
-  const original = decodeURIComponent(req.headers.get("x-file-name") ?? "berkas").replace(/[\\/\r\n"]/g, "_").slice(0, 200);
+  const original = safeDecode(req.headers.get("x-file-name") ?? "berkas").replace(/[\\/\r\n"]/g, "_").slice(0, 200);
   const ext = (path.extname(original).slice(1).toLowerCase().match(/^[a-z0-9]{1,8}$/)?.[0]) ?? "bin";
   const name = `${randomBytes(12).toString("hex")}.${ext}`;
   const dir = path.join(STORAGE_ROOT, "products");

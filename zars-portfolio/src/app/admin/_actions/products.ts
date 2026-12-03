@@ -40,6 +40,10 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
     if (id) {
       const old = await prisma.product.findUnique({ where: { id } });
       if (!old) return err("Produk tidak ditemukan.");
+      // Pembeli lama mengunduh lewat Product.filePath — jangan sampai hilang setelah terjual.
+      if (old.type === "DIGITAL" && (data.type !== "DIGITAL" || !data.filePath) && (await prisma.orderItem.count({ where: { productId: id } })) > 0) {
+        return err("Produk sudah terjual: jenis tidak bisa diubah dan berkas hanya bisa diganti, tidak dilepas.", { filePath: ["Wajib ada berkas"] });
+      }
       await prisma.product.update({ where: { id }, data });
       if (old.thumbnail && old.thumbnail !== data.thumbnail) await deleteUploadedFile(old.thumbnail);
       const kept = new Set(parseJsonList(data.gallery));
