@@ -5,16 +5,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { saveProject } from "@/app/admin/_actions/projects";
-import { PROJECT_CATEGORIES } from "@/lib/constants";
-import type { ProjectDTO } from "@/lib/types";
+import type { CategoryDTO, ProjectDTO } from "@/lib/types";
 import { slugify } from "@/lib/utils";
+import { BilingualField } from "./BilingualField";
 import { Field, inputError } from "./Field";
+import { GalleryInput } from "./GalleryInput";
 import { ImageUpload } from "./ImageUpload";
 import { SubmitButton } from "./SubmitButton";
 import { TagInput } from "./TagInput";
 import { useAdminForm } from "./useAdminForm";
 
-export function ProjectForm({ project }: { project?: ProjectDTO }) {
+export function ProjectForm({ project, categories }: { project?: ProjectDTO; categories: CategoryDTO[] }) {
   const router = useRouter();
   const { errors: e, pending, onSubmit } = useAdminForm(saveProject, () => {
     router.push("/admin/projects");
@@ -29,7 +30,7 @@ export function ProjectForm({ project }: { project?: ProjectDTO }) {
       {project && <input type="hidden" name="id" value={project.id} />}
 
       <div className="admin-card space-y-5 p-6 lg:col-span-2">
-        <Field label="Judul Proyek" htmlFor="title" error={e.title}>
+        <Field label="Judul Proyek (Indonesia)" htmlFor="title" error={e.title}>
           <input
             id="title"
             name="title"
@@ -39,8 +40,11 @@ export function ProjectForm({ project }: { project?: ProjectDTO }) {
               if (!slugTouched) setSlug(slugify(ev.target.value));
             }}
             className={inputError(e.title)}
-            placeholder="NodeWatch — Fleet Monitoring Console"
+            placeholder="Identitas Visual Kedai Kopi"
           />
+        </Field>
+        <Field label="Judul (English, opsional)" htmlFor="titleEn" error={e.titleEn} hint="Kosong = tampil versi Indonesia.">
+          <input id="titleEn" name="titleEn" defaultValue={project?.titleEn ?? ""} className={inputError(e.titleEn)} />
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -56,26 +60,26 @@ export function ProjectForm({ project }: { project?: ProjectDTO }) {
               className={inputError(e.slug) + " font-mono"}
             />
           </Field>
-          <Field label="Kategori" htmlFor="category" error={e.category}>
-            <select id="category" name="category" defaultValue={project?.category ?? "WEB"} className={inputError(e.category)}>
-              {Object.entries(PROJECT_CATEGORIES).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
+          <Field label="Kategori" htmlFor="categoryId" error={e.categoryId} hint={categories.length ? undefined : "Buat kategori dulu di menu Kategori."}>
+            <select id="categoryId" name="categoryId" defaultValue={project?.categoryId ?? categories[0]?.id} className={inputError(e.categoryId)}>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
                 </option>
               ))}
             </select>
           </Field>
         </div>
 
-        <Field label="Ringkasan" htmlFor="summary" error={e.summary} hint="Tampil di kartu proyek (maks 280 karakter).">
-          <textarea id="summary" name="summary" rows={2} maxLength={280} defaultValue={project?.summary} className={inputError(e.summary)} />
+        <BilingualField name="summary" label="Ringkasan" multiline rows={2} maxLength={280} defaultId={project?.summary} defaultEn={project?.summaryEn} errors={e} hint="Tampil di kartu (maks 280 karakter)." />
+
+        <BilingualField name="description" label="Deskripsi Lengkap" multiline rows={8} defaultId={project?.description} defaultEn={project?.descriptionEn} errors={e} hint="Pisahkan paragraf dengan baris kosong." />
+
+        <Field label="Video YouTube (opsional)" htmlFor="videoUrl" error={e.videoUrl} hint="Untuk karya video: tampil sebagai pemutar di halaman detail.">
+          <input id="videoUrl" name="videoUrl" type="url" defaultValue={project?.videoUrl ?? ""} placeholder="https://youtu.be/…" className={inputError(e.videoUrl)} />
         </Field>
 
-        <Field label="Deskripsi Lengkap" htmlFor="description" error={e.description} hint="Pisahkan paragraf dengan baris kosong.">
-          <textarea id="description" name="description" rows={9} defaultValue={project?.description} className={inputError(e.description)} />
-        </Field>
-
-        <Field label="Tech Stack" error={e.techStack}>
+        <Field label="Alat & Teknologi" error={e.techStack} hint="Mis. Photoshop, Premiere Pro, Next.js, Excel.">
           <TagInput name="techStack" defaultValue={project?.techStack} invalid={!!e.techStack} />
         </Field>
 
@@ -96,12 +100,18 @@ export function ProjectForm({ project }: { project?: ProjectDTO }) {
           {e.thumbnail && <p className="mt-1 text-xs text-red-600">{e.thumbnail[0]}</p>}
         </div>
 
+        <div className="admin-card p-6">
+          <p className="admin-label">Galeri</p>
+          <GalleryInput name="gallery" folder="projects" defaultValue={project?.gallery} />
+          {e.gallery && <p className="mt-1 text-xs text-red-600">{e.gallery[0]}</p>}
+        </div>
+
         <div className="admin-card space-y-5 p-6">
           <label className="flex cursor-pointer items-start gap-3">
             <input type="checkbox" name="featured" defaultChecked={project?.featured} className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-orange-600" />
             <span>
               <span className="block text-sm font-medium text-slate-800">Featured</span>
-              <span className="text-xs text-slate-500">Tampil paling depan di section Projects.</span>
+              <span className="text-xs text-slate-500">Tampil paling depan di bagian Portofolio.</span>
             </span>
           </label>
           <Field label="Urutan" htmlFor="sortOrder" error={e.sortOrder} hint="Angka kecil tampil lebih dulu.">

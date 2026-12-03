@@ -4,7 +4,6 @@ import { deleteProject } from "@/app/admin/_actions/projects";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { FeaturedToggle } from "@/components/admin/FeaturedToggle";
 import { PageHeader } from "@/components/admin/PageHeader";
-import { PROJECT_CATEGORIES, type ProjectCategory } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import { cn, formatDateID, parseTags } from "@/lib/utils";
 
@@ -14,19 +13,23 @@ type Props = { searchParams: Promise<{ q?: string; category?: string }> };
 
 export default async function AdminProjectsPage({ searchParams }: Props) {
   const { q = "", category = "" } = await searchParams;
-  const projects = await prisma.project.findMany({
-    where: {
-      ...(q ? { OR: [{ title: { contains: q } }, { techStack: { contains: q } }, { slug: { contains: q } }] } : {}),
-      ...(category in PROJECT_CATEGORIES ? { category } : {}),
-    },
-    orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
-  });
+  const [projects, categories] = await Promise.all([
+    prisma.project.findMany({
+      where: {
+        ...(q ? { OR: [{ title: { contains: q } }, { techStack: { contains: q } }, { slug: { contains: q } }] } : {}),
+        ...(category ? { categoryId: category } : {}),
+      },
+      include: { category: true },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+    }),
+    prisma.category.findMany({ where: { kind: "PROJECT" }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+  ]);
 
   return (
     <>
       <PageHeader
         title="Proyek"
-        description="Kelola portofolio proyek yang tampil di section Featured Projects."
+        description="Kelola karya yang tampil di bagian Portofolio."
         actions={
           <Link href="/admin/projects/new" className="admin-btn-primary">
             <Plus size={16} /> Tambah Proyek
@@ -42,9 +45,9 @@ export default async function AdminProjectsPage({ searchParams }: Props) {
         </div>
         <select name="category" defaultValue={category} className="admin-input sm:w-48">
           <option value="">Semua kategori</option>
-          {Object.entries(PROJECT_CATEGORIES).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
             </option>
           ))}
         </select>
@@ -93,7 +96,7 @@ export default async function AdminProjectsPage({ searchParams }: Props) {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{PROJECT_CATEGORIES[p.category as ProjectCategory] ?? p.category}</td>
+                    <td className="px-4 py-3 text-slate-600">{p.category.name}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
                         {tags.slice(0, 3).map((t) => (

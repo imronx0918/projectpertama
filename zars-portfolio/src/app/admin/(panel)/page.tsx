@@ -1,7 +1,6 @@
 import { ArrowRight, Briefcase, FolderKanban, Inbox, Plus, UserRound, Wrench, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/PageHeader";
-import { PROJECT_CATEGORIES, type ProjectCategory } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import { cn, formatDateID } from "@/lib/utils";
 
@@ -31,7 +30,7 @@ export default async function AdminDashboard() {
     prisma.experience.count(),
     prisma.message.count({ where: { isRead: false } }),
     prisma.message.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
-    prisma.project.findMany({ orderBy: { updatedAt: "desc" }, take: 5 }),
+    prisma.project.findMany({ orderBy: { updatedAt: "desc" }, take: 5, include: { category: true } }),
   ]);
 
   const shortcuts = [
@@ -115,7 +114,7 @@ export default async function AdminDashboard() {
           {recentProjects.map((p) => (
             <li key={p.id} className="flex items-center gap-3 py-2.5 text-sm">
               <span className="min-w-0 flex-1 truncate font-medium">{p.title}</span>
-              <span className="hidden text-xs text-slate-500 sm:inline">{PROJECT_CATEGORIES[p.category as ProjectCategory] ?? p.category}</span>
+              <span className="hidden text-xs text-slate-500 sm:inline">{p.category.name}</span>
               <Link href={`/admin/projects/${p.id}/edit`} className="text-xs text-red-700 hover:underline">
                 Edit
               </Link>

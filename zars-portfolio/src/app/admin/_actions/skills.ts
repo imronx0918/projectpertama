@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formToObject, skillSchema, type ActionState } from "@/lib/validators";
+import { categoryMatches } from "./categories";
 import { revalidateContent } from "./revalidate";
 
 export async function saveSkill(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -12,6 +13,9 @@ export async function saveSkill(_prev: ActionState, formData: FormData): Promise
   const parsed = skillSchema.safeParse(formToObject(formData));
   if (!parsed.success) {
     return { ok: false, message: "Periksa kembali isian form.", errors: z.flattenError(parsed.error).fieldErrors, ts: Date.now() };
+  }
+  if (!(await categoryMatches(parsed.data.categoryId, "SKILL"))) {
+    return { ok: false, message: "Kategori tidak ditemukan.", errors: { categoryId: ["Pilih kategori"] }, ts: Date.now() };
   }
   try {
     if (id) await prisma.skill.update({ where: { id }, data: parsed.data });

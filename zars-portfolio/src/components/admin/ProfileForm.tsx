@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { updateProfile } from "@/app/admin/_actions/profile";
 import type { ProfileDTO } from "@/lib/types";
+import { BilingualField } from "./BilingualField";
 import { Field, inputError } from "./Field";
 import { ImageUpload } from "./ImageUpload";
 import { SubmitButton } from "./SubmitButton";
@@ -29,23 +30,21 @@ export function ProfileForm({ profile }: { profile: ProfileDTO }) {
       <div className="space-y-6 xl:col-span-2">
         <section className="admin-card space-y-5 p-6">
           <h2 className="font-semibold text-slate-900">Identitas & Hero</h2>
+          <Field label="Nama Tampilan" htmlFor="displayName" error={e.displayName}>
+            <input id="displayName" name="displayName" defaultValue={profile.displayName} className={inputError(e.displayName)} />
+          </Field>
+          <BilingualField name="role" label="Peran / Sub-headline" defaultId={profile.role} defaultEn={profile.roleEn} errors={e} />
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Nama Tampilan" htmlFor="displayName" error={e.displayName}>
-              <input id="displayName" name="displayName" defaultValue={profile.displayName} className={inputError(e.displayName)} />
+            <Field label="Peran berganti di Hero (Indonesia)" htmlFor="roles" error={e.roles} hint="Pisahkan dengan koma: Web Developer, Desainer Grafis, Video Editor">
+              <input id="roles" name="roles" defaultValue={profile.roles} className={inputError(e.roles)} />
             </Field>
-            <Field label="Peran / Sub-headline" htmlFor="role" error={e.role}>
-              <input id="role" name="role" defaultValue={profile.role} className={inputError(e.role)} />
+            <Field label="Peran berganti (English, opsional)" htmlFor="rolesEn" error={e.rolesEn}>
+              <input id="rolesEn" name="rolesEn" defaultValue={profile.rolesEn} className={inputError(e.rolesEn)} />
             </Field>
           </div>
-          <Field label="Headline Utama" htmlFor="headline" error={e.headline} hint='Teks setelah " — " otomatis diberi gradien aksen.'>
-            <input id="headline" name="headline" defaultValue={profile.headline} className={inputError(e.headline)} />
-          </Field>
-          <Field label="Tagline Hero" htmlFor="tagline" error={e.tagline}>
-            <textarea id="tagline" name="tagline" rows={2} defaultValue={profile.tagline} className={inputError(e.tagline)} />
-          </Field>
-          <Field label="Bio (About)" htmlFor="bio" error={e.bio}>
-            <textarea id="bio" name="bio" rows={5} defaultValue={profile.bio} className={inputError(e.bio)} />
-          </Field>
+          <BilingualField name="headline" label="Headline Utama" defaultId={profile.headline} defaultEn={profile.headlineEn} errors={e} hint='Teks setelah " — " diberi gradien logo.' />
+          <BilingualField name="tagline" label="Tagline Hero" multiline rows={2} defaultId={profile.tagline} defaultEn={profile.taglineEn} errors={e} />
+          <BilingualField name="bio" label="Bio (Tentang)" multiline rows={5} defaultId={profile.bio} defaultEn={profile.bioEn} errors={e} />
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Lokasi" htmlFor="location" error={e.location}>
               <input id="location" name="location" defaultValue={profile.location ?? ""} className={inputError(e.location)} />
@@ -57,14 +56,19 @@ export function ProfileForm({ profile }: { profile: ProfileDTO }) {
         </section>
 
         <section className="admin-card space-y-5 p-6">
-          <h2 className="font-semibold text-slate-900">Tautan Sosial</h2>
+          <h2 className="font-semibold text-slate-900">Kontak & Tautan Sosial</h2>
+          <Field label="Nomor WhatsApp" htmlFor="whatsapp" error={e.whatsapp} hint="Mis. 081234567890 — dipakai tombol WhatsApp & bantuan pesanan.">
+            <input id="whatsapp" name="whatsapp" inputMode="tel" defaultValue={profile.whatsapp ?? ""} className={inputError(e.whatsapp)} />
+          </Field>
           <div className="grid gap-5 sm:grid-cols-2">
             {(
               [
+                ["instagramUrl", "Instagram"],
+                ["youtubeUrl", "YouTube"],
+                ["tiktokUrl", "TikTok"],
+                ["behanceUrl", "Behance"],
                 ["githubUrl", "GitHub"],
                 ["linkedinUrl", "LinkedIn"],
-                ["instagramUrl", "Instagram"],
-                ["tiktokUrl", "TikTok"],
               ] as const
             ).map(([key, label]) => (
               <Field key={key} label={label} htmlFor={key} error={e[key]}>
@@ -85,10 +89,13 @@ export function ProfileForm({ profile }: { profile: ProfileDTO }) {
           <h2 className="font-semibold text-slate-900">Status & Statistik</h2>
           <label className="flex cursor-pointer items-center gap-3">
             <input type="checkbox" name="isAvailable" defaultChecked={profile.isAvailable} className="h-4 w-4 accent-orange-600" />
-            <span className="text-sm text-slate-700">Tersedia untuk proyek (badge hijau berdenyut)</span>
+            <span className="text-sm text-slate-700">Tersedia untuk proyek (titik status berdenyut)</span>
           </label>
           <Field label="Teks Badge Status" htmlFor="statusText" error={e.statusText}>
             <input id="statusText" name="statusText" defaultValue={profile.statusText} className={inputError(e.statusText)} />
+          </Field>
+          <Field label="Teks Badge (English, opsional)" htmlFor="statusTextEn" error={e.statusTextEn}>
+            <input id="statusTextEn" name="statusTextEn" defaultValue={profile.statusTextEn ?? ""} className={inputError(e.statusTextEn)} />
           </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Tahun Pengalaman" htmlFor="yearsExperience" error={e.yearsExperience}>

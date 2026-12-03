@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { saveSkill } from "@/app/admin/_actions/skills";
-import { SKILL_CATEGORIES, SKILL_LEVELS } from "@/lib/constants";
+import { SKILL_LEVELS } from "@/lib/constants";
 import { getSkillIcon, SKILL_ICON_NAMES } from "@/lib/icons";
-import type { SkillDTO } from "@/lib/types";
+import type { CategoryDTO, SkillDTO } from "@/lib/types";
 import { Field, inputError } from "./Field";
 import { SubmitButton } from "./SubmitButton";
 import { useAdminForm } from "./useAdminForm";
 
-export function SkillForm({ skill }: { skill?: SkillDTO }) {
+export function SkillForm({ skill, categories }: { skill?: SkillDTO; categories: CategoryDTO[] }) {
   const router = useRouter();
   const [icon, setIcon] = useState(skill?.icon ?? "code");
   const { errors: e, pending, onSubmit } = useAdminForm(saveSkill, (_s, form) => {
@@ -28,13 +28,13 @@ export function SkillForm({ skill }: { skill?: SkillDTO }) {
       <h2 className="font-semibold text-slate-900">{skill ? "Edit Skill" : "Tambah Skill"}</h2>
       {skill && <input type="hidden" name="id" value={skill.id} />}
       <Field label="Nama Skill" htmlFor="name" error={e.name}>
-        <input id="name" name="name" defaultValue={skill?.name} placeholder="Docker" className={inputError(e.name)} />
+        <input id="name" name="name" defaultValue={skill?.name} placeholder="Adobe Premiere Pro" className={inputError(e.name)} />
       </Field>
-      <Field label="Kategori" htmlFor="category" error={e.category}>
-        <select id="category" name="category" defaultValue={skill?.category ?? "WEB"} className={inputError(e.category)}>
-          {Object.entries(SKILL_CATEGORIES).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
+      <Field label="Kategori" htmlFor="categoryId" error={e.categoryId}>
+        <select id="categoryId" name="categoryId" defaultValue={skill?.categoryId ?? categories[0]?.id} className={inputError(e.categoryId)}>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
             </option>
           ))}
         </select>

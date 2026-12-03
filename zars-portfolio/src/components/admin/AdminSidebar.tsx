@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, ExternalLink, FolderKanban, Inbox, LayoutDashboard, LogOut, Menu, UserRound, Wrench, X } from "lucide-react";
+import { Briefcase, ExternalLink, FolderKanban, Inbox, LayoutDashboard, LogOut, Menu, UserRound, Wrench, X, Tags } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,6 +12,7 @@ const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/profile", label: "Profil & Situs", icon: UserRound },
   { href: "/admin/projects", label: "Proyek", icon: FolderKanban },
+  { href: "/admin/categories", label: "Kategori", icon: Tags },
   { href: "/admin/skills", label: "Skill & Tools", icon: Wrench },
   { href: "/admin/experiences", label: "Pengalaman", icon: Briefcase },
   { href: "/admin/messages", label: "Pesan", icon: Inbox },

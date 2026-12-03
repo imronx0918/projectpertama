@@ -4,7 +4,6 @@ import { deleteSkill } from "@/app/admin/_actions/skills";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { SkillForm } from "@/components/admin/SkillForm";
-import { SKILL_CATEGORIES, type SkillCategory } from "@/lib/constants";
 import { getSkillIcon } from "@/lib/icons";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
@@ -13,24 +12,27 @@ export const metadata = { title: "Skill & Tools" };
 
 export default async function AdminSkillsPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   const { edit } = await searchParams;
-  const skills = await prisma.skill.findMany({ orderBy: [{ category: "asc" }, { sortOrder: "asc" }, { name: "asc" }] });
+  const [skills, categories] = await Promise.all([
+    prisma.skill.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+    prisma.category.findMany({ where: { kind: "SKILL" }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+  ]);
   const editing = edit ? skills.find((s) => s.id === edit) : undefined;
 
   return (
     <>
-      <PageHeader title="Skill & Tools" description="Dikelompokkan per kategori pada bento grid Tech Stack." />
+      <PageHeader title="Skill & Tools" description="Dikelompokkan per kategori di bagian Keahlian. Kelola kategori di menu Kategori." />
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="lg:sticky lg:top-6">
-          <SkillForm key={editing?.id ?? "new"} skill={editing} />
+          <SkillForm key={editing?.id ?? "new"} skill={editing} categories={categories} />
         </div>
 
         <div className="space-y-6 lg:col-span-2">
-          {(Object.keys(SKILL_CATEGORIES) as SkillCategory[]).map((cat) => {
-            const items = skills.filter((s) => s.category === cat);
+          {categories.map((cat) => {
+            const items = skills.filter((s) => s.categoryId === cat.id);
             return (
-              <section key={cat} className="admin-card">
+              <section key={cat.id} className="admin-card">
                 <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-                  <h2 className="font-semibold">{SKILL_CATEGORIES[cat]}</h2>
+                  <h2 className="font-semibold">{cat.name}</h2>
                   <span className="font-mono text-xs text-slate-400">{items.length} item</span>
                 </header>
                 {items.length ? (

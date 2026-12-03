@@ -38,7 +38,10 @@ export function ExperienceForm({ experience }: { experience?: ExperienceDTO }) {
         </select>
       </Field>
       <Field label="Peran / Posisi / Gelar" htmlFor="role" error={e.role}>
-        <input id="role" name="role" defaultValue={experience?.role} placeholder="Backend Engineer" className={inputError(e.role)} />
+        <input id="role" name="role" defaultValue={experience?.role} placeholder="Desainer Grafis" className={inputError(e.role)} />
+      </Field>
+      <Field label="Peran (English, opsional)" htmlFor="roleEn" error={e.roleEn}>
+        <input id="roleEn" name="roleEn" defaultValue={experience?.roleEn ?? ""} placeholder="Graphic Designer" className={inputError(e.roleEn)} />
       </Field>
       <Field label="Instansi" htmlFor="organization" error={e.organization}>
         <input id="organization" name="organization" defaultValue={experience?.organization} placeholder="PT …, Universitas …" className={inputError(e.organization)} />
@@ -67,6 +70,9 @@ export function ExperienceForm({ experience }: { experience?: ExperienceDTO }) {
       </label>
       <Field label="Deskripsi" htmlFor="description" error={e.description}>
         <textarea id="description" name="description" rows={4} defaultValue={experience?.description} className={inputError(e.description)} />
+      </Field>
+      <Field label="Deskripsi (English, opsional)" htmlFor="descriptionEn" error={e.descriptionEn} hint="Kosong = tampil versi Indonesia.">
+        <textarea id="descriptionEn" name="descriptionEn" rows={4} defaultValue={experience?.descriptionEn ?? ""} className={inputError(e.descriptionEn)} />
       </Field>
       <Field label="Urutan" htmlFor="sortOrder" error={e.sortOrder} hint="Angka kecil tampil lebih dulu di timeline.">
         <input id="sortOrder" name="sortOrder" type="number" min={0} defaultValue={experience?.sortOrder ?? 0} className={inputError(e.sortOrder)} />

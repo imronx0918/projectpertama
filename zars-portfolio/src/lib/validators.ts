@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { EXPERIENCE_TYPES, PROJECT_CATEGORIES, SKILL_CATEGORIES, SKILL_LEVELS } from "./constants";
+import { EXPERIENCE_TYPES, SKILL_LEVELS } from "./constants";
+import { slugify } from "./utils";
+import { youtubeId } from "./video";
 
 const isHttpUrl = (v: string) => {
   try {
@@ -33,6 +35,40 @@ const optionalText = (max: number) =>
     .max(max)
     .transform((v) => (v === "" ? null : v));
 
+/** Field terjemahan EN opsional (kosong → null). */
+const en = (max: number) => optionalText(max).optional().transform((v) => v ?? null);
+
+/** URL video YouTube opsional. */
+const optionalVideo = optionalUrl.refine((v) => v === null || youtubeId(v) !== null, "Hanya link YouTube yang didukung");
+
+/** Galeri: JSON array path gambar (maks 12) → disimpan kembali sebagai JSON string. */
+export const galleryField = z
+  .string()
+  .optional()
+  .transform((v, ctx) => {
+    let arr: unknown;
+    try {
+      arr = JSON.parse(v?.trim() || "[]");
+    } catch {
+      arr = null;
+    }
+    const ok = Array.isArray(arr) && arr.length <= 12 && arr.every((x) => typeof x === "string" && (x.startsWith("/uploads/") || isHttpUrl(x)));
+    if (!ok) {
+      ctx.addIssue({ code: "custom", message: "Galeri tidak valid (maks 12 gambar)" });
+      return z.NEVER;
+    }
+    return JSON.stringify(arr);
+  });
+
+const slugField = z
+  .string()
+  .trim()
+  .min(2, "Slug minimal 2 karakter")
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug hanya huruf kecil, angka, dan tanda hubung");
+
+const categoryIdField = z.string().trim().min(1, "Pilih kategori").max(40);
+
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Gunakan format hex, mis. #E62129");
 const checkbox = z.preprocess((v) => v === "on" || v === "true", z.boolean());
 const intField = (min = 0, max = 9999) => z.coerce.number().int().min(min).max(max);
@@ -46,15 +82,20 @@ export const projectSchema = z.object({
     .min(3, "Slug minimal 3 karakter")
     .max(80)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug hanya huruf kecil, angka, dan tanda hubung"),
-  category: z.enum(keys(PROJECT_CATEGORIES), { error: "Pilih kategori" }),
+  titleEn: en(120),
+  categoryId: categoryIdField,
   summary: z.string().trim().min(10, "Ringkasan minimal 10 karakter").max(280),
+  summaryEn: en(280),
   description: z.string().trim().min(20, "Deskripsi minimal 20 karakter").max(10000),
+  descriptionEn: en(10000),
   thumbnail: optionalImage,
+  gallery: galleryField,
+  videoUrl: optionalVideo.optional().transform((v) => v ?? null),
   techStack: z
     .string()
     .trim()
     .max(500)
-    .refine((v) => v.split(",").some((t) => t.trim()), "Tambahkan minimal 1 teknologi"),
+    .refine((v) => v.split(",").some((t) => t.trim()), "Tambahkan minimal 1 alat/teknologi"),
   demoUrl: optionalUrl,
   repoUrl: optionalUrl,
   featured: checkbox,
@@ -63,7 +104,7 @@ export const projectSchema = z.object({
 
 export const skillSchema = z.object({
   name: z.string().trim().min(1, "Nama skill wajib diisi").max(60),
-  category: z.enum(keys(SKILL_CATEGORIES), { error: "Pilih kategori" }),
+  categoryId: categoryIdField,
   level: z.enum(SKILL_LEVELS, { error: "Pilih tingkat" }),
   icon: z.string().trim().max(40).default("code"),
   sortOrder: intField(),
@@ -78,11 +119,13 @@ export const experienceSchema = z
   .object({
     type: z.enum(keys(EXPERIENCE_TYPES), { error: "Pilih jenis" }),
     role: z.string().trim().min(2, "Peran/posisi wajib diisi").max(140),
+    roleEn: en(140),
     organization: z.string().trim().min(2, "Instansi wajib diisi").max(140),
     location: optionalText(100),
     startDate: monthInput,
     endDate: z.union([z.literal("").transform(() => null), monthInput]),
     description: z.string().trim().min(10, "Deskripsi minimal 10 karakter").max(2000),
+    descriptionEn: en(2000),
     sortOrder: intField(),
   })
   .refine((v) => !v.endDate || v.endDate >= v.startDate, {
@@ -93,9 +136,15 @@ export const experienceSchema = z
 export const profileSchema = z.object({
   displayName: z.string().trim().min(2).max(60),
   role: z.string().trim().min(2).max(120),
+  roleEn: en(120),
+  roles: z.string().trim().max(300).default(""),
+  rolesEn: z.string().trim().max(300).default(""),
   headline: z.string().trim().min(5).max(160),
+  headlineEn: en(160),
   tagline: z.string().trim().min(10).max(320),
+  taglineEn: en(320),
   bio: z.string().trim().min(20).max(2000),
+  bioEn: en(2000),
   avatarUrl: optionalImage,
   location: optionalText(100),
   email: z
@@ -106,6 +155,15 @@ export const profileSchema = z.object({
     .transform((v) => (v === "" ? null : v)),
   isAvailable: checkbox,
   statusText: z.string().trim().min(2).max(60),
+  statusTextEn: en(60),
+  whatsapp: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => v === "" || /^\+?[0-9][0-9\s-]{7,18}$/.test(v), "Nomor WhatsApp tidak valid")
+    .transform((v) => (v === "" ? null : v)),
+  youtubeUrl: optionalUrl,
+  behanceUrl: optionalUrl,
   githubUrl: optionalUrl,
   linkedinUrl: optionalUrl,
   instagramUrl: optionalUrl,
@@ -122,6 +180,24 @@ export const messageSchema = z.object({
   subject: optionalText(120),
   body: z.string().trim().min(10, "bodyMin").max(3000),
 });
+
+export const categorySchema = z
+  .object({
+    kind: z.enum(["PROJECT", "SKILL"], { error: "Jenis kategori tidak valid" }),
+    name: z.string().trim().min(2, "Nama minimal 2 karakter").max(60),
+    nameEn: en(60),
+    slug: z.string().trim().max(80).optional(),
+    sortOrder: intField(),
+  })
+  .transform((v, ctx) => {
+    const slug = v.slug || slugify(v.name);
+    const r = slugField.safeParse(slug);
+    if (!r.success) {
+      ctx.addIssue({ code: "custom", path: ["slug"], message: r.error.issues[0]!.message });
+      return z.NEVER;
+    }
+    return { ...v, slug: r.data };
+  });
 
 export type FieldErrors = Record<string, string[] | undefined>;
 export type ActionState = { ok: boolean; message?: string; errors?: FieldErrors; ts?: number };
