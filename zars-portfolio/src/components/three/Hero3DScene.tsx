@@ -124,10 +124,20 @@ export default function Hero3DScene({ primary = "#E62129", secondary = "#F08519"
   const pointer = useWindowPointer();
   const still = useMediaQuery("(prefers-reduced-motion: reduce)");
   const small = useMediaQuery("(max-width: 640px)");
+  // Berhenti menggambar saat hero tak terlihat: di HP, render 60 fps terus-menerus membuat ketukan di bagian lain telat.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <div className="h-full w-full" aria-hidden="true">
-      <Canvas dpr={[1, small ? 1.5 : 2]} camera={{ position: [0, 0, 7.2], fov: 42 }} gl={{ antialias: true, alpha: true, powerPreference: "low-power" }} frameloop={still ? "demand" : "always"}>
+    <div ref={wrap} className="h-full w-full" aria-hidden="true">
+      <Canvas dpr={[1, small ? 1.5 : 2]} camera={{ position: [0, 0, 7.2], fov: 42 }} gl={{ antialias: true, alpha: true, powerPreference: "low-power" }} frameloop={still || !visible ? "demand" : "always"}>
         <ambientLight intensity={0.55} />
         <directionalLight position={[3, 4, 5]} intensity={1.4} />
         <pointLight position={[-4, -2, 3]} intensity={18} color={secondary} />
