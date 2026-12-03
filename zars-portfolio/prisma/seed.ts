@@ -1,10 +1,11 @@
 /**
- * Seed data awal bertema IT Developer & System Architect.
- * Jalankan: npm run db:seed  (aman dijalankan ulang — idempoten)
+ * Seed data awal (CONTOH lintas bidang, dwibahasa). Jalankan: npm run db:seed
+ * Aman diulang: konten hanya dibuat bila tabelnya kosong; akun admin di-upsert dari .env.
+ * Produk contoh dibuat NONAKTIF agar tidak bisa dibeli sebelum diganti pemilik.
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { fallbackProfile, starterExperiences, starterProjects, starterSkills } from "../src/lib/fallback";
+import { fallbackProfile, starterCategories, starterExperiences, starterProducts, starterProjects, starterSkills } from "../src/lib/fallback";
 
 const prisma = new PrismaClient();
 
@@ -35,17 +36,28 @@ async function seedProfile() {
   console.log("✔ Profil");
 }
 
+async function categoryIds(kind: "PROJECT" | "SKILL") {
+  const map = new Map<string, string>();
+  for (const c of starterCategories.filter((c) => c.kind === kind)) {
+    const row = await prisma.category.upsert({ where: { kind_slug: { kind, slug: c.slug } }, update: {}, create: c });
+    map.set(c.slug, row.id);
+  }
+  return map;
+}
+
 async function seedProjects() {
-  for (const p of starterProjects) {
-    const data = { ...p, techStack: p.techStack.join(",") };
-    await prisma.project.upsert({ where: { slug: p.slug }, update: {}, create: data });
+  if ((await prisma.project.count()) > 0) return console.log("• Proyek sudah ada, dilewati");
+  const ids = await categoryIds("PROJECT");
+  for (const { categorySlug, gallery, techStack, ...p } of starterProjects) {
+    await prisma.project.create({ data: { ...p, categoryId: ids.get(categorySlug)!, gallery: JSON.stringify(gallery), techStack: techStack.join(",") } });
   }
   console.log(`✔ ${starterProjects.length} proyek`);
 }
 
 async function seedSkills() {
   if ((await prisma.skill.count()) > 0) return console.log("• Skill sudah ada, dilewati");
-  await prisma.skill.createMany({ data: starterSkills });
+  const ids = await categoryIds("SKILL");
+  await prisma.skill.createMany({ data: starterSkills.map(({ categorySlug, ...s }) => ({ ...s, categoryId: ids.get(categorySlug)! })) });
   console.log(`✔ ${starterSkills.length} skill`);
 }
 
@@ -53,6 +65,12 @@ async function seedExperiences() {
   if ((await prisma.experience.count()) > 0) return console.log("• Pengalaman sudah ada, dilewati");
   await prisma.experience.createMany({ data: starterExperiences });
   console.log(`✔ ${starterExperiences.length} pengalaman`);
+}
+
+async function seedProducts() {
+  if ((await prisma.product.count()) > 0) return console.log("• Produk sudah ada, dilewati");
+  await prisma.product.createMany({ data: starterProducts.map(({ gallery, ...p }) => ({ ...p, gallery: JSON.stringify(gallery), isActive: false })) });
+  console.log(`✔ ${starterProducts.length} produk contoh (nonaktif)`);
 }
 
 async function seedWelcomeMessage() {
@@ -73,6 +91,7 @@ async function main() {
   await seedProjects();
   await seedSkills();
   await seedExperiences();
+  await seedProducts();
   await seedWelcomeMessage();
 }
 

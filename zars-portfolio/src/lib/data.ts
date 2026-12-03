@@ -1,8 +1,11 @@
 import "server-only";
-import type { Experience, Profile, Project, Skill } from "@prisma/client";
+import type { Category, Experience, Product, Profile, Project, Skill } from "@prisma/client";
 import { prisma } from "./prisma";
-import { fallbackExperiences, fallbackProfile, fallbackProjects, fallbackSkills } from "./fallback";
-import type { ExperienceDTO, PortfolioData, ProfileDTO, ProjectDTO, SkillDTO } from "./types";
+import {
+  fallbackCategories, fallbackExperiences, fallbackProducts, fallbackProfile, fallbackProjects, fallbackSkills,
+} from "./fallback";
+import { parseJsonList } from "./json-list";
+import type { CategoryDTO, ExperienceDTO, PortfolioData, ProductDTO, ProfileDTO, ProjectDTO, SkillDTO } from "./types";
 import { parseTags } from "./utils";
 
 export function toProfileDTO(p: Profile): ProfileDTO {
@@ -15,11 +18,16 @@ export function toProjectDTO(p: Project): ProjectDTO {
   return {
     id: p.id,
     title: p.title,
+    titleEn: p.titleEn,
     slug: p.slug,
-    category: p.category,
+    categoryId: p.categoryId,
     summary: p.summary,
+    summaryEn: p.summaryEn,
     description: p.description,
+    descriptionEn: p.descriptionEn,
     thumbnail: p.thumbnail,
+    gallery: parseJsonList(p.gallery),
+    videoUrl: p.videoUrl,
     techStack: parseTags(p.techStack),
     demoUrl: p.demoUrl,
     repoUrl: p.repoUrl,
@@ -28,37 +36,76 @@ export function toProjectDTO(p: Project): ProjectDTO {
   };
 }
 
+/** Berkas privat produk (filePath/fileName) sengaja tidak ikut. */
+export function toProductDTO(p: Product): ProductDTO {
+  return {
+    id: p.id,
+    type: p.type,
+    slug: p.slug,
+    title: p.title,
+    titleEn: p.titleEn,
+    summary: p.summary,
+    summaryEn: p.summaryEn,
+    description: p.description,
+    descriptionEn: p.descriptionEn,
+    price: p.price,
+    thumbnail: p.thumbnail,
+    gallery: parseJsonList(p.gallery),
+    deliveryDays: p.deliveryDays,
+    briefHint: p.briefHint,
+    briefHintEn: p.briefHintEn,
+    isActive: p.isActive,
+    sortOrder: p.sortOrder,
+  };
+}
+
+const toCategoryDTO = ({ createdAt, ...c }: Category): CategoryDTO => (void createdAt, c);
 const toSkillDTO = ({ createdAt, ...s }: Skill): SkillDTO => (void createdAt, s);
 const toExperienceDTO = ({ createdAt, ...e }: Experience): ExperienceDTO => (void createdAt, e);
 
 const projectOrder = [{ featured: "desc" as const }, { sortOrder: "asc" as const }, { createdAt: "desc" as const }];
+const productOrder = [{ sortOrder: "asc" as const }, { createdAt: "desc" as const }];
+
+const fallbackData: PortfolioData = {
+  profile: fallbackProfile,
+  categories: fallbackCategories,
+  projects: fallbackProjects,
+  skills: fallbackSkills,
+  experiences: fallbackExperiences,
+  products: fallbackProducts,
+};
 
 /**
- * Ambil seluruh data halaman publik. Setiap bagian yang kosong (atau DB belum siap)
- * otomatis diganti starter content agar tampilan tetap penuh.
+ * Ambil seluruh data halaman publik. Bagian yang kosong (atau DB belum siap) diganti starter content.
+ * Proyek/skill fallback hanya dipakai bersama kategori fallback agar relasinya cocok.
  */
 export async function getPortfolioData(): Promise<PortfolioData> {
   try {
-    const [profile, projects, skills, experiences] = await Promise.all([
+    const [profile, categories, projects, skills, experiences, products] = await Promise.all([
       prisma.profile.findUnique({ where: { id: 1 } }),
+      prisma.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
       prisma.project.findMany({ orderBy: projectOrder }),
-      prisma.skill.findMany({ orderBy: [{ category: "asc" }, { sortOrder: "asc" }] }),
+      prisma.skill.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
       prisma.experience.findMany({ orderBy: [{ sortOrder: "asc" }, { startDate: "desc" }] }),
+      prisma.product.findMany({ where: { isActive: true }, orderBy: productOrder }),
     ]);
+    const useFbProjects = projects.length === 0;
+    const useFbSkills = skills.length === 0;
+    const cats = categories.map(toCategoryDTO);
     return {
       profile: profile ? toProfileDTO(profile) : fallbackProfile,
-      projects: projects.length ? projects.map(toProjectDTO) : fallbackProjects,
-      skills: skills.length ? skills.map(toSkillDTO) : fallbackSkills,
+      categories: [
+        ...cats.filter((c) => (c.kind === "PROJECT" ? !useFbProjects : !useFbSkills)),
+        ...fallbackCategories.filter((c) => (c.kind === "PROJECT" ? useFbProjects : useFbSkills)),
+      ],
+      projects: useFbProjects ? fallbackProjects : projects.map(toProjectDTO),
+      skills: useFbSkills ? fallbackSkills : skills.map(toSkillDTO),
       experiences: experiences.length ? experiences.map(toExperienceDTO) : fallbackExperiences,
+      products: products.map(toProductDTO),
     };
   } catch (error) {
     console.error("[data] Database tidak tersedia, memakai starter content:", (error as Error).message);
-    return {
-      profile: fallbackProfile,
-      projects: fallbackProjects,
-      skills: fallbackSkills,
-      experiences: fallbackExperiences,
-    };
+    return fallbackData;
   }
 }
 
@@ -71,15 +118,33 @@ export async function getProfile(): Promise<ProfileDTO> {
   }
 }
 
-export async function getProjectBySlug(slug: string): Promise<ProjectDTO | null> {
+export async function getProjectBySlug(slug: string): Promise<{ project: ProjectDTO; category: CategoryDTO | null } | null> {
   try {
-    const count = await prisma.project.count();
-    if (count > 0) {
-      const project = await prisma.project.findUnique({ where: { slug } });
-      return project ? toProjectDTO(project) : null;
+    if ((await prisma.project.count()) > 0) {
+      const p = await prisma.project.findUnique({ where: { slug }, include: { category: true } });
+      return p ? { project: toProjectDTO(p), category: toCategoryDTO(p.category) } : null;
     }
   } catch {
     // DB belum siap → cek starter content
   }
-  return fallbackProjects.find((p) => p.slug === slug) ?? null;
+  const project = fallbackProjects.find((p) => p.slug === slug);
+  return project ? { project, category: fallbackCategories.find((c) => c.id === project.categoryId) ?? null } : null;
+}
+
+/** Produk aktif untuk toko. DB kosong → tidak memakai produk contoh (contoh tak bisa dibeli). */
+export async function getActiveProducts(): Promise<ProductDTO[]> {
+  try {
+    return (await prisma.product.findMany({ where: { isActive: true }, orderBy: productOrder })).map(toProductDTO);
+  } catch {
+    return [];
+  }
+}
+
+export async function getProductBySlug(slug: string): Promise<ProductDTO | null> {
+  try {
+    const p = await prisma.product.findFirst({ where: { slug, isActive: true } });
+    return p ? toProductDTO(p) : null;
+  } catch {
+    return null;
+  }
 }

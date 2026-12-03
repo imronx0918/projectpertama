@@ -25,68 +25,87 @@ model User {
 model Profile {
   id                Int      @id @default(1)
   displayName       String
-  role              String // sub-headline peran IT
+  role              String // sub-headline peran
+  roleEn            String?
+  roles             String   @default("") // peran berganti di hero, dipisah koma
+  rolesEn           String   @default("")
   headline          String // headline utama hero
+  headlineEn        String?
   tagline           String // deskripsi singkat hero
+  taglineEn         String?
   bio               String
+  bioEn             String?
   avatarUrl         String?
   location          String?
   email             String?
   isAvailable       Boolean  @default(true)
-  statusText        String   @default("Available for Projects")
+  statusText        String   @default("Menerima Proyek")
+  statusTextEn      String?
+  whatsapp          String? // 62xxxxxxxxxx untuk tombol WA
+  youtubeUrl        String?
+  behanceUrl        String?
   githubUrl         String?
   linkedinUrl       String?
   instagramUrl      String?
   tiktokUrl         String?
-  accentPrimary     String   @default("#38BDF8")
-  accentSecondary   String   @default("#10B981")
+  accentPrimary     String   @default("#E62129")
+  accentSecondary   String   @default("#F08519")
   yearsExperience   Int      @default(0)
   projectsCompleted Int      @default(0)
   updatedAt         DateTime @updatedAt
 }
 
 model Project {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  category    String // WEB | MOBILE | SYSTEM | IOT | DESIGN
-  summary     String
-  description String
-  thumbnail   String?
-  techStack   String // dipisah koma: "Next.js,Prisma,Docker" (kompatibel SQLite & MySQL)
-  demoUrl     String?
-  repoUrl     String?
-  featured    Boolean  @default(false)
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id])
+  titleEn       String?
+  summary       String
+  summaryEn     String?
+  description   String
+  descriptionEn String?
+  gallery       String   @default("[]") // JSON array path gambar
+  videoUrl      String? // YouTube
+  thumbnail     String?
+  techStack     String // alat/teknologi dipisah koma: "Photoshop,Premiere,Next.js" (kompatibel SQLite & MySQL)
+  demoUrl       String?
+  repoUrl       String?
+  featured      Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([featured, sortOrder])
 }
 
 model Skill {
-  id        String   @id @default(cuid())
-  name      String
-  category  String // WEB | SERVER | DESIGN | IOT
-  level     String // Expert | Advanced | Intermediate | Learning
-  icon      String   @default("code")
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  name       String
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+  level      String // Expert | Advanced | Intermediate | Learning
+  icon       String   @default("code")
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
 
-  @@index([category, sortOrder])
+  @@index([categoryId, sortOrder])
 }
 
 model Experience {
-  id           String    @id @default(cuid())
-  type         String // WORK | EDUCATION | CERTIFICATION
-  role         String
-  organization String
-  location     String?
-  startDate    DateTime
-  endDate      DateTime? // null = sampai sekarang
-  description  String
-  sortOrder    Int       @default(0)
-  createdAt    DateTime  @default(now())
+  id            String    @id @default(cuid())
+  type          String // WORK | EDUCATION | CERTIFICATION
+  role          String
+  roleEn        String?
+  organization  String
+  location      String?
+  startDate     DateTime
+  endDate       DateTime? // null = sampai sekarang
+  description   String
+  descriptionEn String?
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
 
   @@index([startDate])
 }
@@ -101,4 +120,86 @@ model Message {
   createdAt DateTime @default(now())
 
   @@index([isRead, createdAt])
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  kind      String // PROJECT | SKILL
+  name      String
+  nameEn    String?
+  slug      String
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  projects  Project[]
+  skills    Skill[]
+
+  @@unique([kind, slug])
+  @@index([kind, sortOrder])
+}
+
+model Product {
+  id            String      @id @default(cuid())
+  type          String // DIGITAL | SERVICE
+  slug          String      @unique
+  title         String
+  titleEn       String?
+  summary       String
+  summaryEn     String?
+  description   String
+  descriptionEn String?
+  price         Int // rupiah
+  thumbnail     String?
+  gallery       String      @default("[]")
+  filePath      String? // DIGITAL: nama berkas di storage/products (bukan public)
+  fileName      String? // nama asli untuk Content-Disposition
+  deliveryDays  Int? // SERVICE
+  briefHint     String?
+  briefHintEn   String?
+  isActive      Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+
+  @@index([isActive, type, sortOrder])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  code          String      @unique // ZRS-YYMMDD-XXXX = order_id Midtrans
+  total         Int
+  buyerName     String
+  buyerEmail    String
+  buyerWhatsapp String
+  lang          String      @default("id")
+  status        String      @default("PENDING") // PENDING | PAID | EXPIRED | FAILED
+  midtransToken String?
+  paymentType   String?
+  paidAt        DateTime?
+  accessToken   String // acak 32 byte hex: halaman pesanan & unduh
+  adminNote     String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id            String    @id @default(cuid())
+  orderId       String
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String?
+  product       Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  type          String // DIGITAL | SERVICE (snapshot)
+  title         String // snapshot
+  price         Int // snapshot
+  downloadCount Int       @default(0)
+  brief         String?
+  briefFiles    String    @default("[]") // JSON array nama berkas di storage/briefs
+  briefAt       DateTime?
+  workStatus    String? // SERVICE: WAITING_BRIEF | IN_PROGRESS | DONE
+  deliveryNote  String?
+
+  @@index([orderId])
 }

@@ -1,231 +1,254 @@
-// Starter content: dipakai saat database kosong / belum siap,
-// dan juga sebagai data awal `prisma/seed.ts`. Ganti lewat /admin.
-import type { ExperienceDTO, ProfileDTO, ProjectDTO, SkillDTO } from "./types";
+// Starter content (CONTOH — ganti lewat /admin): dipakai saat DB kosong/belum siap dan oleh prisma/seed.ts.
+import type { CategoryDTO, ExperienceDTO, ProductDTO, ProfileDTO, ProjectDTO, SkillDTO } from "./types";
 
 export const fallbackProfile: ProfileDTO = {
   displayName: "Zars",
-  role: "Full-Stack Developer & System Architect",
-  headline: "Engineering resilient systems — from silicon to cloud.",
-  tagline:
-    "I design and ship web platforms, Linux infrastructure, and IoT devices that stay fast, secure, and observable in production.",
-  bio: "Indonesia-based developer who enjoys working across the whole stack: crafting interfaces in Next.js, hardening Nginx and Linux servers, and wiring ESP32 sensors into real-time dashboards. I care about clean architecture, measurable performance, and systems that are easy to operate at 3 AM.",
+  role: "Kreator Digital — Developer, Desainer Grafis & Video Editor",
+  roleEn: "Digital Creator — Developer, Graphic Designer & Video Editor",
+  roles: "Web Developer,Desainer Grafis,Video Editor,Spesialis Office",
+  rolesEn: "Web Developer,Graphic Designer,Video Editor,Office Specialist",
+  headline: "Ide jadi karya — dari kode, desain, sampai video.",
+  headlineEn: "Ideas into work — from code and design to video.",
+  tagline: "Saya membangun website, merancang identitas visual, menyunting video, dan merapikan dokumen kerja supaya bisnis Anda tampil profesional.",
+  taglineEn: "I build websites, craft visual identities, edit videos, and polish business documents so your brand looks professional.",
+  bio: "Kreator asal Indonesia yang terbiasa bekerja lintas bidang: menulis kode untuk website dan aplikasi, mendesain logo dan materi promosi, menyunting video untuk media sosial, serta mengolah data dan dokumen di Microsoft Office. Satu orang, satu alur kerja, hasil yang konsisten.",
+  bioEn: "An Indonesian creator who works across disciplines: coding websites and apps, designing logos and promotional materials, editing social-media videos, and handling data and documents in Microsoft Office. One person, one workflow, consistent results.",
   avatarUrl: null,
-  location: "Indonesia · Remote-friendly",
+  location: "Indonesia",
   email: "hello@zars.my.id",
   isAvailable: true,
-  statusText: "Available for Projects",
-  githubUrl: "https://github.com",
-  linkedinUrl: "https://www.linkedin.com",
-  instagramUrl: "https://www.instagram.com",
-  tiktokUrl: "https://www.tiktok.com",
-  accentPrimary: "#38BDF8",
-  accentSecondary: "#10B981",
+  statusText: "Menerima Proyek",
+  statusTextEn: "Available for Projects",
+  whatsapp: null,
+  githubUrl: null,
+  linkedinUrl: null,
+  instagramUrl: null,
+  tiktokUrl: null,
+  youtubeUrl: null,
+  behanceUrl: null,
+  accentPrimary: "#E62129",
+  accentSecondary: "#F08519",
   yearsExperience: 5,
-  projectsCompleted: 32,
+  projectsCompleted: 40,
 };
 
-type SeedProject = Omit<ProjectDTO, "id">;
+type StarterCategory = Omit<CategoryDTO, "id">;
 
-export const starterProjects: SeedProject[] = [
+export const starterCategories: StarterCategory[] = [
+  { kind: "PROJECT", slug: "web", name: "Web & Aplikasi", nameEn: "Web & Apps", sortOrder: 1 },
+  { kind: "PROJECT", slug: "desain", name: "Desain Grafis", nameEn: "Graphic Design", sortOrder: 2 },
+  { kind: "PROJECT", slug: "video", name: "Editing Video", nameEn: "Video Editing", sortOrder: 3 },
+  { kind: "PROJECT", slug: "office", name: "Office & Data", nameEn: "Office & Data", sortOrder: 4 },
+  { kind: "SKILL", slug: "web", name: "Web & Aplikasi", nameEn: "Web & Apps", sortOrder: 1 },
+  { kind: "SKILL", slug: "desain", name: "Desain Grafis", nameEn: "Graphic Design", sortOrder: 2 },
+  { kind: "SKILL", slug: "video", name: "Video & Motion", nameEn: "Video & Motion", sortOrder: 3 },
+  { kind: "SKILL", slug: "office", name: "Office & Data", nameEn: "Office & Data", sortOrder: 4 },
+];
+
+type StarterProject = Omit<ProjectDTO, "id" | "categoryId"> & { categorySlug: string };
+
+export const starterProjects: StarterProject[] = [
   {
-    title: "NodeWatch — Fleet Monitoring Console",
-    slug: "nodewatch-fleet-monitoring",
-    category: "SYSTEM",
-    summary:
-      "Real-time observability console for 40+ Ubuntu servers with alerting, uptime SLOs, and one-click log tailing.",
-    description:
-      "NodeWatch aggregates host metrics from Prometheus node exporters and streams them to a Next.js dashboard over WebSocket.\n\nIt ships with SLO-based alerting to Telegram, per-service uptime history, and a secure log tailing feature that proxies journalctl through short-lived signed tokens. Deployed with Docker Compose behind Nginx and Cloudflare.",
+    title: "Website Toko Online UMKM",
+    titleEn: "Small Business Online Store",
+    slug: "website-toko-umkm",
+    categorySlug: "web",
+    summary: "Toko online cepat dengan katalog, keranjang, dan pembayaran QRIS untuk UMKM.",
+    summaryEn: "A fast online store with catalog, cart, and QRIS payments for a small business.",
+    description: "Website katalog dan toko online yang ringan dibuka dari HP, lengkap dengan panel admin untuk mengatur produk dan pesanan.\n\nPembayaran terhubung ke payment gateway sehingga pesanan otomatis tercatat lunas.",
+    descriptionEn: "A lightweight catalog and online store that loads fast on phones, with an admin panel to manage products and orders.\n\nPayments are connected to a gateway so orders are marked paid automatically.",
     thumbnail: null,
-    techStack: ["Next.js", "Go", "Prometheus", "Grafana", "WebSocket", "Docker"],
+    gallery: [],
+    videoUrl: null,
+    techStack: ["Next.js", "Tailwind CSS", "MySQL"],
     demoUrl: null,
     repoUrl: null,
     featured: true,
     sortOrder: 1,
   },
   {
-    title: "KasirCloud — Multi-tenant POS SaaS",
-    slug: "kasircloud-pos-saas",
-    category: "WEB",
-    summary:
-      "Point-of-sale platform for Indonesian SMEs: offline-first cashier, inventory sync, and QRIS payment reconciliation.",
-    description:
-      "A multi-tenant SaaS where each outlet gets an isolated workspace, role-based access, and daily sales reports.\n\nThe cashier PWA keeps working offline and syncs through a conflict-free queue once the connection returns. Payments are reconciled automatically against QRIS settlement files.",
+    title: "Identitas Visual Kedai Kopi",
+    titleEn: "Coffee Shop Visual Identity",
+    slug: "identitas-visual-kedai-kopi",
+    categorySlug: "desain",
+    summary: "Logo, palet warna, menu, dan template konten Instagram untuk kedai kopi lokal.",
+    summaryEn: "Logo, color palette, menu, and Instagram templates for a local coffee shop.",
+    description: "Paket identitas lengkap: logo utama dan alternatif, panduan warna dan tipografi, desain menu cetak, serta 12 template feed dan story.",
+    descriptionEn: "A complete identity package: primary and alternate logos, color and typography guide, printed menu, and 12 feed and story templates.",
     thumbnail: null,
-    techStack: ["Laravel", "Vue", "MySQL", "Redis", "PWA"],
+    gallery: [],
+    videoUrl: null,
+    techStack: ["Adobe Illustrator", "Photoshop", "Canva"],
     demoUrl: null,
     repoUrl: null,
     featured: true,
     sortOrder: 2,
   },
   {
-    title: "AgroSense — IoT Greenhouse Controller",
-    slug: "agrosense-iot-greenhouse",
-    category: "IOT",
-    summary:
-      "ESP32 sensor mesh that monitors soil moisture and climate, then drives irrigation valves automatically.",
-    description:
-      "Custom PCB nodes built around the ESP32 publish temperature, humidity, and soil moisture readings over MQTT.\n\nNode-RED applies irrigation rules, InfluxDB stores time-series data, and a Grafana board gives farmers a live view from their phones. Firmware supports OTA updates and deep-sleep to run on solar power.",
+    title: "Video Promosi & Reels Produk",
+    titleEn: "Product Promo Video & Reels",
+    slug: "video-promosi-reels",
+    categorySlug: "video",
+    summary: "Video promosi 60 detik dan 5 Reels dengan motion graphic dan color grading.",
+    summaryEn: "A 60-second promo video and 5 Reels with motion graphics and color grading.",
+    description: "Penyuntingan dari bahan mentah klien: pemilihan potongan terbaik, teks animasi, musik, color grading, dan ekspor format vertikal untuk media sosial.",
+    descriptionEn: "Edited from the client's raw footage: best-take selection, animated text, music, color grading, and vertical exports for social media.",
     thumbnail: null,
-    techStack: ["ESP32", "MQTT", "Node-RED", "InfluxDB", "Grafana", "KiCad"],
+    gallery: [],
+    videoUrl: null,
+    techStack: ["Premiere Pro", "After Effects", "CapCut"],
     demoUrl: null,
     repoUrl: null,
     featured: true,
     sortOrder: 3,
   },
   {
-    title: "Homelab-as-Code",
-    slug: "homelab-as-code",
-    category: "SYSTEM",
-    summary:
-      "Reproducible Proxmox homelab: VMs, reverse proxy, backups, and TLS provisioned entirely from Git.",
-    description:
-      "Terraform provisions Proxmox VMs, Ansible roles harden Ubuntu and install services, and Traefik terminates TLS with automatic certificates.\n\nNightly restic backups are pushed off-site and verified with restore drills. Rebuilding the entire lab from zero takes about 25 minutes.",
+    title: "Dashboard Laporan Penjualan Excel",
+    titleEn: "Excel Sales Report Dashboard",
+    slug: "dashboard-laporan-excel",
+    categorySlug: "office",
+    summary: "Dashboard Excel otomatis dengan PivotTable, grafik, dan rekap bulanan sekali klik.",
+    summaryEn: "An automated Excel dashboard with PivotTables, charts, and one-click monthly recaps.",
+    description: "Mengubah catatan penjualan manual menjadi dashboard interaktif. Rumus dan validasi data mencegah salah input, dan laporan bulanan siap dicetak.",
+    descriptionEn: "Turns manual sales logs into an interactive dashboard. Formulas and data validation prevent input errors, and monthly reports are print-ready.",
     thumbnail: null,
-    techStack: ["Proxmox", "Terraform", "Ansible", "Traefik", "Ubuntu"],
+    gallery: [],
+    videoUrl: null,
+    techStack: ["Microsoft Excel", "Power Query", "Word"],
     demoUrl: null,
     repoUrl: null,
     featured: false,
     sortOrder: 4,
   },
-  {
-    title: "FieldOps — Offline Inspection App",
-    slug: "fieldops-inspection-app",
-    category: "MOBILE",
-    summary:
-      "Cross-platform app for field technicians to run checklists, capture geotagged photos, and sync when back online.",
-    description:
-      "Built with React Native and Expo, FieldOps stores inspections locally in SQLite and syncs to a Node.js API with resumable uploads.\n\nSupervisors review submissions on a web console with map clustering and PDF report export.",
-    thumbnail: null,
-    techStack: ["React Native", "Expo", "SQLite", "Node.js", "PostgreSQL"],
-    demoUrl: null,
-    repoUrl: null,
-    featured: false,
-    sortOrder: 5,
-  },
-  {
-    title: "Obsidian UI — Dashboard Design System",
-    slug: "obsidian-ui-design-system",
-    category: "DESIGN",
-    summary:
-      "Dark-first design system with tokens, 60+ components, and data-dense patterns for admin dashboards.",
-    description:
-      "Designed in Figma with variables for color, spacing, and typography, then implemented as accessible React components on Radix primitives.\n\nIncludes documented patterns for tables, filters, empty states, and charts, all verified against WCAG AA contrast.",
-    thumbnail: null,
-    techStack: ["Figma", "Storybook", "Radix UI", "Tailwind CSS"],
-    demoUrl: null,
-    repoUrl: null,
-    featured: false,
-    sortOrder: 6,
-  },
 ];
 
-type SeedSkill = Omit<SkillDTO, "id">;
+type StarterSkill = Omit<SkillDTO, "id" | "categoryId"> & { categorySlug: string };
 
-export const starterSkills: SeedSkill[] = [
-  // Web & App Dev
-  { name: "TypeScript", category: "WEB", level: "Expert", icon: "file-code", sortOrder: 1 },
-  { name: "Next.js", category: "WEB", level: "Expert", icon: "triangle", sortOrder: 2 },
-  { name: "React", category: "WEB", level: "Expert", icon: "atom", sortOrder: 3 },
-  { name: "Node.js", category: "WEB", level: "Advanced", icon: "hexagon", sortOrder: 4 },
-  { name: "Laravel", category: "WEB", level: "Advanced", icon: "flame", sortOrder: 5 },
-  { name: "Prisma ORM", category: "WEB", level: "Advanced", icon: "database", sortOrder: 6 },
-  { name: "PostgreSQL & MySQL", category: "WEB", level: "Advanced", icon: "database", sortOrder: 7 },
-  { name: "React Native", category: "WEB", level: "Intermediate", icon: "smartphone", sortOrder: 8 },
-  // Linux & Server
-  { name: "Ubuntu Server", category: "SERVER", level: "Expert", icon: "terminal", sortOrder: 1 },
-  { name: "Nginx", category: "SERVER", level: "Expert", icon: "server", sortOrder: 2 },
-  { name: "Docker", category: "SERVER", level: "Advanced", icon: "container", sortOrder: 3 },
-  { name: "PM2 & systemd", category: "SERVER", level: "Advanced", icon: "activity", sortOrder: 4 },
-  { name: "Bash Scripting", category: "SERVER", level: "Advanced", icon: "square-terminal", sortOrder: 5 },
-  { name: "Proxmox", category: "SERVER", level: "Intermediate", icon: "server-cog", sortOrder: 6 },
-  { name: "Ansible", category: "SERVER", level: "Intermediate", icon: "workflow", sortOrder: 7 },
-  { name: "Cloudflare", category: "SERVER", level: "Advanced", icon: "cloud", sortOrder: 8 },
-  // UI/UX & Design
-  { name: "Figma", category: "DESIGN", level: "Advanced", icon: "pen-tool", sortOrder: 1 },
-  { name: "Design Systems", category: "DESIGN", level: "Advanced", icon: "component", sortOrder: 2 },
-  { name: "Tailwind CSS", category: "DESIGN", level: "Expert", icon: "palette", sortOrder: 3 },
-  { name: "Framer Motion", category: "DESIGN", level: "Advanced", icon: "sparkles", sortOrder: 4 },
-  { name: "Three.js / R3F", category: "DESIGN", level: "Intermediate", icon: "box", sortOrder: 5 },
-  // IoT & Hardware
-  { name: "ESP32", category: "IOT", level: "Advanced", icon: "cpu", sortOrder: 1 },
-  { name: "Arduino", category: "IOT", level: "Advanced", icon: "microchip", sortOrder: 2 },
-  { name: "Raspberry Pi", category: "IOT", level: "Advanced", icon: "circuit-board", sortOrder: 3 },
-  { name: "MQTT", category: "IOT", level: "Advanced", icon: "radio", sortOrder: 4 },
-  { name: "Node-RED", category: "IOT", level: "Intermediate", icon: "network", sortOrder: 5 },
-  { name: "KiCad PCB", category: "IOT", level: "Intermediate", icon: "cable", sortOrder: 6 },
+export const starterSkills: StarterSkill[] = [
+  { name: "Next.js & React", categorySlug: "web", level: "Expert", icon: "atom", sortOrder: 1 },
+  { name: "Laravel & PHP", categorySlug: "web", level: "Advanced", icon: "flame", sortOrder: 2 },
+  { name: "Linux Server", categorySlug: "web", level: "Advanced", icon: "server", sortOrder: 3 },
+  { name: "Adobe Photoshop", categorySlug: "desain", level: "Expert", icon: "image", sortOrder: 1 },
+  { name: "Adobe Illustrator", categorySlug: "desain", level: "Advanced", icon: "pen-tool", sortOrder: 2 },
+  { name: "Canva & Figma", categorySlug: "desain", level: "Expert", icon: "palette", sortOrder: 3 },
+  { name: "Premiere Pro", categorySlug: "video", level: "Advanced", icon: "clapperboard", sortOrder: 1 },
+  { name: "After Effects", categorySlug: "video", level: "Intermediate", icon: "sparkles", sortOrder: 2 },
+  { name: "CapCut", categorySlug: "video", level: "Expert", icon: "film", sortOrder: 3 },
+  { name: "Microsoft Excel", categorySlug: "office", level: "Expert", icon: "file-spreadsheet", sortOrder: 1 },
+  { name: "Microsoft Word", categorySlug: "office", level: "Expert", icon: "file-text", sortOrder: 2 },
+  { name: "PowerPoint", categorySlug: "office", level: "Advanced", icon: "presentation", sortOrder: 3 },
 ];
 
-type SeedExperience = Omit<ExperienceDTO, "id">;
+type StarterExperience = Omit<ExperienceDTO, "id">;
 
-const d = (iso: string) => new Date(`${iso}-01T00:00:00.000Z`);
-
-export const starterExperiences: SeedExperience[] = [
+export const starterExperiences: StarterExperience[] = [
   {
     type: "WORK",
-    role: "Full-Stack Developer & System Architect",
-    organization: "Freelance · zars.my.id",
-    location: "Remote",
-    startDate: d("2022-01"),
-    endDate: null,
-    description:
-      "Architect and deliver end-to-end products for clients: Next.js platforms, REST/GraphQL APIs, hardened Ubuntu servers, CI/CD pipelines, and IoT integrations.",
-    sortOrder: 1,
-  },
-  {
-    type: "WORK",
-    role: "Backend & Infrastructure Engineer",
-    organization: "Logistics SaaS Startup",
-    location: "Jakarta",
-    startDate: d("2020-06"),
-    endDate: d("2021-12"),
-    description:
-      "Built shipment-tracking microservices, migrated workloads to Docker, and cut median API latency by 43% through query tuning and Redis caching.",
-    sortOrder: 2,
-  },
-  {
-    type: "WORK",
-    role: "IT Support & Network Administrator",
-    organization: "Campus IT Center",
+    role: "Kreator Digital Lepas",
+    roleEn: "Freelance Digital Creator",
+    organization: "zars.my.id",
     location: "Indonesia",
-    startDate: d("2019-01"),
-    endDate: d("2020-05"),
-    description:
-      "Maintained 300+ endpoints, MikroTik routers, and Linux file servers; automated user provisioning with Bash and LDAP.",
-    sortOrder: 3,
+    startDate: new Date("2021-01-01T00:00:00.000Z"),
+    endDate: null,
+    description: "Mengerjakan website, desain grafis, video, dan dokumen kantor untuk UMKM, lembaga pendidikan, dan perorangan.",
+    descriptionEn: "Delivering websites, graphic design, videos, and office documents for small businesses, schools, and individuals.",
+    sortOrder: 1,
   },
   {
     type: "EDUCATION",
-    role: "B.Sc. Informatics Engineering",
-    organization: "State University · Indonesia",
-    location: null,
-    startDate: d("2016-08"),
-    endDate: d("2020-08"),
-    description:
-      "Focused on distributed systems and embedded computing. Thesis: low-power LoRa sensor network for agricultural monitoring.",
-    sortOrder: 4,
-  },
-  {
-    type: "CERTIFICATION",
-    role: "Linux Foundation Certified System Administrator (LFCS)",
-    organization: "The Linux Foundation",
-    location: null,
-    startDate: d("2023-03"),
-    endDate: null,
-    description: "Performance-based exam covering system operations, networking, storage, and user management.",
-    sortOrder: 5,
-  },
-  {
-    type: "CERTIFICATION",
-    role: "AWS Certified Cloud Practitioner",
-    organization: "Amazon Web Services",
-    location: null,
-    startDate: d("2022-09"),
-    endDate: null,
-    description: "Cloud fundamentals: core AWS services, security, pricing, and the shared responsibility model.",
-    sortOrder: 6,
+    role: "Pendidikan Teknologi Informasi",
+    roleEn: "Information Technology Education",
+    organization: "Contoh Institusi",
+    location: "Indonesia",
+    startDate: new Date("2017-08-01T00:00:00.000Z"),
+    endDate: new Date("2021-07-01T00:00:00.000Z"),
+    description: "Fokus pada pemrograman web, jaringan, dan multimedia.",
+    descriptionEn: "Focused on web programming, networking, and multimedia.",
+    sortOrder: 2,
   },
 ];
 
-export const fallbackProjects: ProjectDTO[] = starterProjects.map((p, i) => ({ ...p, id: `starter-p${i}` }));
-export const fallbackSkills: SkillDTO[] = starterSkills.map((s, i) => ({ ...s, id: `starter-s${i}` }));
-export const fallbackExperiences: ExperienceDTO[] = starterExperiences.map((e, i) => ({ ...e, id: `starter-e${i}` }));
+type StarterProduct = Omit<ProductDTO, "id">;
+
+export const starterProducts: StarterProduct[] = [
+  {
+    type: "DIGITAL",
+    slug: "template-feed-instagram-umkm",
+    title: "Template Feed Instagram UMKM (30 desain)",
+    titleEn: "Small Business Instagram Feed Templates (30 designs)",
+    summary: "30 template feed siap edit di Canva dan Photoshop.",
+    summaryEn: "30 feed templates ready to edit in Canva and Photoshop.",
+    description: "Berisi 30 desain feed 1080×1350 untuk promo, testimoni, dan info produk. Tersedia link Canva dan berkas PSD berlapis.",
+    descriptionEn: "Includes 30 feed designs (1080×1350) for promos, testimonials, and product info. Comes with Canva links and layered PSD files.",
+    price: 49000,
+    thumbnail: null,
+    gallery: [],
+    deliveryDays: null,
+    briefHint: null,
+    briefHintEn: null,
+    isActive: true,
+    sortOrder: 1,
+  },
+  {
+    type: "DIGITAL",
+    slug: "template-excel-keuangan-usaha",
+    title: "Template Excel Keuangan Usaha",
+    titleEn: "Small Business Finance Excel Template",
+    summary: "Catat pemasukan, pengeluaran, dan laba otomatis tiap bulan.",
+    summaryEn: "Track income, expenses, and monthly profit automatically.",
+    description: "Template Excel dengan input harian, rekap bulanan otomatis, grafik arus kas, dan laporan laba rugi siap cetak.",
+    descriptionEn: "An Excel template with daily input, automatic monthly recaps, cash-flow charts, and a print-ready profit and loss report.",
+    price: 35000,
+    thumbnail: null,
+    gallery: [],
+    deliveryDays: null,
+    briefHint: null,
+    briefHintEn: null,
+    isActive: true,
+    sortOrder: 2,
+  },
+  {
+    type: "SERVICE",
+    slug: "jasa-desain-logo-basic",
+    title: "Jasa Desain Logo — Basic",
+    titleEn: "Logo Design Service — Basic",
+    summary: "2 konsep logo, 3 kali revisi, berkas PNG, SVG, dan PDF.",
+    summaryEn: "2 logo concepts, 3 revisions, PNG, SVG, and PDF files.",
+    description: "Cocok untuk usaha baru. Anda mengisi brief setelah pembayaran, saya kirim 2 konsep, lalu kita sempurnakan sampai 3 kali revisi.",
+    descriptionEn: "Great for new businesses. You fill in a brief after payment, I send 2 concepts, and we refine them with up to 3 revisions.",
+    price: 250000,
+    thumbnail: null,
+    gallery: [],
+    deliveryDays: 5,
+    briefHint: "Nama usaha, bidang usaha, warna yang disukai, dan contoh logo yang Anda suka.",
+    briefHintEn: "Business name, industry, preferred colors, and examples of logos you like.",
+    isActive: true,
+    sortOrder: 3,
+  },
+  {
+    type: "SERVICE",
+    slug: "jasa-edit-video-reels",
+    title: "Jasa Edit Video Reels (maks 60 detik)",
+    titleEn: "Reels Video Editing (up to 60 seconds)",
+    summary: "Potong, teks animasi, musik, dan color grading untuk 1 video vertikal.",
+    summaryEn: "Cutting, animated text, music, and color grading for 1 vertical video.",
+    description: "Kirim bahan video mentah lewat link Google Drive di brief. Hasil dikirim dalam format MP4 1080×1920 siap unggah.",
+    descriptionEn: "Send your raw footage via a Google Drive link in the brief. Delivered as an upload-ready 1080×1920 MP4.",
+    price: 150000,
+    thumbnail: null,
+    gallery: [],
+    deliveryDays: 3,
+    briefHint: "Link bahan video (Google Drive), gaya yang diinginkan, teks yang harus muncul, dan musik pilihan.",
+    briefHintEn: "Footage link (Google Drive), desired style, required on-screen text, and music preference.",
+    isActive: true,
+    sortOrder: 4,
+  },
+];
+
+// Versi siap pakai untuk fallback halaman publik (id buatan, tidak tersimpan di DB).
+export const fallbackCategories: CategoryDTO[] = starterCategories.map((c) => ({ ...c, id: `fb-${c.kind}-${c.slug}` }));
+const catId = (kind: string, slug: string) => `fb-${kind}-${slug}`;
+export const fallbackProjects: ProjectDTO[] = starterProjects.map(({ categorySlug, ...p }) => ({ ...p, id: `fb-${p.slug}`, categoryId: catId("PROJECT", categorySlug) }));
+export const fallbackSkills: SkillDTO[] = starterSkills.map(({ categorySlug, ...s }, i) => ({ ...s, id: `fb-skill-${i}`, categoryId: catId("SKILL", categorySlug) }));
+export const fallbackExperiences: ExperienceDTO[] = starterExperiences.map((e, i) => ({ ...e, id: `fb-exp-${i}` }));
+export const fallbackProducts: ProductDTO[] = starterProducts.map((p) => ({ ...p, id: `fb-${p.slug}` }));
