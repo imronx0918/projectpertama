@@ -6,7 +6,7 @@ export const LANG_COOKIE = "lang";
 const id = {
   nav: { home: "Beranda", about: "Tentang", skills: "Keahlian", portfolio: "Portofolio", shop: "Toko", contact: "Kontak", hire: "Hubungi Saya", cart: "Keranjang", menu: "Menu", lang: "Bahasa" },
   hero: { hello: "Halo, saya", viewWork: "Lihat Portofolio", visitShop: "Kunjungi Toko", available: "Menerima Proyek", busy: "Sedang Penuh", scroll: "Gulir ke bawah" },
-  about: { title: "Tentang Saya", kicker: "Siapa saya", years: "Tahun pengalaman", projects: "Proyek selesai", fields: "Bidang keahlian", location: "Lokasi", heading: "Satu kreator, banyak keahlian." },
+  about: { title: "Tentang Saya", kicker: "Siapa saya", years: "Tahun pengalaman", projects: "Proyek selesai", fields: "Bidang keahlian", location: "Lokasi", heading: "Senang membantu lewat kode dan karya." },
   skills: { title: "Keahlian", kicker: "Yang saya kuasai", heading: "Kode, desain, video, dan dokumen — dikerjakan rapi.", empty: "Segera hadir" },
   portfolio: { title: "Portofolio", kicker: "Karya pilihan", all: "Semua", empty: "Belum ada karya di kategori ini.", detail: "Lihat detail", tools: "Alat & teknologi", demo: "Lihat langsung", repo: "Kode sumber", back: "Kembali ke portofolio", gallery: "Galeri", video: "Video", heading: "Karya yang sudah saya kerjakan.", subtitle: "Website, desain grafis, video, dan dokumen kerja untuk klien dan proyek pribadi.", featured: "Unggulan" },
   experience: { title: "Pengalaman", kicker: "Perjalanan", WORK: "Karier", EDUCATION: "Pendidikan", CERTIFICATION: "Sertifikasi", present: "Sekarang", issued: "Terbit", heading: "Karier, pendidikan & sertifikasi." },
@@ -24,7 +24,7 @@ type Dict = typeof id;
 const en: Dict = {
   nav: { home: "Home", about: "About", skills: "Skills", portfolio: "Portfolio", shop: "Shop", contact: "Contact", hire: "Get in Touch", cart: "Cart", menu: "Menu", lang: "Language" },
   hero: { hello: "Hi, I'm", viewWork: "View Portfolio", visitShop: "Visit Shop", available: "Available for Projects", busy: "Fully Booked", scroll: "Scroll down" },
-  about: { title: "About Me", kicker: "Who I am", years: "Years of experience", projects: "Projects completed", fields: "Fields of expertise", location: "Location", heading: "One creator, many crafts." },
+  about: { title: "About Me", kicker: "Who I am", years: "Years of experience", projects: "Projects completed", fields: "Fields of expertise", location: "Location", heading: "Happy to help through code and craft." },
   skills: { title: "Skills", kicker: "What I do", heading: "Code, design, video, and documents — done right.", empty: "Coming soon" },
   portfolio: { title: "Portfolio", kicker: "Selected work", all: "All", empty: "No work in this category yet.", detail: "View details", tools: "Tools & technology", demo: "Live preview", repo: "Source code", back: "Back to portfolio", gallery: "Gallery", video: "Video", heading: "Work I have delivered.", subtitle: "Websites, graphic design, video, and business documents for clients and personal projects.", featured: "Featured" },
   experience: { title: "Experience", kicker: "Journey", WORK: "Career", EDUCATION: "Education", CERTIFICATION: "Certification", present: "Present", issued: "Issued", heading: "Career, education & certifications." },
