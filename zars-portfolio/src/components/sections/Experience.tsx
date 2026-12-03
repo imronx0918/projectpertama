@@ -8,6 +8,7 @@ const TYPE_ICON: Record<string, LucideIcon> = { WORK: Briefcase, EDUCATION: Grad
 
 export function Experience({ experiences, lang }: { experiences: ExperienceDTO[]; lang: Lang }) {
   const t = dict[lang].experience;
+  if (experiences.length === 0) return null;
   return (
     <section id="experience" className="relative py-24 sm:py-32">
       <div className="container">

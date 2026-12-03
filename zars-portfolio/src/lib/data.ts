@@ -100,7 +100,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       ],
       projects: useFbProjects ? fallbackProjects : projects.map(toProjectDTO),
       skills: useFbSkills ? fallbackSkills : skills.map(toSkillDTO),
-      experiences: experiences.length ? experiences.map(toExperienceDTO) : fallbackExperiences,
+      experiences: experiences.map(toExperienceDTO), // kosong = bagian Pengalaman disembunyikan
       products: products.map(toProductDTO),
     };
   } catch (error) {
