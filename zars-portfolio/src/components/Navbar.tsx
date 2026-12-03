@@ -48,11 +48,11 @@ export function Navbar({ lang, t, current }: { lang: Lang; t: Dict["nav"]; curre
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4">
       <nav
         aria-label="Main"
         className={cn(
-          "mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-3 py-2 transition-all duration-300 sm:px-4",
+          "pointer-events-auto mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-3 py-2 transition-all duration-300 sm:px-4",
           scrolled ? "glass shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)]" : "border border-transparent",
         )}
       >
@@ -109,7 +109,7 @@ export function Navbar({ lang, t, current }: { lang: Lang; t: Dict["nav"]; curre
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="glass mx-auto mt-2 max-w-6xl rounded-2xl p-2 lg:hidden"
+            className="glass pointer-events-auto mx-auto mt-2 max-w-6xl rounded-2xl p-2 lg:hidden"
           >
             <ul className="flex flex-col">
               {NAV_ITEMS.map(({ key, id, href }, i) => (
