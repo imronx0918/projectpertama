@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { getStatus, mapMidtransStatus, midtransServerKey, verifySignature, type StatusResponse } from "./midtrans";
 import { prisma } from "./prisma";
 
@@ -24,8 +24,20 @@ export async function applyNotification(payload: Record<string, unknown>, deps: 
   if (!order) return "ignored";
   if (order.status === "PAID") return "ok";
 
-  const st = await deps.getStatus(code);
-  if (st.order_id !== code || !st.transaction_status) return "ignored";
+  return pullStatus(order, deps.getStatus);
+}
+
+/** Tarik status dari Midtrans untuk pesanan (tombol "Cek status"); tanpa signature karena sumbernya API resmi. */
+export async function syncOrderStatus(code: string, deps: Pick<Deps, "getStatus"> = defaultDeps): Promise<"ok" | "ignored"> {
+  const order = await prisma.order.findUnique({ where: { code } });
+  if (!order) return "ignored";
+  if (order.status === "PAID") return "ok";
+  return pullStatus(order, deps.getStatus);
+}
+
+async function pullStatus(order: { id: string; code: string; total: number; paymentType: string | null }, get: Deps["getStatus"]) {
+  const st = await get(order.code);
+  if (st.order_id !== order.code || !st.transaction_status) return "ignored";
   if (Math.round(Number(st.gross_amount)) !== order.total) return "ignored";
   const status = mapMidtransStatus({ transaction_status: st.transaction_status, fraud_status: st.fraud_status });
 
@@ -34,5 +46,15 @@ export async function applyNotification(payload: Record<string, unknown>, deps: 
     where: { id: order.id, status: { not: "PAID" } },
     data: { status, paymentType: st.payment_type ?? order.paymentType, ...(status === "PAID" ? { paidAt: new Date() } : {}) },
   });
-  return "ok";
+  return "ok" as const;
+}
+
+/** Pesanan bila token akses cocok (pembanding waktu-konstan), selain itu null. */
+export async function verifyOrderAccess(code: string, token: string) {
+  if (!code || !token || code.length > 40 || token.length > 128) return null;
+  const order = await prisma.order.findUnique({ where: { code }, include: { items: true } });
+  if (!order) return null;
+  const a = Buffer.from(order.accessToken);
+  const b = Buffer.from(token);
+  return a.length === b.length && timingSafeEqual(a, b) ? order : null;
 }

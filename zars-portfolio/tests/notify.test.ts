@@ -15,6 +15,8 @@ type Orders = typeof import("../src/lib/orders");
 let prisma: typeof import("../src/lib/prisma")["prisma"];
 let applyNotification: Orders["applyNotification"];
 let NotifyError: Orders["NotifyError"];
+let verifyOrderAccess: Orders["verifyOrderAccess"];
+let syncOrderStatus: Orders["syncOrderStatus"];
 
 const KEY = "SB-Mid-server-uji";
 const signed = (code: string, gross = "150000.00", status = "200") => ({
@@ -26,8 +28,9 @@ const deps = (st: Record<string, string>) => ({ serverKey: () => KEY, getStatus:
 before(async () => {
   // impor setelah DATABASE_URL di-set agar PrismaClient memakai DB sementara
   ({ prisma } = await import("../src/lib/prisma"));
-  ({ applyNotification, NotifyError } = await import("../src/lib/orders"));
-  await prisma.order.create({ data: { code: "ZRS-261203-AAAA", total: 150000, buyerName: "Uji", buyerEmail: "u@x.id", buyerWhatsapp: "0812", accessToken: "t" } });
+  ({ applyNotification, NotifyError, verifyOrderAccess, syncOrderStatus } = await import("../src/lib/orders"));
+  await prisma.order.create({ data: { code: "ZRS-261203-AAAA", total: 150000, buyerName: "Uji", buyerEmail: "u@x.id", buyerWhatsapp: "0812", accessToken: "a".repeat(64) } });
+  await prisma.order.create({ data: { code: "ZRS-261203-BBBB", total: 35000, buyerName: "Uji", buyerEmail: "u@x.id", buyerWhatsapp: "0812", accessToken: "b".repeat(64) } });
 });
 after(async () => {
   await prisma.$disconnect();
@@ -67,4 +70,20 @@ test("settlement → PAID sekali; notifikasi ulang tak mengubah paidAt; tak turu
 
 test("kode pesanan tak dikenal → ignored", async () => {
   assert.equal(await applyNotification(signed("ZRS-000000-ZZZZ"), deps({})), "ignored");
+});
+
+test("verifyOrderAccess: token benar → pesanan; salah/panjang beda/kode salah → null", async () => {
+  assert.equal((await verifyOrderAccess("ZRS-261203-BBBB", "b".repeat(64)))?.code, "ZRS-261203-BBBB");
+  assert.equal(await verifyOrderAccess("ZRS-261203-BBBB", "a".repeat(64)), null);
+  assert.equal(await verifyOrderAccess("ZRS-261203-BBBB", "b"), null);
+  assert.equal(await verifyOrderAccess("ZRS-261203-BBBB", ""), null);
+  assert.equal(await verifyOrderAccess("ZRS-TIDAK-ADA", "b".repeat(64)), null);
+});
+
+test("syncOrderStatus: tarik status dari Midtrans tanpa signature, aturan nominal tetap berlaku", async () => {
+  const get = async () => ({ order_id: "ZRS-261203-BBBB", transaction_status: "settlement", gross_amount: "1.00" });
+  assert.equal(await syncOrderStatus("ZRS-261203-BBBB", { getStatus: get }), "ignored");
+  const ok = async () => ({ order_id: "ZRS-261203-BBBB", transaction_status: "settlement", gross_amount: "35000.00" });
+  assert.equal(await syncOrderStatus("ZRS-261203-BBBB", { getStatus: ok }), "ok");
+  assert.equal((await prisma.order.findUniqueOrThrow({ where: { code: "ZRS-261203-BBBB" } })).status, "PAID");
 });
