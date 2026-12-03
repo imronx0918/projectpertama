@@ -1,12 +1,16 @@
 "use client";
 
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import type { PointerEvent, ReactNode } from "react";
+import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Kartu dengan efek 3D tilt + glare mengikuti pointer (nonaktif untuk sentuh & reduced-motion). */
 export function TiltCard({ children, className, max = 9 }: { children: ReactNode; className?: string; max?: number }) {
-  const reduce = useReducedMotion();
+  const reducedMotion = useReducedMotion();
+  // 3D hanya untuk perangkat bermouse: di HP (WebKit) preserve-3d + overflow-hidden membuat link di dalam kartu tak bisa diketuk.
+  const [fine, setFine] = useState(false);
+  useEffect(() => setFine(window.matchMedia("(hover: hover) and (pointer: fine)").matches), []);
+  const reduce = reducedMotion || !fine;
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const spring = { stiffness: 220, damping: 22, mass: 0.6 };
