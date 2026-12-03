@@ -18,7 +18,7 @@ function ProjectCard({ project, category, lang }: { project: ProjectDTO; categor
   const rest = project.techStack.length - shown.length;
   return (
     <TiltCard className="glass group flex h-full flex-col overflow-hidden rounded-2xl transition-colors duration-300 hover:border-accent/50">
-      <Link href={`/projects/${project.slug}`} className="relative block" style={{ transform: "translateZ(30px)" }} tabIndex={-1} aria-hidden>
+      <Link href={`/projects/${project.slug}`} className="relative block" tabIndex={-1} aria-hidden>
         <ProjectCover thumbnail={project.thumbnail} title={title} categorySlug={category?.slug} className="h-48" />
         {project.featured && (
           <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-accent to-accent2 px-2 py-0.5 text-[10px] font-semibold text-white">
@@ -28,7 +28,7 @@ function ProjectCard({ project, category, lang }: { project: ProjectDTO; categor
         {project.videoUrl && <PlayCircle size={30} className="absolute bottom-3 left-3 text-white drop-shadow" />}
       </Link>
 
-      <div className="flex flex-1 flex-col p-5" style={{ transform: "translateZ(20px)" }}>
+      <div className="flex flex-1 flex-col p-5">
         {category && <p className="text-[11px] font-semibold uppercase tracking-widest text-accent2">{pick(category, "name", lang)}</p>}
         <h3 className="mt-2 text-lg font-semibold leading-snug tracking-tight text-crisp">{title}</h3>
         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-400">{pick(project, "summary", lang)}</p>

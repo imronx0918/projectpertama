@@ -51,7 +51,7 @@ export function TiltCard({
   }
 
   return (
-    <div style={{ perspective: 1000 }} className="h-full">
+    <div style={reduce ? undefined : { perspective: 1000 }} className="h-full">
       <motion.div
         onPointerMove={onMove}
         onPointerLeave={onLeave}
@@ -60,7 +60,7 @@ export function TiltCard({
             ? undefined
             : { rotateX, rotateY, transformStyle: "preserve-3d" }
         }
-        className={cn("group relative h-full", className)}
+        className={cn("group relative h-full", !reduce && "[&>*]:[transform:translateZ(24px)]", className)}
       >
         {children}
         {!reduce && (

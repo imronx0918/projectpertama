@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { Toaster } from "sonner";
+import { TapDiag } from "@/components/TapDiag";
 import { getLang } from "@/lib/locale";
 import "./globals.css";
 
@@ -23,6 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={await getLang()} className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         {children}
+        <TapDiag />
         <Toaster position="bottom-right" theme="dark" richColors closeButton />
       </body>
     </html>
