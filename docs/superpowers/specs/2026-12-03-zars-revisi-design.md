@@ -9,11 +9,11 @@ Pemilik bukan hanya developer, tetapi juga desain grafis, editing video, Office,
 ## Tujuan
 - Identitas visual mengikuti logo ZARS (merah `#E62129`, oranye `#F08519`, hitam `#1D1819`, putih); kesan "kreator serba bisa", bukan hanya IT.
 - Dwibahasa Indonesia (bawaan) & English di seluruh situs publik.
-- Toko: produk digital (unduh otomatis setelah lunas) dan jasa (paket harga tetap + brief setelah bayar), bayar via Midtrans Snap.
+- Toko dengan **keranjang belanja** (diminta pemilik): beberapa produk digital dan/atau paket jasa dalam satu pesanan, satu kali bayar via Midtrans Snap; digital diunduh otomatis setelah lunas, jasa diberi brief per item setelah bayar.
 - Panel admin: kategori portofolio/keahlian bebas, isian ID/EN, kelola produk, paket jasa, pesanan.
 
 ## Bukan tujuan
-- Barang fisik, ongkir, resi. Akun/login pembeli. Keranjang multi-produk (satu pesanan = satu item). Kupon/diskon. Email dari server (belum ada SMTP). Admin panel dwibahasa (tetap Indonesia).
+- Barang fisik, ongkir, resi. Akun/login pembeli. Kupon/diskon. Jumlah (qty) > 1 per produk (setiap produk maks 1 di keranjang). Email dari server (belum ada SMTP). Admin panel dwibahasa (tetap Indonesia).
 
 ## Anti-tujuan
 - Status lunas ditentukan dari browser pembeli (harus dari notifikasi Midtrans + cek Status API).
@@ -27,7 +27,7 @@ Pemilik bukan hanya developer, tetapi juga desain grafis, editing video, Office,
 - Data produksi sudah ada (seed); migrasi Prisma harus mempertahankan data.
 
 ## Pendekatan
-Dipilih pemilik: **Midtrans** (pembayaran otomatis) dibanding (1) pesan lewat WhatsApp — tak tercatat, manual; (2) checkout + transfer manual — perlu cek bukti tiap pesanan. Midtrans memberi verifikasi & pengiriman otomatis; konsekuensi: akun Production perlu verifikasi & ada biaya per transaksi. Dibangun dan diuji dengan Sandbox lebih dulu.
+Dipilih pemilik: **Midtrans** + **keranjang belanja** (pembayaran otomatis) dibanding (1) pesan lewat WhatsApp — tak tercatat, manual; (2) checkout + transfer manual — perlu cek bukti tiap pesanan. Midtrans memberi verifikasi & pengiriman otomatis; konsekuensi: akun Production perlu verifikasi & ada biaya per transaksi. Dibangun dan diuji dengan Sandbox lebih dulu.
 
 Dwibahasa (dipilih pemilik): kolom ID + EN per isian, EN kosong → ID.
 
@@ -51,17 +51,19 @@ Cara membangun (keputusan saya): revisi di atas kode yang ada (struktur App Rout
 - `Project`: + `titleEn`, `summaryEn`, `descriptionEn`; `techStack` dipakai sebagai "tools" (mis. Photoshop, Premiere, Excel); + `gallery` (daftar URL gambar), `videoUrl` (YouTube) untuk karya video.
 - `Experience`: + `roleEn`, `descriptionEn`.
 - `Product` baru: `id, type (DIGITAL|SERVICE), slug, title, titleEn, summary, summaryEn, description, descriptionEn, price (Int rupiah), thumbnail, gallery, filePath (DIGITAL, di luar public), fileName, deliveryDays (SERVICE), briefHint, briefHintEn, isActive, sortOrder`.
-- `Order` baru: `id, code (ZRS-YYMMDD-XXXX), productId, productTitle, price (snapshot), buyerName, buyerEmail, buyerWhatsapp, status (PENDING|PAID|EXPIRED|FAILED|IN_PROGRESS|DONE), midtransToken, paymentType, paidAt, accessToken (acak 32 byte, untuk halaman pesanan & unduh), downloadCount, brief, briefFiles, adminNote, createdAt`.
+- `Order` baru: `id, code (ZRS-YYMMDD-XXXX), total, buyerName, buyerEmail, buyerWhatsapp, status (PENDING|PAID|EXPIRED|FAILED), midtransToken, paymentType, paidAt, accessToken (acak 32 byte, untuk halaman pesanan & unduh), adminNote, createdAt`.
+- `OrderItem` baru: `id, orderId, productId, type, title (snapshot), price (snapshot), downloadCount (DIGITAL), brief, briefFiles, briefAt, workStatus (SERVICE: WAITING_BRIEF|IN_PROGRESS|DONE), deliveryNote`.
 
 ### Alur pembelian
-1. `/shop` daftar produk (tab Digital / Jasa), `/shop/[slug]` detail + tombol Beli.
-2. Form checkout (nama, email, WA; validasi zod; rate limit per IP) → Server Action membuat `Order` PENDING dan memanggil Snap API (`/snap/v1/transactions`, Server Key, `order_id=code`, `gross_amount=price`, item & customer) → jendela Snap (`snap.js` sandbox/production sesuai env).
-3. Notifikasi `POST /api/midtrans/notify`: verifikasi `signature_key = sha512(order_id+status_code+gross_amount+serverKey)`, lalu konfirmasi ulang via Status API; `settlement`/`capture(accept)` → PAID (+`paidAt`, idempoten); `expire`→EXPIRED; `cancel|deny`→FAILED. Gross amount harus sama dengan harga pesanan.
-4. Pembeli diarahkan ke `/order/[code]?t=accessToken`: status; DIGITAL+PAID → tombol unduh `/api/download/[code]?t=…` (stream berkas dari `storage/products/`, batas 10 unduhan); SERVICE+PAID → form brief (teks + maks 3 lampiran gambar/PDF 10 MB, sekali kirim) → status IN_PROGRESS; admin set DONE + catatan. Saat PENDING halaman menampilkan tombol "Lanjutkan pembayaran" (Snap token sama) dan cek status ke server.
-5. Pembeli diminta menyimpan link halaman pesanan; Midtrans mengirim bukti bayar ke email pembeli. Tombol "Butuh bantuan? WhatsApp" berisi kode pesanan.
+1. `/shop` daftar produk (tab Digital / Jasa), `/shop/[slug]` detail + tombol "Tambah ke keranjang" dan "Beli sekarang". Ikon keranjang dengan jumlah item di navbar; laci/halaman `/cart` untuk melihat & menghapus item.
+2. Keranjang disimpan di `localStorage` (hanya daftar `productId`; tanpa data pribadi). Saat checkout, server mengambil ulang produk aktif & harga dari DB (harga dari browser diabaikan; produk nonaktif/hilang dibuang dengan pemberitahuan).
+3. Form checkout (nama, email, WA; validasi zod; rate limit per IP) → Server Action membuat `Order` PENDING + `OrderItem` lalu memanggil Snap API (`/snap/v1/transactions`, Server Key, `order_id=code`, `gross_amount=total`, `item_details` = item pesanan, customer) → jendela Snap (`snap.js` sandbox/production sesuai env). Keranjang dikosongkan setelah Snap selesai/pending.
+4. Notifikasi `POST /api/midtrans/notify`: verifikasi `signature_key = sha512(order_id+status_code+gross_amount+serverKey)`, lalu konfirmasi ulang via Status API; `settlement`/`capture(accept)` → PAID (+`paidAt`, idempoten); `expire`→EXPIRED; `cancel|deny`→FAILED. Gross amount harus sama dengan `Order.total`.
+5. Pembeli diarahkan ke `/order/[code]?t=accessToken`: status + daftar item. Bila PAID: tiap item DIGITAL → tombol unduh `/api/download/[itemId]?t=…` (stream berkas dari `storage/products/`, batas 10 unduhan per item); tiap item SERVICE → form brief (teks + maks 3 lampiran gambar/PDF 10 MB, sekali kirim) → IN_PROGRESS; admin set DONE + catatan per item. Saat PENDING halaman menampilkan tombol "Lanjutkan pembayaran" (Snap token sama) dan cek status ke server.
+6. Pembeli diminta menyimpan link halaman pesanan; Midtrans mengirim bukti bayar ke email pembeli. Tombol "Butuh bantuan? WhatsApp" berisi kode pesanan.
 
 ### Admin
-- Menu baru: Kategori, Produk (CRUD + unggah thumbnail & berkas digital privat), Pesanan (filter status, detail, brief & lampiran, ubah status jasa, catatan).
+- Menu baru: Kategori, Produk (CRUD + unggah thumbnail & berkas digital privat), Pesanan (filter status, detail berisi semua item, brief & lampiran, ubah status jasa per item, catatan).
 - Form profil/proyek/pengalaman/produk: tab atau kolom berdampingan "Indonesia / English".
 - Kunci Midtrans di `.env` (`MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`), bukan di panel (keputusan saya, demi keamanan; panel menampilkan status Sandbox/Production saja).
 
