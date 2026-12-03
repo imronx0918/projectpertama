@@ -20,7 +20,8 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
 
 export async function getClientIp() {
   const h = await headers();
-  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  // Di balik Cloudflare Tunnel hanya CF-Connecting-IP yang tak bisa dipalsukan klien; X-Real-IP bisa diisi bebas.
+  return h.get("cf-connecting-ip") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
 
 export function resetRateLimit(key: string) {
