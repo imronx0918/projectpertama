@@ -71,7 +71,7 @@ export function About({ profile, lang, projectCount, fieldCount }: { profile: Pr
           </Reveal>
 
           <StatCard icon={FolderOpen} value={Math.max(profile.projectsCompleted, projectCount)} suffix="+" label={t.projects} delay={0.05} />
-          <StatCard icon={Briefcase} value={profile.yearsExperience} suffix="+" label={t.years} delay={0.1} />
+          <StatCard icon={Briefcase} value={profile.yearsExperience} label={t.years} delay={0.1} />
           <StatCard icon={Layers} value={fieldCount} label={t.fields} delay={0.15} />
           <Reveal delay={0.2} className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-accent to-accent2 p-6 text-white">
             <p className="text-sm font-medium opacity-90">{dict[lang].shopTeaser.kicker}</p>
