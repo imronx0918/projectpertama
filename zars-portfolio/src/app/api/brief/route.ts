@@ -1,0 +1,56 @@
+import { randomBytes } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { NextResponse } from "next/server";
+import { detectFileType } from "@/lib/file-type";
+import { dict, isLang } from "@/lib/i18n";
+import { verifyOrderAccess } from "@/lib/orders";
+import { prisma } from "@/lib/prisma";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { STORAGE_ROOT } from "@/lib/storage";
+
+export const runtime = "nodejs";
+const MAX_FILES = 3;
+const MAX_BYTES = 10 * 1024 * 1024;
+const BRIEF_TYPES = new Set(["jpg", "png", "webp", "pdf"]);
+
+/** Kirim brief untuk item jasa (pesanan PAID, sekali saja). Lewat route, bukan Server Action, karena lampiran >1 MB. */
+export async function POST(req: Request) {
+  const form = await req.formData().catch(() => null);
+  const lang = isLang(form?.get("lang")) ? (form!.get("lang") as "id" | "en") : "id";
+  const t = dict[lang].order;
+  const bad = (status: number, message: string) => NextResponse.json({ ok: false, message }, { status });
+  if (!form) return bad(400, dict[lang].common.error);
+
+  if (!rateLimit(`brief:${await getClientIp()}`, 10, 10 * 60 * 1000).ok) return bad(429, t.tooMany);
+
+  const order = await verifyOrderAccess(String(form.get("code") ?? ""), String(form.get("t") ?? ""));
+  const item = order?.items.find((i) => i.id === form.get("itemId"));
+  if (!order || !item || item.type !== "SERVICE") return bad(404, t.notFound);
+  if (order.status !== "PAID") return bad(403, t.payFirst);
+  if (item.briefAt) return bad(409, t.briefDone);
+
+  const brief = String(form.get("brief") ?? "").trim();
+  if (brief.length < 10 || brief.length > 5000) return bad(400, t.briefShort);
+
+  const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length > MAX_FILES || files.some((f) => f.size > MAX_BYTES)) return bad(400, t.briefFilesBad);
+  const saved: { buf: Buffer; name: string }[] = [];
+  for (const f of files) {
+    const buf = Buffer.from(await f.arrayBuffer());
+    const type = detectFileType(buf);
+    if (!type || !BRIEF_TYPES.has(type)) return bad(400, t.briefFilesBad);
+    saved.push({ buf, name: `${order.code}-${randomBytes(6).toString("hex")}.${type}` });
+  }
+
+  const dir = path.join(STORAGE_ROOT, "briefs");
+  await mkdir(dir, { recursive: true });
+  for (const s of saved) await writeFile(path.join(dir, s.name), s.buf);
+
+  const { count } = await prisma.orderItem.updateMany({
+    where: { id: item.id, briefAt: null },
+    data: { brief, briefFiles: JSON.stringify(saved.map((s) => s.name)), briefAt: new Date(), workStatus: "IN_PROGRESS" },
+  });
+  if (count === 0) return bad(409, t.briefDone);
+  return NextResponse.json({ ok: true, message: t.briefSent });
+}

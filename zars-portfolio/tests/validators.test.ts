@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { categorySchema, projectSchema, skillSchema } from "../src/lib/validators";
+
+const baseProject = {
+  title: "Logo Kedai", slug: "logo-kedai", categoryId: "c1", summary: "Ringkasan sepuluh huruf",
+  description: "Deskripsi yang panjangnya lebih dari dua puluh huruf.", thumbnail: "", techStack: "Illustrator",
+  demoUrl: "", repoUrl: "", sortOrder: "0",
+};
+
+test("projectSchema: EN kosong → null, galeri JSON & video YouTube diterima", () => {
+  const r = projectSchema.parse({ ...baseProject, titleEn: "", summaryEn: " Coffee logo ", gallery: '["/uploads/projects/a.webp"]', videoUrl: "https://youtu.be/abc123XYZ_-" });
+  assert.equal(r.titleEn, null);
+  assert.equal(r.summaryEn, "Coffee logo");
+  assert.equal(r.gallery, '["/uploads/projects/a.webp"]');
+  assert.equal(r.videoUrl, "https://youtu.be/abc123XYZ_-");
+});
+
+test("projectSchema: video bukan YouTube & galeri path asing ditolak", () => {
+  assert.equal(projectSchema.safeParse({ ...baseProject, videoUrl: "https://evil.com/v" }).success, false);
+  assert.equal(projectSchema.safeParse({ ...baseProject, gallery: '["javascript:alert(1)"]' }).success, false);
+  assert.equal(projectSchema.safeParse({ ...baseProject, categoryId: "" }).success, false);
+});
+
+test("projectSchema: galeri kosong/tak diisi → '[]', maksimal 12", () => {
+  assert.equal(projectSchema.parse(baseProject).gallery, "[]");
+  const many = JSON.stringify(Array.from({ length: 13 }, (_, i) => `/uploads/projects/${i}.jpg`));
+  assert.equal(projectSchema.safeParse({ ...baseProject, gallery: many }).success, false);
+});
+
+test("skillSchema: categoryId wajib", () => {
+  assert.equal(skillSchema.safeParse({ name: "Premiere", categoryId: "", level: "Expert", sortOrder: "0" }).success, false);
+  assert.equal(skillSchema.parse({ name: "Premiere", categoryId: "c2", level: "Expert", sortOrder: "0" }).categoryId, "c2");
+});
+
+test("categorySchema: slug dibentuk dari nama bila kosong, kind valid", () => {
+  const r = categorySchema.parse({ kind: "PROJECT", name: "Editing Video", nameEn: "", slug: "", sortOrder: "1" });
+  assert.equal(r.slug, "editing-video");
+  assert.equal(r.nameEn, null);
+  assert.equal(categorySchema.safeParse({ kind: "X", name: "A", slug: "", sortOrder: "0" }).success, false);
+});
+
+import { productSchema } from "../src/lib/validators";
+
+const baseProduct = {
+  type: "DIGITAL", slug: "template-feed", title: "Template Feed", summary: "Ringkasan produk", description: "Deskripsi produk yang cukup panjang.",
+  price: "49000", thumbnail: "", gallery: "[]", sortOrder: "0",
+};
+
+test("productSchema: harga bulat rupiah ≥ 1000; EN opsional; aktif dari checkbox", () => {
+  const r = productSchema.parse({ ...baseProduct, titleEn: "", isActive: "on" });
+  assert.equal(r.price, 49000);
+  assert.equal(r.titleEn, null);
+  assert.equal(r.isActive, true);
+  assert.equal(r.deliveryDays, null);
+  assert.equal(productSchema.safeParse({ ...baseProduct, price: "500" }).success, false);
+  assert.equal(productSchema.safeParse({ ...baseProduct, price: "49000.5" }).success, false);
+});
+
+test("productSchema: jasa wajib estimasi hari 1–365; tipe lain ditolak", () => {
+  assert.equal(productSchema.safeParse({ ...baseProduct, type: "SERVICE", deliveryDays: "" }).success, false);
+  assert.equal(productSchema.parse({ ...baseProduct, type: "SERVICE", deliveryDays: "5" }).deliveryDays, 5);
+  assert.equal(productSchema.safeParse({ ...baseProduct, type: "FISIK" }).success, false);
+});

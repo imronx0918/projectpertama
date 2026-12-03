@@ -1,0 +1,23 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# env & database
+.env
+.env*.local
+prisma/*.db
+prisma/*.db-journal
+
+# upload hasil pengguna
+public/uploads/**/*
+!public/uploads/**/
+!public/uploads/**/.gitkeep
+
+logs/*
+!logs/.gitkeep
+*.log
+
+# berkas privat (produk digital & lampiran brief)
+storage/
