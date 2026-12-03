@@ -1,14 +1,16 @@
 import { Clock, Mail, MapPin } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SocialLinks } from "@/components/ui/SocialLinks";
+import { dict, type Lang } from "@/lib/i18n";
 import type { ProfileDTO } from "@/lib/types";
 import { ContactForm } from "./ContactForm";
 
-export function Contact({ profile }: { profile: ProfileDTO }) {
+export function Contact({ profile, lang }: { profile: ProfileDTO; lang: Lang }) {
+  const t = dict[lang].contact;
   const items = [
     profile.email && { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
-    profile.location && { icon: MapPin, label: "Location", value: profile.location },
-    { icon: Clock, label: "Response time", value: "Usually within 24 hours" },
+    profile.location && { icon: MapPin, label: t.location, value: profile.location },
+    { icon: Clock, label: t.response, value: t.responseValue },
   ].filter(Boolean) as { icon: typeof Mail; label: string; value: string; href?: string }[];
 
   return (
@@ -17,12 +19,10 @@ export function Contact({ profile }: { profile: ProfileDTO }) {
       <div className="container grid gap-10 lg:grid-cols-12">
         <Reveal className="lg:col-span-5">
           <span className="section-label">
-            <span className="h-px w-6 bg-accent" /> 04 · Contact
+            <span className="h-px w-6 bg-accent" /> {t.kicker}
           </span>
-          <h2 className="section-title mt-4">Have a system to build? Let&apos;s talk.</h2>
-          <p className="mt-4 max-w-md leading-relaxed text-slate-400">
-            From a new web platform to a server that keeps falling over at night — send the details and I&apos;ll reply with a clear plan.
-          </p>
+          <h2 className="section-title mt-4">{t.heading}</h2>
+          <p className="mt-4 max-w-md leading-relaxed text-slate-400">{t.subtitle}</p>
 
           <ul className="mt-10 space-y-3">
             {items.map(({ icon: Icon, label, value, href }) => (
@@ -31,7 +31,7 @@ export function Contact({ profile }: { profile: ProfileDTO }) {
                   <Icon size={18} />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">{label}</p>
+                  <p className="text-[11px] uppercase tracking-wider text-slate-500">{label}</p>
                   {href ? (
                     <a href={href} className="truncate text-sm text-crisp hover:text-accent">
                       {value}
@@ -47,7 +47,7 @@ export function Contact({ profile }: { profile: ProfileDTO }) {
         </Reveal>
 
         <Reveal delay={0.1} className="relative lg:col-span-7">
-          <ContactForm />
+          <ContactForm t={t} />
         </Reveal>
       </div>
     </section>

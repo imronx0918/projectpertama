@@ -51,3 +51,23 @@ export const TiktokIcon = (p: P) => (
     <path d="M14 3a5 5 0 0 0 5 5" />
   </Base>
 );
+
+export const YoutubeIcon = (p: P) => (
+  <Base {...p}>
+    <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
+    <path d="m10 9.5 4.5 2.5-4.5 2.5z" />
+  </Base>
+);
+
+export const BehanceIcon = (p: P) => (
+  <Base {...p}>
+    <path d="M3 6h5a3 3 0 0 1 0 6H3zM3 12h5.5a3 3 0 0 1 0 6H3zM15 8h5M13.5 14.5h7.5a3.7 3.7 0 1 0-1 2.6" />
+  </Base>
+);
+
+export const WhatsappIcon = (p: P) => (
+  <Base {...p}>
+    <path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.2z" />
+    <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z" />
+  </Base>
+);

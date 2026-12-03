@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect, useRef, type FormEvent } fr
 import { toast } from "sonner";
 import { sendMessage } from "@/app/actions/contact";
 import { initialActionState } from "@/lib/validators";
+import type { Dict } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const inputCls =
@@ -15,7 +16,7 @@ function FieldError({ messages }: { messages?: string[] }) {
   return <p className="mt-1.5 text-xs text-rose-400">{messages[0]}</p>;
 }
 
-export function ContactForm() {
+export function ContactForm({ t }: { t: Dict["contact"] }) {
   const [state, action, pending] = useActionState(sendMessage, initialActionState);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -52,35 +53,35 @@ export function ContactForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm text-slate-300">
-            Name
+            {t.name}
           </label>
-          <input id="name" name="name" required autoComplete="name" placeholder="Your name" aria-invalid={!!err("name")} className={cn(inputCls, ring("name"))} />
+          <input id="name" name="name" required autoComplete="name" placeholder={t.namePh} aria-invalid={!!err("name")} className={cn(inputCls, ring("name"))} />
           <FieldError messages={err("name")} />
         </div>
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm text-slate-300">
-            Email
+            {t.email}
           </label>
-          <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@company.com" aria-invalid={!!err("email")} className={cn(inputCls, ring("email"))} />
+          <input id="email" name="email" type="email" required autoComplete="email" placeholder={t.emailPh} aria-invalid={!!err("email")} className={cn(inputCls, ring("email"))} />
           <FieldError messages={err("email")} />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="subject" className="mb-1.5 block text-sm text-slate-300">
-            Subject <span className="text-slate-600">(optional)</span>
+            {t.subject}
           </label>
-          <input id="subject" name="subject" placeholder="Project inquiry, collaboration, …" className={cn(inputCls, ring("subject"))} />
+          <input id="subject" name="subject" placeholder={t.subjectPh} className={cn(inputCls, ring("subject"))} />
           <FieldError messages={err("subject")} />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="body" className="mb-1.5 block text-sm text-slate-300">
-            Message
+            {t.message}
           </label>
           <textarea
             id="body"
             name="body"
             required
             rows={5}
-            placeholder="Tell me about your project, timeline, and goals…"
+            placeholder={t.messagePh}
             aria-invalid={!!err("body")}
             className={cn(inputCls, "resize-y", ring("body"))}
           />
@@ -89,10 +90,10 @@ export function ContactForm() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="font-mono text-xs text-slate-500">{"// stored securely, never shared"}</p>
+        <p className="text-xs text-slate-500">{t.privacy}</p>
         <button type="submit" disabled={pending} className="btn-primary px-6 py-3">
           {pending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
-          {pending ? "Sending…" : "Send Message"}
+          {pending ? t.sending : t.send}
         </button>
       </div>
     </form>

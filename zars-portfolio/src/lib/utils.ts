@@ -1,3 +1,4 @@
+import { dict, type Lang } from "./i18n";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -37,10 +38,20 @@ export function initials(name: string) {
     .join("");
 }
 
-const monthYear = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
-export function formatPeriod(start: Date, end: Date | null, type?: string) {
-  if (type === "CERTIFICATION") return `Issued ${monthYear.format(start)}`;
-  return `${monthYear.format(start)} — ${end ? monthYear.format(end) : "Present"}`;
+const monthYear = {
+  id: new Intl.DateTimeFormat("id-ID", { month: "short", year: "numeric", timeZone: "UTC" }),
+  en: new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }),
+};
+export function formatPeriod(start: Date, end: Date | null, type?: string, lang: Lang = "id") {
+  const f = monthYear[lang], t = dict[lang].experience;
+  if (type === "CERTIFICATION") return `${t.issued} ${f.format(start)}`;
+  return `${f.format(start)} — ${end ? f.format(end) : t.present}`;
+}
+
+/** Link chat WhatsApp; nomor lokal 08… diubah ke 628…. */
+export function whatsappLink(phone: string, text?: string) {
+  const digits = phone.replace(/\D/g, "").replace(/^0/, "62");
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
 export function formatDateID(date: Date, withTime = false) {

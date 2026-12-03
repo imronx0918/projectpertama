@@ -1,20 +1,21 @@
 import { Award, Briefcase, GraduationCap, MapPin, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
-import { EXPERIENCE_TYPES, type ExperienceType } from "@/lib/constants";
+import { dict, pick, type Lang } from "@/lib/i18n";
 import type { ExperienceDTO } from "@/lib/types";
 import { cn, formatPeriod } from "@/lib/utils";
 
 const TYPE_ICON: Record<string, LucideIcon> = { WORK: Briefcase, EDUCATION: GraduationCap, CERTIFICATION: Award };
 
-export function Experience({ experiences }: { experiences: ExperienceDTO[] }) {
+export function Experience({ experiences, lang }: { experiences: ExperienceDTO[]; lang: Lang }) {
+  const t = dict[lang].experience;
   return (
-    <section id="experience" className="relative bg-ink/40 py-24 sm:py-32">
+    <section id="experience" className="relative py-24 sm:py-32">
       <div className="container">
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="section-label justify-center">
-            <span className="h-px w-6 bg-accent" /> 03 · Experience
+            <span className="h-px w-6 bg-accent" /> {t.kicker}
           </span>
-          <h2 className="section-title mt-4">Career, education & certifications.</h2>
+          <h2 className="section-title mt-4">{t.heading}</h2>
         </Reveal>
 
         <ol className="relative mx-auto mt-16 max-w-4xl">
@@ -34,7 +35,7 @@ export function Experience({ experiences }: { experiences: ExperienceDTO[] }) {
                 <span
                   className={cn(
                     "absolute left-4 top-5 grid h-9 w-9 -translate-x-1/2 place-items-center rounded-xl border bg-obsidian",
-                    current ? "border-accent2/60 text-accent2 shadow-glow-emerald" : "border-accent/50 text-accent shadow-glow-sm",
+                    current ? "border-accent2/60 text-accent2 shadow-glow" : "border-accent/50 text-accent shadow-glow-sm",
                     right ? "md:left-0" : "md:left-full",
                   )}
                 >
@@ -43,11 +44,11 @@ export function Experience({ experiences }: { experiences: ExperienceDTO[] }) {
 
                 <article className="glass rounded-2xl p-5 transition hover:border-accent/40 sm:p-6">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="chip">{EXPERIENCE_TYPES[exp.type as ExperienceType] ?? exp.type}</span>
-                    <time className="font-mono text-xs text-slate-400">{formatPeriod(exp.startDate, exp.endDate, exp.type)}</time>
-                    {current && <span className="rounded border border-accent2/40 bg-accent2/10 px-1.5 font-mono text-[10px] text-accent2">now</span>}
+                    <span className="chip">{t[exp.type as "WORK" | "EDUCATION" | "CERTIFICATION"] ?? exp.type}</span>
+                    <time className="font-mono text-xs text-slate-400">{formatPeriod(exp.startDate, exp.endDate, exp.type, lang)}</time>
+                    {current && <span className="rounded border border-accent2/40 bg-accent2/10 px-1.5 text-[10px] text-accent2">{t.present}</span>}
                   </div>
-                  <h3 className="mt-3 text-lg font-semibold tracking-tight">{exp.role}</h3>
+                  <h3 className="mt-3 text-lg font-semibold tracking-tight">{pick(exp, "role", lang)}</h3>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-accent">
                     {exp.organization}
                     {exp.location && (
@@ -56,7 +57,7 @@ export function Experience({ experiences }: { experiences: ExperienceDTO[] }) {
                       </span>
                     )}
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-400">{exp.description}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-400">{pick(exp, "description", lang)}</p>
                 </article>
               </Reveal>
             );

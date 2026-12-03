@@ -117,10 +117,10 @@ export const profileSchema = z.object({
 });
 
 export const messageSchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
-  email: z.email("Please enter a valid email").max(120),
+  name: z.string().trim().min(2, "nameMin").max(80),
+  email: z.email("emailInvalid").max(120),
   subject: optionalText(120),
-  body: z.string().trim().min(10, "Message must be at least 10 characters").max(3000),
+  body: z.string().trim().min(10, "bodyMin").max(3000),
 });
 
 export type FieldErrors = Record<string, string[] | undefined>;

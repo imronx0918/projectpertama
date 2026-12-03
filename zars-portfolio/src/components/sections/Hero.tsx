@@ -1,9 +1,13 @@
-import { ArrowDown, ArrowRight, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, MapPin, ShoppingBag } from "lucide-react";
+import Link from "next/link";
 import Hero3DLoader from "@/components/three/Hero3DLoader";
 import { Reveal } from "@/components/ui/Reveal";
+import { RotatingText } from "@/components/ui/RotatingText";
+import { dict, pick, type Lang } from "@/lib/i18n";
 import type { ProfileDTO } from "@/lib/types";
+import { parseTags } from "@/lib/utils";
 
-/** Bagian setelah "—" (atau 2 kata terakhir) diberi gradien aksen. */
+/** Bagian setelah "—" (atau 2 kata terakhir) diberi gradien logo. */
 function splitHeadline(headline: string): [string, string] {
   const dash = headline.split(/\s[—–-]\s/);
   if (dash.length > 1) return [`${dash[0]} — `, dash.slice(1).join(" — ")];
@@ -12,78 +16,76 @@ function splitHeadline(headline: string): [string, string] {
   return [`${words.slice(0, -2).join(" ")} `, words.slice(-2).join(" ")];
 }
 
-export function Hero({ profile }: { profile: ProfileDTO }) {
-  const [lead, highlight] = splitHeadline(profile.headline);
+export function Hero({ profile, lang }: { profile: ProfileDTO; lang: Lang }) {
+  const t = dict[lang].hero;
+  const [lead, highlight] = splitHeadline(pick(profile, "headline", lang));
+  const roles = parseTags(lang === "en" && profile.rolesEn.trim() ? profile.rolesEn : profile.roles);
+  const status = pick(profile, "statusText", lang) || (profile.isAvailable ? t.available : t.busy);
 
   return (
     <section id="home" className="relative isolate overflow-hidden pt-28 lg:pt-24">
-      {/* latar: grid + cahaya */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-grid bg-[size:44px_44px] mask-radial opacity-70" />
-      <div aria-hidden className="absolute -left-40 top-10 -z-10 h-[420px] w-[420px] rounded-full bg-accent/10 blur-[120px]" />
-      <div aria-hidden className="absolute -right-20 bottom-0 -z-10 h-[360px] w-[360px] rounded-full bg-accent2/10 blur-[120px]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-grid bg-[size:44px_44px] mask-radial opacity-50" />
+      <div aria-hidden className="absolute -left-40 top-10 -z-10 h-[420px] w-[420px] rounded-full bg-accent/15 blur-[120px]" />
+      <div aria-hidden className="absolute -right-20 bottom-0 -z-10 h-[360px] w-[360px] rounded-full bg-accent2/15 blur-[120px]" />
 
       <div className="container grid min-h-[calc(100svh-6rem)] items-center gap-6 pb-16 lg:grid-cols-12 lg:gap-4">
         <div className="lg:col-span-6">
           <Reveal>
-            <span className="inline-flex items-center gap-2.5 rounded-full border border-slate-700/70 bg-slate-900/60 py-1 pl-2.5 pr-3.5 text-xs text-slate-300 backdrop-blur">
+            <span className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-2.5 pr-3.5 text-xs text-slate-300 backdrop-blur">
               <span className="relative flex h-2 w-2">
                 {profile.isAvailable && <span className="absolute inset-0 animate-pulse-ring rounded-full bg-accent2" />}
-                <span className={`relative h-2 w-2 rounded-full ${profile.isAvailable ? "bg-accent2" : "bg-amber-400"}`} />
+                <span className={`relative h-2 w-2 rounded-full ${profile.isAvailable ? "bg-accent2" : "bg-slate-500"}`} />
               </span>
-              {profile.statusText}
+              {status}
             </span>
           </Reveal>
 
           <Reveal delay={0.05}>
-            <p className="mt-6 font-mono text-sm text-accent">
-              <span className="text-slate-500">~/zars $</span> whoami
-              <span className="ml-1 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-accent/80" />
+            <p className="mt-6 text-sm text-slate-400">
+              {t.hello} <span className="font-semibold text-crisp">{profile.displayName}</span>
             </p>
-            <p className="mt-1.5 text-lg font-medium text-slate-300">{profile.role}</p>
+            {roles.length > 0 ? (
+              <RotatingText items={roles} className="mt-1 block h-8 overflow-hidden text-lg font-semibold text-accent2 sm:text-xl" />
+            ) : (
+              <p className="mt-1 text-lg font-medium text-slate-300">{pick(profile, "role", lang)}</p>
+            )}
           </Reveal>
 
           <Reveal delay={0.1}>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight text-crisp sm:text-5xl xl:text-6xl">
+            <h1 className="mt-4 text-4xl font-bold leading-[1.08] tracking-tight text-crisp sm:text-5xl xl:text-6xl">
               {lead}
-              <span className="bg-gradient-to-r from-accent via-sky-300 to-accent2 bg-clip-text text-transparent">{highlight}</span>
+              <span className="text-brand">{highlight}</span>
             </h1>
           </Reveal>
 
           <Reveal delay={0.15}>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">{profile.tagline}</p>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">{pick(profile, "tagline", lang)}</p>
           </Reveal>
 
           <Reveal delay={0.2}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href="#projects" className="btn-primary px-6 py-3">
-                Explore Projects <ArrowRight size={16} />
-              </a>
-              <a href="#contact" className="btn-ghost px-6 py-3">
-                Contact Me
-              </a>
+              <Link href="/#projects" className="btn-primary px-6 py-3">
+                {t.viewWork} <ArrowRight size={16} />
+              </Link>
+              <Link href="/shop" className="btn-ghost px-6 py-3">
+                <ShoppingBag size={16} /> {t.visitShop}
+              </Link>
             </div>
             {profile.location && (
-              <p className="mt-8 inline-flex items-center gap-2 font-mono text-xs text-slate-500">
+              <p className="mt-8 inline-flex items-center gap-2 text-xs text-slate-500">
                 <MapPin size={14} className="text-accent" /> {profile.location}
               </p>
             )}
           </Reveal>
         </div>
 
-        <div className="relative h-[380px] sm:h-[460px] lg:col-span-6 lg:h-[620px]">
-          <div aria-hidden className="absolute inset-[12%] rounded-full bg-accent/[0.06] blur-3xl" />
+        <div className="relative h-[340px] sm:h-[440px] lg:col-span-6 lg:h-[600px]">
+          <div aria-hidden className="absolute inset-[15%] rounded-full bg-accent/[0.08] blur-3xl" />
           <Hero3DLoader primary={profile.accentPrimary} secondary={profile.accentSecondary} />
-          <p className="pointer-events-none absolute bottom-4 right-6 hidden font-mono text-[11px] text-slate-600 lg:block">
-            drag to orbit · move to parallax
-          </p>
         </div>
       </div>
 
-      <a
-        href="#about"
-        aria-label="Scroll to About"
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-slate-500 transition hover:text-accent lg:block"
-      >
+      <a href="#about" aria-label={t.scroll} className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-slate-500 transition hover:text-accent lg:block">
         <ArrowDown size={18} className="animate-bounce" />
       </a>
     </section>

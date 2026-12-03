@@ -2,87 +2,97 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
 import { GithubIcon } from "@/components/icons/brand";
-import { Logo } from "@/components/ui/Logo";
+import { SiteShell } from "@/components/SiteShell";
+import { Gallery } from "@/components/ui/Gallery";
 import { ProjectCover } from "@/components/ui/ProjectCover";
-import { PROJECT_CATEGORIES, type ProjectCategory } from "@/lib/constants";
-import { getProfile, getProjectBySlug } from "@/lib/data";
-import { hexToRgbChannels } from "@/lib/utils";
-
-export const revalidate = 300;
+import { VideoEmbed } from "@/components/ui/VideoEmbed";
+import { getProjectBySlug } from "@/lib/data";
+import { dict, pick } from "@/lib/i18n";
+import { getLang } from "@/lib/locale";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const project = await getProjectBySlug((await params).slug);
-  if (!project) return { title: "Project not found" };
-  return { title: project.title, description: project.summary };
+  const [found, lang] = await Promise.all([getProjectBySlug((await params).slug), getLang()]);
+  if (!found) return { title: dict[lang].portfolio.empty };
+  return { title: pick(found.project, "title", lang), description: pick(found.project, "summary", lang) };
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params;
-  const [project, profile] = await Promise.all([getProjectBySlug(slug), getProfile()]);
-  if (!project) notFound();
-
-  const accentVars = {
-    "--accent": hexToRgbChannels(profile.accentPrimary),
-    "--accent-2": hexToRgbChannels(profile.accentSecondary, "240 133 25"),
-  } as CSSProperties;
+  const [found, lang] = await Promise.all([getProjectBySlug(slug), getLang()]);
+  if (!found) notFound();
+  const { project, category } = found;
+  const t = dict[lang].portfolio;
+  const title = pick(project, "title", lang);
 
   return (
-    <div style={accentVars} className="min-h-screen">
-      <header className="container flex items-center justify-between py-6">
-        <Logo />
-        <Link href="/#projects" className="btn-ghost px-4 py-2 text-xs">
-          <ArrowLeft size={14} /> All projects
+    <SiteShell current="projects">
+      <div className="container max-w-4xl pb-24 pt-32">
+        <Link href="/#projects" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-accent2">
+          <ArrowLeft size={15} /> {t.back}
         </Link>
-      </header>
-
-      <main className="container max-w-4xl pb-24 pt-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-          {PROJECT_CATEGORIES[project.category as ProjectCategory] ?? project.category}
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{project.title}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-slate-400">{project.summary}</p>
+        {category && <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-accent2">{pick(category, "name", lang)}</p>}
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+        <p className="mt-4 text-lg leading-relaxed text-slate-400">{pick(project, "summary", lang)}</p>
 
         <div className="mt-6 flex flex-wrap gap-3">
           {project.demoUrl && (
             <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              <ExternalLink size={16} /> Live Preview
+              <ExternalLink size={16} /> {t.demo}
             </a>
           )}
           {project.repoUrl && (
             <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-              <GithubIcon size={16} /> Repository
+              <GithubIcon size={16} /> {t.repo}
             </a>
           )}
         </div>
 
-        <div className="group glass mt-10 overflow-hidden rounded-2xl">
-          <ProjectCover thumbnail={project.thumbnail} title={project.title} category={project.category} className="aspect-[16/9]" />
-        </div>
+        {project.videoUrl ? (
+          <div className="mt-10">
+            <VideoEmbed url={project.videoUrl} title={title} />
+          </div>
+        ) : (
+          <div className="group glass mt-10 overflow-hidden rounded-2xl">
+            <ProjectCover thumbnail={project.thumbnail} title={title} categorySlug={category?.slug} className="aspect-[16/9]" />
+          </div>
+        )}
 
         <div className="mt-12 grid gap-10 md:grid-cols-[1fr_220px]">
           <article className="space-y-4 leading-relaxed text-slate-300">
-            {project.description.split(/\n{2,}/).map((para, i) => (
-              <p key={i} className="whitespace-pre-line">
-                {para}
-              </p>
-            ))}
-          </article>
-          <aside>
-            <h2 className="font-mono text-xs uppercase tracking-widest text-slate-500">Tech stack</h2>
-            <ul className="mt-3 flex flex-wrap gap-1.5">
-              {project.techStack.map((t) => (
-                <li key={t} className="chip">
-                  {t}
-                </li>
+            {pick(project, "description", lang)
+              .split(/\n{2,}/)
+              .map((para, i) => (
+                <p key={i} className="whitespace-pre-line">
+                  {para}
+                </p>
               ))}
-            </ul>
-          </aside>
+          </article>
+          {project.techStack.length > 0 && (
+            <aside>
+              <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">{t.tools}</h2>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {project.techStack.map((x) => (
+                  <li key={x} className="chip">
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
         </div>
-      </main>
-    </div>
+
+        {project.gallery.length > 0 && (
+          <section className="mt-14">
+            <h2 className="text-xl font-semibold">{t.gallery}</h2>
+            <div className="mt-5">
+              <Gallery images={project.gallery} title={title} closeLabel={dict[lang].common.close} />
+            </div>
+          </section>
+        )}
+      </div>
+    </SiteShell>
   );
 }

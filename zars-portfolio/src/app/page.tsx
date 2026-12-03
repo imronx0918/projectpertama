@@ -1,39 +1,28 @@
-import type { CSSProperties } from "react";
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
+import { SiteShell } from "@/components/SiteShell";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
+import { ShopTeaser } from "@/components/sections/ShopTeaser";
+import { Skills } from "@/components/sections/Skills";
 import { getPortfolioData } from "@/lib/data";
-import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
-import { hexToRgbChannels } from "@/lib/utils";
 
 // Dirender per permintaan: bahasa dibaca dari cookie (URL sama untuk ID & EN).
-
 export default async function HomePage() {
-  const [{ profile, projects, skills, experiences }, lang] = await Promise.all([getPortfolioData(), getLang()]);
-  const t = dict[lang];
-
-  // Warna aksen dari /admin/profile → CSS variables untuk Tailwind (accent / accent2)
-  const accentVars = {
-    "--accent": hexToRgbChannels(profile.accentPrimary, "230 33 41"),
-    "--accent-2": hexToRgbChannels(profile.accentSecondary, "240 133 25"),
-  } as CSSProperties;
+  const [{ profile, categories, projects, skills, experiences, products }, lang] = await Promise.all([getPortfolioData(), getLang()]);
+  const fieldCount = categories.filter((c) => c.kind === "SKILL" && skills.some((s) => s.categoryId === c.id)).length;
 
   return (
-    <div style={accentVars} className="relative min-h-screen">
-      <Navbar lang={lang} t={t.nav} />
-      <main>
-        <Hero profile={profile} />
-        <About profile={profile} skills={skills} projectCount={projects.length} />
-        <Projects projects={projects} />
-        <Experience experiences={experiences} />
-        <Contact profile={profile} />
-      </main>
-      <Footer profile={profile} t={t} />
-    </div>
+    <SiteShell profile={profile}>
+      <Hero profile={profile} lang={lang} />
+      <About profile={profile} lang={lang} projectCount={projects.length} fieldCount={fieldCount} />
+      <Skills categories={categories} skills={skills} lang={lang} />
+      <Projects projects={projects} categories={categories} lang={lang} />
+      <ShopTeaser products={products} lang={lang} />
+      <Experience experiences={experiences} lang={lang} />
+      <Contact profile={profile} lang={lang} />
+    </SiteShell>
   );
 }

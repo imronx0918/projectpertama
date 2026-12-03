@@ -1,5 +1,5 @@
 import {
-  Activity, Atom, Blocks, Box, Boxes, Braces, Cable, CircuitBoard, Cloud, Code, CodeXml, Component, Container,
+  Activity, Atom, Clapperboard, FileSpreadsheet, FileText, Film, Image, Presentation, Blocks, Box, Boxes, Braces, Cable, CircuitBoard, Cloud, Code, CodeXml, Component, Container,
   Cpu, Database, FileCode, Flame, GitBranch, Globe, HardDrive, Hexagon, Layers, LayoutGrid, Lock, Microchip,
   Monitor, Network, Palette, PenTool, Radio, Rocket, Router, Server, ServerCog, ShieldCheck, Smartphone, Sparkles,
   SquareTerminal, Terminal, Thermometer, Triangle, Webhook, Wifi, Workflow, Zap, type LucideIcon,
@@ -16,6 +16,7 @@ export const SKILL_ICONS: Record<string, LucideIcon> = {
   sparkles: Sparkles, box: Box, boxes: Boxes, blocks: Blocks, monitor: Monitor,
   cpu: Cpu, microchip: Microchip, "circuit-board": CircuitBoard, radio: Radio, wifi: Wifi, cable: Cable,
   thermometer: Thermometer, zap: Zap,
+  image: Image, clapperboard: Clapperboard, film: Film, "file-spreadsheet": FileSpreadsheet, "file-text": FileText, presentation: Presentation,
 };
 
 export const SKILL_ICON_NAMES = Object.keys(SKILL_ICONS);
