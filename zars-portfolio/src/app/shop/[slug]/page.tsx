@@ -1,0 +1,90 @@
+import { ArrowLeft, Download, MessageCircle, NotebookPen, Timer } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SiteShell } from "@/components/SiteShell";
+import { AddToCart } from "@/components/shop/AddToCart";
+import { Gallery } from "@/components/ui/Gallery";
+import { getProductBySlug, getProfile } from "@/lib/data";
+import { dict, formatRupiah, pick } from "@/lib/i18n";
+import { getLang } from "@/lib/locale";
+import { whatsappLink } from "@/lib/utils";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const [p, lang] = await Promise.all([getProductBySlug((await params).slug), getLang()]);
+  if (!p) return { title: dict[lang].shop.notFound };
+  return { title: pick(p, "title", lang), description: pick(p, "summary", lang) };
+}
+
+export default async function ProductPage({ params }: Props) {
+  const { slug } = await params;
+  const [product, lang, profile] = await Promise.all([getProductBySlug(slug), getLang(), getProfile()]);
+  if (!product) notFound();
+  const t = dict[lang].shop;
+  const title = pick(product, "title", lang);
+  const digital = product.type === "DIGITAL";
+  const hint = pick(product, "briefHint", lang);
+
+  return (
+    <SiteShell current="shop" profile={profile}>
+      <div className="container max-w-5xl pb-24 pt-32">
+        <Link href="/shop" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-accent2">
+          <ArrowLeft size={15} /> {t.back}
+        </Link>
+        <div className="mt-8 grid gap-10 md:grid-cols-2">
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink">
+            {product.thumbnail ? (
+              <img src={product.thumbnail} alt={title} className="aspect-[4/3] w-full object-cover" />
+            ) : (
+              <div aria-hidden className="aspect-[4/3] bg-gradient-to-br from-accent/30 via-ink to-accent2/25" />
+            )}
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent2">{digital ? t.digital : t.service}</p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+            <p className="mt-4 text-lg text-slate-400">{pick(product, "summary", lang)}</p>
+            <p className="mt-6 text-3xl font-bold">{formatRupiah(product.price)}</p>
+            <ul className="mt-4 space-y-2 text-sm text-slate-300">
+              <li className="flex items-center gap-2">
+                {digital ? <Download size={16} className="text-accent2" /> : <Timer size={16} className="text-accent2" />}
+                {digital ? t.instant : `${t.delivery}: ${product.deliveryDays ?? "-"} ${t.days}`}
+              </li>
+              {!digital && (
+                <li className="flex items-start gap-2">
+                  <NotebookPen size={16} className="mt-0.5 shrink-0 text-accent2" /> <span>{t.brief}{hint ? `: ${hint}` : "."}</span>
+                </li>
+              )}
+            </ul>
+            <div className="mt-8">
+              <AddToCart id={product.id} t={t} />
+            </div>
+            {profile.whatsapp && (
+              <a href={whatsappLink(profile.whatsapp, title)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-accent2">
+                <MessageCircle size={16} /> {t.consult}
+              </a>
+            )}
+          </div>
+        </div>
+        <section className="mt-14 max-w-3xl">
+          <h2 className="text-xl font-semibold">{t.includes}</h2>
+          <div className="mt-4 space-y-4 leading-relaxed text-slate-300">
+            {pick(product, "description", lang)
+              .split(/\n{2,}/)
+              .map((para, i) => (
+                <p key={i} className="whitespace-pre-line">
+                  {para}
+                </p>
+              ))}
+          </div>
+        </section>
+        {product.gallery.length > 0 && (
+          <section className="mt-14">
+            <Gallery images={product.gallery} title={title} closeLabel={dict[lang].common.close} />
+          </section>
+        )}
+      </div>
+    </SiteShell>
+  );
+}

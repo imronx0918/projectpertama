@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CartButton } from "@/components/CartButton";
 import { LangToggle } from "@/components/LangToggle";
@@ -12,7 +13,8 @@ import type { Dict, Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function Navbar({ lang, t, current }: { lang: Lang; t: Dict["nav"]; current?: string }) {
-  const [active, setActive] = useState<string>(current ?? "home");
+  const onHome = usePathname() === "/";
+  const [active, setActive] = useState<string>(current ?? (onHome ? "home" : ""));
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -21,7 +23,8 @@ export function Navbar({ lang, t, current }: { lang: Lang; t: Dict["nav"]; curre
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // Scroll-spy: section yang paling banyak terlihat menjadi aktif
+    if (!onHome) return () => window.removeEventListener("scroll", onScroll);
+    // Scroll-spy (hanya di beranda): section yang paling banyak terlihat menjadi aktif
     const io = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -37,7 +40,7 @@ export function Navbar({ lang, t, current }: { lang: Lang; t: Dict["nav"]; curre
       window.removeEventListener("scroll", onScroll);
       io.disconnect();
     };
-  }, []);
+  }, [onHome]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
