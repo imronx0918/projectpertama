@@ -12,7 +12,7 @@ function Stat({ label, value, icon: Icon, href, highlight }: { label: string; va
     <Link href={href} className="admin-card group p-5 transition hover:border-slate-300 hover:shadow-sm">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{label}</p>
-        <span className={cn("grid h-9 w-9 place-items-center rounded-lg", highlight ? "bg-emerald-50 text-emerald-600" : "bg-sky-50 text-sky-600")}>
+        <span className={cn("grid h-9 w-9 place-items-center rounded-lg", highlight ? "bg-orange-50 text-orange-600" : "bg-red-50 text-red-600")}>
           <Icon size={18} />
         </span>
       </div>
@@ -67,7 +67,7 @@ export default async function AdminDashboard() {
             {shortcuts.map(({ href, label, icon: Icon }) => (
               <li key={href}>
                 <Link href={href} className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm transition hover:border-slate-300 hover:bg-slate-50">
-                  <Icon size={16} className="text-sky-600" />
+                  <Icon size={16} className="text-red-600" />
                   <span className="flex-1">{label}</span>
                   <ArrowRight size={14} className="text-slate-400" />
                 </Link>
@@ -79,7 +79,7 @@ export default async function AdminDashboard() {
         <section className="admin-card p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Pesan Terbaru</h2>
-            <Link href="/admin/messages" className="text-xs text-sky-700 hover:underline">
+            <Link href="/admin/messages" className="text-xs text-red-700 hover:underline">
               Lihat semua
             </Link>
           </div>
@@ -87,7 +87,7 @@ export default async function AdminDashboard() {
             <ul className="mt-3 divide-y divide-slate-100">
               {recentMessages.map((m) => (
                 <li key={m.id} className="flex items-start gap-3 py-3">
-                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", m.isRead ? "bg-slate-300" : "bg-emerald-500")} />
+                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", m.isRead ? "bg-slate-300" : "bg-orange-500")} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">
                       <span className="font-medium">{m.name}</span> <span className="text-slate-400">· {m.subject ?? "(tanpa subjek)"}</span>
@@ -107,7 +107,7 @@ export default async function AdminDashboard() {
       <section className="admin-card mt-6 p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Proyek Terakhir Diubah</h2>
-          <Link href="/admin/projects" className="text-xs text-sky-700 hover:underline">
+          <Link href="/admin/projects" className="text-xs text-red-700 hover:underline">
             Kelola proyek
           </Link>
         </div>
@@ -116,7 +116,7 @@ export default async function AdminDashboard() {
             <li key={p.id} className="flex items-center gap-3 py-2.5 text-sm">
               <span className="min-w-0 flex-1 truncate font-medium">{p.title}</span>
               <span className="hidden text-xs text-slate-500 sm:inline">{PROJECT_CATEGORIES[p.category as ProjectCategory] ?? p.category}</span>
-              <Link href={`/admin/projects/${p.id}/edit`} className="text-xs text-sky-700 hover:underline">
+              <Link href={`/admin/projects/${p.id}/edit`} className="text-xs text-red-700 hover:underline">
                 Edit
               </Link>
             </li>

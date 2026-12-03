@@ -7,24 +7,25 @@ import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
 import { getPortfolioData } from "@/lib/data";
+import { dict } from "@/lib/i18n";
+import { getLang } from "@/lib/locale";
 import { hexToRgbChannels } from "@/lib/utils";
 
-// ISR: halaman di-cache & diperbarui tiap 5 menit, serta langsung
-// di-revalidate oleh Server Actions admin (revalidatePath("/")).
-export const revalidate = 300;
+// Dirender per permintaan: bahasa dibaca dari cookie (URL sama untuk ID & EN).
 
 export default async function HomePage() {
-  const { profile, projects, skills, experiences } = await getPortfolioData();
+  const [{ profile, projects, skills, experiences }, lang] = await Promise.all([getPortfolioData(), getLang()]);
+  const t = dict[lang];
 
   // Warna aksen dari /admin/profile → CSS variables untuk Tailwind (accent / accent2)
   const accentVars = {
-    "--accent": hexToRgbChannels(profile.accentPrimary, "56 189 248"),
-    "--accent-2": hexToRgbChannels(profile.accentSecondary, "16 185 129"),
+    "--accent": hexToRgbChannels(profile.accentPrimary, "230 33 41"),
+    "--accent-2": hexToRgbChannels(profile.accentSecondary, "240 133 25"),
   } as CSSProperties;
 
   return (
     <div style={accentVars} className="relative min-h-screen">
-      <Navbar available={profile.isAvailable} />
+      <Navbar lang={lang} t={t.nav} />
       <main>
         <Hero profile={profile} />
         <About profile={profile} skills={skills} projectCount={projects.length} />
@@ -32,7 +33,7 @@ export default async function HomePage() {
         <Experience experiences={experiences} />
         <Contact profile={profile} />
       </main>
-      <Footer profile={profile} />
+      <Footer profile={profile} t={t} />
     </div>
   );
 }

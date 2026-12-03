@@ -31,8 +31,8 @@ export default async function AdminExperiencesPage({ searchParams }: { searchPar
               {experiences.map((x) => {
                 const Icon = ICON[x.type] ?? Briefcase;
                 return (
-                  <li key={x.id} className={cn("flex gap-4 p-5", editing?.id === x.id && "bg-sky-50")}>
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-900 text-sky-400">
+                  <li key={x.id} className={cn("flex gap-4 p-5", editing?.id === x.id && "bg-red-50")}>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-900 text-red-400">
                       <Icon size={18} />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -41,7 +41,7 @@ export default async function AdminExperiencesPage({ searchParams }: { searchPar
                         <span className="font-mono">{formatPeriod(x.startDate, x.endDate, x.type)}</span>
                       </div>
                       <p className="mt-1 font-medium">{x.role}</p>
-                      <p className="text-sm text-sky-700">{x.organization}</p>
+                      <p className="text-sm text-red-700">{x.organization}</p>
                       <p className="mt-1 line-clamp-2 text-sm text-slate-500">{x.description}</p>
                     </div>
                     <div className="flex shrink-0 items-start gap-1">

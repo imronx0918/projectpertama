@@ -33,7 +33,7 @@ const optionalText = (max: number) =>
     .max(max)
     .transform((v) => (v === "" ? null : v));
 
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Gunakan format hex, mis. #38BDF8");
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Gunakan format hex, mis. #E62129");
 const checkbox = z.preprocess((v) => v === "on" || v === "true", z.boolean());
 const intField = (min = 0, max = 9999) => z.coerce.number().int().min(min).max(max);
 const keys = <T extends Record<string, string>>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];

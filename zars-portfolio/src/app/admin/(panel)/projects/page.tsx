@@ -84,7 +84,7 @@ export default async function AdminProjectsPage({ searchParams }: Props) {
                           {p.thumbnail ? (
                             <img src={p.thumbnail} alt="" className="h-full w-full object-cover" />
                           ) : (
-                            <div className="grid h-full w-full place-items-center font-mono text-[10px] text-sky-400">{"</>"}</div>
+                            <div className="grid h-full w-full place-items-center font-mono text-[10px] text-red-400">{"</>"}</div>
                           )}
                         </div>
                         <div className="min-w-0">

@@ -64,7 +64,7 @@ export function ImageUpload({
         className={cn(
           "relative overflow-hidden rounded-xl border-2 border-dashed bg-slate-50 transition",
           aspect,
-          drag ? "border-sky-500 bg-sky-50" : "border-slate-300",
+          drag ? "border-red-500 bg-red-50" : "border-slate-300",
         )}
       >
         {url ? (
@@ -82,7 +82,7 @@ export function ImageUpload({
         )}
         {uploading && (
           <div className="absolute inset-0 grid place-items-center bg-white/80">
-            <Loader2 className="animate-spin text-sky-600" />
+            <Loader2 className="animate-spin text-red-600" />
           </div>
         )}
       </div>

@@ -51,15 +51,15 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
       ) : (
         <ul className="space-y-3">
           {messages.map((m) => (
-            <li key={m.id} className={cn("admin-card p-5", !m.isRead && "border-l-4 border-l-emerald-500")}>
+            <li key={m.id} className={cn("admin-card p-5", !m.isRead && "border-l-4 border-l-orange-500")}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="font-semibold">{m.name}</p>
-                    <a href={`mailto:${m.email}`} className="text-sm text-sky-700 hover:underline">
+                    <a href={`mailto:${m.email}`} className="text-sm text-red-700 hover:underline">
                       {m.email}
                     </a>
-                    {!m.isRead && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">Baru</span>}
+                    {!m.isRead && <span className="rounded bg-orange-50 px-1.5 py-0.5 text-[11px] font-medium text-orange-700">Baru</span>}
                   </div>
                   <p className="mt-1 text-sm font-medium text-slate-700">{m.subject ?? "(tanpa subjek)"}</p>
                   <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{m.body}</p>

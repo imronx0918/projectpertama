@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --accent: 56 189 248; /* #38BDF8 Electric Cyan */
-    --accent-2: 16 185 129; /* #10B981 Emerald */
+    --accent: 230 33 41; /* #E62129 merah logo */
+    --accent-2: 240 133 25; /* #F08519 oranye logo */
     color-scheme: dark;
   }
 
@@ -62,7 +62,12 @@
   }
 
   .btn-primary {
-    @apply btn bg-accent text-obsidian shadow-glow hover:brightness-110 active:scale-[0.98];
+    @apply btn bg-gradient-to-r from-accent to-accent2 font-semibold text-white shadow-glow hover:brightness-110 active:scale-[0.98];
+  }
+
+  /* Teks bergradasi merah→oranye seperti logo */
+  .text-brand {
+    @apply bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent;
   }
 
   .btn-ghost {
@@ -79,7 +84,7 @@
   }
 
   .admin-input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20;
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-zred focus:outline-none focus:ring-2 focus:ring-zred/20;
   }
 
   .admin-label {

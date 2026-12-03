@@ -29,7 +29,7 @@ export function TagInput({ name, defaultValue = [], invalid }: { name: string; d
     <div
       className={cn(
         "flex min-h-[42px] flex-wrap items-center gap-1.5 rounded-lg border bg-white px-2 py-1.5 focus-within:ring-2",
-        invalid ? "border-red-400 focus-within:ring-red-500/20" : "border-slate-300 focus-within:border-sky-500 focus-within:ring-sky-500/20",
+        invalid ? "border-red-400 focus-within:ring-red-500/20" : "border-slate-300 focus-within:border-red-500 focus-within:ring-red-500/20",
       )}
     >
       <input type="hidden" name={name} value={tags.join(",")} />

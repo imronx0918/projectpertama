@@ -25,10 +25,11 @@ export type ProjectCategory = keyof typeof PROJECT_CATEGORIES;
 export type SkillCategory = keyof typeof SKILL_CATEGORIES;
 export type ExperienceType = keyof typeof EXPERIENCE_TYPES;
 
+/** Menu publik; label diambil dari dict.nav[key]. `href` dimulai "/" agar berfungsi dari halaman mana pun. */
 export const NAV_ITEMS = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "projects", label: "Projects" },
-  { id: "experience", label: "Experience" },
-  { id: "contact", label: "Contact" },
+  { key: "home", id: "home", href: "/#home" },
+  { key: "about", id: "about", href: "/#about" },
+  { key: "portfolio", id: "projects", href: "/#projects" },
+  { key: "shop", id: "shop", href: "/shop" },
+  { key: "contact", id: "contact", href: "/#contact" },
 ] as const;

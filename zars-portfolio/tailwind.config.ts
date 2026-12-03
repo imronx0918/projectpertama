@@ -6,13 +6,21 @@ const config: Config = {
     container: { center: true, padding: "1.25rem", screens: { "2xl": "1240px" } },
     extend: {
       colors: {
-        // Primer (dominan gelap)
-        obsidian: "#090D16", // Deep Obsidian — background utama
-        ink: "#111827", // Slate Dark — container/section sekunder
-        // Sekunder (terang & kontras)
-        crisp: "#F8FAFC", // Crisp White — teks utama & panel terang admin
-        // Aksen dinamis: default Electric Cyan #38BDF8 & Emerald #10B981,
-        // dapat diubah dari /admin/profile (CSS variable --accent / --accent-2).
+        // Palet logo ZARS
+        zred: "#E62129",
+        zorange: "#F08519",
+        zink: "#1D1819",
+        zbg: "#120E0F",
+        // Nama lama dipertahankan agar komponen yang ada ikut palet baru
+        obsidian: "#120E0F", // latar utama (hitam hangat)
+        ink: "#1D1819", // container/section sekunder
+        crisp: "#FBF7F5", // teks utama
+        // Netral hangat menggantikan slate (biru dingin) di seluruh situs publik & admin
+        slate: {
+          50: "#faf8f7", 100: "#f4f0ee", 200: "#e8e1de", 300: "#d6ccc8", 400: "#a99d98",
+          500: "#7f726d", 600: "#5f5450", 700: "#463d3a", 800: "#2e2725", 900: "#211b1a", 950: "#160f0f",
+        },
+        // Aksen dinamis: bawaan merah #E62129 & oranye #F08519 (logo), bisa diubah dari /admin/profile.
         accent: "rgb(var(--accent) / <alpha-value>)",
         accent2: "rgb(var(--accent-2) / <alpha-value>)",
       },

@@ -4,7 +4,7 @@ export const LANGS: Lang[] = ["id", "en"];
 export const LANG_COOKIE = "lang";
 
 const id = {
-  nav: { home: "Beranda", about: "Tentang", skills: "Keahlian", portfolio: "Portofolio", shop: "Toko", contact: "Kontak", hire: "Hubungi Saya", cart: "Keranjang", menu: "Menu" },
+  nav: { home: "Beranda", about: "Tentang", skills: "Keahlian", portfolio: "Portofolio", shop: "Toko", contact: "Kontak", hire: "Hubungi Saya", cart: "Keranjang", menu: "Menu", lang: "Bahasa" },
   hero: { hello: "Halo, saya", viewWork: "Lihat Portofolio", visitShop: "Kunjungi Toko", available: "Menerima Proyek", busy: "Sedang Penuh" },
   about: { title: "Tentang Saya", kicker: "Siapa saya", years: "Tahun pengalaman", projects: "Proyek selesai", fields: "Bidang keahlian", location: "Lokasi" },
   skills: { title: "Keahlian", kicker: "Yang saya kuasai" },
@@ -22,7 +22,7 @@ const id = {
 type Dict = typeof id;
 
 const en: Dict = {
-  nav: { home: "Home", about: "About", skills: "Skills", portfolio: "Portfolio", shop: "Shop", contact: "Contact", hire: "Get in Touch", cart: "Cart", menu: "Menu" },
+  nav: { home: "Home", about: "About", skills: "Skills", portfolio: "Portfolio", shop: "Shop", contact: "Contact", hire: "Get in Touch", cart: "Cart", menu: "Menu", lang: "Language" },
   hero: { hello: "Hi, I'm", viewWork: "View Portfolio", visitShop: "Visit Shop", available: "Available for Projects", busy: "Fully Booked" },
   about: { title: "About Me", kicker: "Who I am", years: "Years of experience", projects: "Projects completed", fields: "Fields of expertise", location: "Location" },
   skills: { title: "Skills", kicker: "What I do" },

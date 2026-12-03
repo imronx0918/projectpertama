@@ -84,7 +84,7 @@ export function ProfileForm({ profile }: { profile: ProfileDTO }) {
         <section className="admin-card space-y-5 p-6">
           <h2 className="font-semibold text-slate-900">Status & Statistik</h2>
           <label className="flex cursor-pointer items-center gap-3">
-            <input type="checkbox" name="isAvailable" defaultChecked={profile.isAvailable} className="h-4 w-4 accent-emerald-600" />
+            <input type="checkbox" name="isAvailable" defaultChecked={profile.isAvailable} className="h-4 w-4 accent-orange-600" />
             <span className="text-sm text-slate-700">Tersedia untuk proyek (badge hijau berdenyut)</span>
           </label>
           <Field label="Teks Badge Status" htmlFor="statusText" error={e.statusText}>

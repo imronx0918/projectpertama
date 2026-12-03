@@ -27,7 +27,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   const accentVars = {
     "--accent": hexToRgbChannels(profile.accentPrimary),
-    "--accent-2": hexToRgbChannels(profile.accentSecondary, "16 185 129"),
+    "--accent-2": hexToRgbChannels(profile.accentSecondary, "240 133 25"),
   } as CSSProperties;
 
   return (

@@ -189,3 +189,7 @@ CREATE INDEX "Order_status_createdAt_idx" ON "Order"("status", "createdAt");
 -- CreateIndex
 CREATE INDEX "OrderItem_orderId_idx" ON "OrderItem"("orderId");
 
+
+-- Warna aksen bawaan lama (cyan/emerald) -> warna logo ZARS; warna yang sudah diubah pemilik dibiarkan
+UPDATE "Profile" SET "accentPrimary" = '#E62129' WHERE upper("accentPrimary") = '#38BDF8';
+UPDATE "Profile" SET "accentSecondary" = '#F08519' WHERE upper("accentSecondary") = '#10B981';

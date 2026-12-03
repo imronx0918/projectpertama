@@ -2,13 +2,17 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CartButton } from "@/components/CartButton";
+import { LangToggle } from "@/components/LangToggle";
 import { Logo } from "@/components/ui/Logo";
 import { NAV_ITEMS } from "@/lib/constants";
+import type { Dict, Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function Navbar({ available }: { available: boolean }) {
-  const [active, setActive] = useState<string>("home");
+export function Navbar({ lang, t, current }: { lang: Lang; t: Dict["nav"]; current?: string }) {
+  const [active, setActive] = useState<string>(current ?? "home");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -51,11 +55,11 @@ export function Navbar({ available }: { available: boolean }) {
       >
         <Logo />
 
-        <ul className="hidden items-center gap-1 md:flex">
-          {NAV_ITEMS.map(({ id, label }) => (
+        <ul className="hidden items-center gap-1 lg:flex">
+          {NAV_ITEMS.map(({ key, id, href }) => (
             <li key={id}>
-              <a
-                href={`#${id}`}
+              <Link
+                href={href}
                 className={cn(
                   "relative rounded-lg px-3 py-1.5 text-sm transition-colors",
                   active === id ? "text-crisp" : "text-slate-400 hover:text-crisp",
@@ -68,23 +72,27 @@ export function Navbar({ available }: { available: boolean }) {
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
-                {label}
-              </a>
+                {t[key]}
+              </Link>
             </li>
           ))}
         </ul>
 
         <div className="flex items-center gap-2">
-          <a href="#contact" className="btn-primary hidden px-4 py-2 sm:inline-flex">
-            {available ? "Hire Me" : "Let's Talk"}
+          <div className="hidden sm:block">
+            <LangToggle lang={lang} label={t.lang} />
+          </div>
+          <CartButton label={t.cart} />
+          <Link href="/#contact" className="btn-primary hidden px-4 py-2 xl:inline-flex">
+            {t.hire}
             <ArrowUpRight size={15} />
-          </a>
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            aria-label={open ? "Close menu" : "Open menu"}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-slate-700/70 text-slate-300 md:hidden"
+            aria-label={t.menu}
+            className="grid h-9 w-9 place-items-center rounded-lg border border-slate-700/70 text-slate-300 lg:hidden"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -98,29 +106,33 @@ export function Navbar({ available }: { available: boolean }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="glass mx-auto mt-2 max-w-6xl rounded-2xl p-2 md:hidden"
+            className="glass mx-auto mt-2 max-w-6xl rounded-2xl p-2 lg:hidden"
           >
             <ul className="flex flex-col">
-              {NAV_ITEMS.map(({ id, label }, i) => (
+              {NAV_ITEMS.map(({ key, id, href }, i) => (
                 <li key={id}>
-                  <a
-                    href={`#${id}`}
+                  <Link
+                    href={href}
                     onClick={() => setOpen(false)}
                     className={cn(
                       "flex items-center justify-between rounded-xl px-4 py-3 text-sm",
                       active === id ? "bg-accent/10 text-crisp" : "text-slate-300",
                     )}
                   >
-                    {label}
+                    {t[key]}
                     <span className="font-mono text-xs text-slate-600">0{i + 1}</span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
-            <a href="#contact" onClick={() => setOpen(false)} className="btn-primary mt-2 w-full">
-              {available ? "Hire Me" : "Let's Talk"}
+            <div className="mt-2 flex items-center justify-between gap-2 px-2 sm:hidden">
+              <span className="text-xs text-slate-400">{t.lang}</span>
+              <LangToggle lang={lang} label={t.lang} />
+            </div>
+            <Link href="/#contact" onClick={() => setOpen(false)} className="btn-primary mt-2 w-full">
+              {t.hire}
               <ArrowUpRight size={15} />
-            </a>
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

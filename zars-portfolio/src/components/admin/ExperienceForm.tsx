@@ -62,7 +62,7 @@ export function ExperienceForm({ experience }: { experience?: ExperienceDTO }) {
         </Field>
       </div>
       <label className="flex items-center gap-2 text-sm text-slate-700">
-        <input type="checkbox" checked={current} onChange={(ev) => setCurrent(ev.target.checked)} className="h-4 w-4 accent-emerald-600" />
+        <input type="checkbox" checked={current} onChange={(ev) => setCurrent(ev.target.checked)} className="h-4 w-4 accent-orange-600" />
         Masih berlangsung / tanpa tanggal selesai (sertifikasi)
       </label>
       <Field label="Deskripsi" htmlFor="description" error={e.description}>

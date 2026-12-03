@@ -20,8 +20,8 @@ export function parseTags(value: string | null | undefined): string[] {
   return Array.from(new Set(value.split(",").map((t) => t.trim()).filter(Boolean)));
 }
 
-/** "#38BDF8" -> "56 189 248" (untuk CSS variable rgb(var(--accent) / a)) */
-export function hexToRgbChannels(hex: string, fallback = "56 189 248") {
+/** "#E62129" -> "230 33 41" (untuk CSS variable rgb(var(--accent) / a)) */
+export function hexToRgbChannels(hex: string, fallback = "230 33 41") {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return fallback;
   const n = parseInt(m[1], 16);

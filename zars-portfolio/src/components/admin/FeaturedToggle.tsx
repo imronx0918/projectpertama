@@ -24,7 +24,7 @@ export function FeaturedToggle({ id, featured }: { id: string; featured: boolean
           else toast.error(res.message ?? "Gagal mengubah status.");
         })
       }
-      className={cn("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition", optimistic ? "bg-emerald-500" : "bg-slate-300")}
+      className={cn("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition", optimistic ? "bg-orange-500" : "bg-slate-300")}
     >
       <span className={cn("inline-block h-4 w-4 rounded-full bg-white shadow transition", optimistic ? "translate-x-[18px]" : "translate-x-0.5")} />
     </button>

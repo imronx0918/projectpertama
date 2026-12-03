@@ -98,7 +98,7 @@ export function ProjectForm({ project }: { project?: ProjectDTO }) {
 
         <div className="admin-card space-y-5 p-6">
           <label className="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" name="featured" defaultChecked={project?.featured} className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600" />
+            <input type="checkbox" name="featured" defaultChecked={project?.featured} className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-orange-600" />
             <span>
               <span className="block text-sm font-medium text-slate-800">Featured</span>
               <span className="text-xs text-slate-500">Tampil paling depan di section Projects.</span>
