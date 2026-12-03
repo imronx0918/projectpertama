@@ -1,6 +1,6 @@
 /**
  * Konten baru profil & proyek (2026-12). Aman dijalankan berulang.
- * Menghapus proyek & pengalaman contoh bawaan, menulis profil dwibahasa, dan 3 proyek nyata.
+ * Menghapus proyek & pengalaman contoh bawaan, menulis profil dwibahasa, dan 2 proyek nyata (proyek undangan dihapus pemilik 2026-12-03).
  * Jalankan: npx tsx --env-file=.env prisma/konten-2026-12.ts
  */
 import { PrismaClient } from "@prisma/client";
@@ -47,21 +47,6 @@ const PROYEK = [
     demoUrl: null,
     featured: true,
     sortOrder: 1,
-  },
-  {
-    slug: "undangan-digital-imron-azizah",
-    title: "Undangan Pernikahan Digital Imron & Azizah",
-    titleEn: "Imron & Azizah Digital Wedding Invitation",
-    summary: "Undangan pernikahan berbasis web dengan nama tamu di setiap tautan, animasi pembuka, amplop digital, dan alamat kirim kado.",
-    summaryEn: "A web-based wedding invitation with a personalised guest name in every link, an opening animation, a digital gift envelope, and a gift delivery address.",
-    description:
-      "Undangan digital ini saya desain dan kerjakan dari awal. Setiap tamu menerima tautan khusus sehingga namanya langsung tampil di sampul undangan. Undangan dibuka dengan satu tombol yang langsung terlihat tanpa perlu menggulir layar.\n\nIsinya meliputi detail acara, galeri foto, kartu rekening bergaya kartu ATM untuk amplop digital, dan alamat pengiriman kado. Pemilik acara mengelola daftar tamu dari panel admin sederhana.\n\nUndangan ini tampil rapi di ponsel dan dipasang di subdomain sendiri melalui Cloudflare.",
-    descriptionEn:
-      "I designed and built this digital invitation from scratch. Each guest receives a personal link, so their name appears on the cover straight away, and the invitation opens with a single button that is visible without scrolling.\n\nIt includes the event details, a photo gallery, ATM-card-style bank cards for digital gifts, and a gift delivery address. The hosts manage the guest list from a simple admin panel.\n\nThe invitation is mobile-first and served on its own subdomain through Cloudflare.",
-    techStack: "PHP,JavaScript,CSS Animation,UI Design,Cloudflare",
-    demoUrl: "https://imron-azizah.zars.my.id",
-    featured: true,
-    sortOrder: 2,
   },
 ];
 
