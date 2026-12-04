@@ -249,3 +249,8 @@
 .inv-klasik.embed #cover{min-height:640px;height:auto}
 .inv-klasik.embed #progress{display:none}
 .inv-klasik .ended{min-height:100svh;display:grid;place-content:center;gap:10px;padding:24px}
+/* huruf kapital pada judul tulisan tangan (tema.kapital = true di undangan PHP) */
+.inv-klasik.caps .hand{text-transform:uppercase}
+.inv-klasik.still .type .ch{opacity:1!important;transform:none!important;transition:none!important}
+.inv-klasik.still .wig,.inv-klasik.still .twk,.inv-klasik.still .lift,.inv-klasik.still .hb,.inv-klasik.still .swing,.inv-klasik.still .glint,.inv-klasik.still .flame{animation:none!important}
+.inv-klasik.embed #curtain,.inv-klasik.embed .fab{display:none!important}

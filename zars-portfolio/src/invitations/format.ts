@@ -21,10 +21,11 @@ export function fmtShort(d: Date, zona: Zona) {
 
 export const pairName = (c: InvitationContent) => `${c.pria.panggilan || "…"} & ${c.wanita.panggilan || "…"}`;
 
-/** Tautan "Simpan ke kalender" Google; durasi bawaan 2 jam. */
+/** Tautan "Simpan ke kalender" Google; tanpa jam selesai = 4 jam (sama dengan undangan PHP). */
 export function calendarUrl(c: InvitationContent, start: Date) {
   const iso = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const end = new Date(start.getTime() + 2 * 3600 * 1000);
-  const q = new URLSearchParams({ action: "TEMPLATE", text: `Pernikahan ${pairName(c)}`, dates: `${iso(start)}/${iso(end)}`, location: c.acara[0].tempat });
+  const a = c.acara[0];
+  const end = (a.selesai && eventDate({ ...a, mulai: a.selesai })) || new Date(start.getTime() + 4 * 3600 * 1000);
+  const q = new URLSearchParams({ action: "TEMPLATE", text: `Pernikahan ${pairName(c)}`, dates: `${iso(start)}/${iso(end)}`, location: [a.tempat, a.alamat].filter(Boolean).join(", ") });
   return `https://calendar.google.com/calendar/render?${q}`;
 }

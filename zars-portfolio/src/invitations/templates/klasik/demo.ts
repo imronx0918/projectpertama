@@ -11,7 +11,7 @@ export function klasikDemo(): InvitationContent {
   ];
   c.kisah = {
     aktif: true,
-    judul: "Kisah Kami",
+    judul: "Love Story",
     bab: [
       { tahun: "2021", judul: "Pertemuan Pertama", isi: "Ini contoh isi bab kisah. Pembeli menuliskan cerita mereka sendiri di editor." },
       { tahun: "2024", judul: "Lamaran", isi: "Setiap bab punya tahun, judul, dan cerita singkat. Jumlah bab bisa sampai delapan." },

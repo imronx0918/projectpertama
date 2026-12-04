@@ -41,7 +41,7 @@ export function defaultContent(): InvitationContent {
       { nama: "Akad Nikah", tanggal: "", mulai: "08:00", selesai: "", zona: "WIB", tempat: "", alamat: "", maps: "" },
       { nama: "Resepsi", tanggal: "", mulai: "10:00", selesai: "", zona: "WIB", tempat: "", alamat: "", maps: "" },
     ],
-    kisah: { aktif: false, judul: "Kisah Kami", bab: [] },
+    kisah: { aktif: false, judul: "Love Story", bab: [] },
     ayat: {
       aktif: true,
       teks: "Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang.",

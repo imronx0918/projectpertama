@@ -26,6 +26,11 @@ test("pairName & tautan kalender", () => {
   c.acara[0] = { ...c.acara[0], tanggal: "2026-12-27", mulai: "08:00", tempat: "Gedung A" };
   assert.equal(pairName(c), "Budi & Ani");
   const u = new URL(calendarUrl(c, eventDate(c.acara[0])!));
-  assert.equal(u.searchParams.get("dates"), "20261227T010000Z/20261227T030000Z");
+  // sama dengan undangan PHP: tanpa jam selesai = 4 jam; lokasi = tempat + alamat
+  assert.equal(u.searchParams.get("dates"), "20261227T010000Z/20261227T050000Z");
   assert.equal(u.searchParams.get("location"), "Gedung A");
+  c.acara[0] = { ...c.acara[0], selesai: "10:30", alamat: "Jl. Mawar 1" };
+  const u2 = new URL(calendarUrl(c, eventDate(c.acara[0])!));
+  assert.equal(u2.searchParams.get("dates"), "20261227T010000Z/20261227T033000Z");
+  assert.equal(u2.searchParams.get("location"), "Gedung A, Jl. Mawar 1");
 });
