@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
-// Keranjang = daftar productId di localStorage (harga selalu dihitung ulang dari DB saat checkout).
+// Keranjang = daftar kunci di localStorage: productId (Template) atau productId:custom (lihat cartKey);
+// harga selalu dihitung ulang dari DB saat checkout.
 const KEY = "zars-cart";
 const EVENT = "zars-cart";
 const EMPTY: string[] = [];
