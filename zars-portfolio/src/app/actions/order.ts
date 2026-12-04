@@ -8,7 +8,7 @@ export async function refreshOrder(code: string, token: string): Promise<{ statu
   if (!rateLimit(`refresh:${await getClientIp()}`, 20, 10 * 60 * 1000).ok) return null;
   const order = await verifyOrderAccess(code, token);
   if (!order) return null;
-  if (order.status === "PENDING" && process.env.MIDTRANS_SERVER_KEY) {
+  if (order.status === "PENDING" && order.paymentMethod !== "MANUAL" && process.env.MIDTRANS_SERVER_KEY) {
     try {
       await syncOrderStatus(code);
     } catch (error) {

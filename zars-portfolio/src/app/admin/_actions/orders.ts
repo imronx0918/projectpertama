@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { markOrderPaidManual } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import type { ActionState } from "@/lib/validators";
 
@@ -25,4 +26,14 @@ export async function saveOrderNote(orderId: string, note: string): Promise<Acti
   await prisma.order.update({ where: { id: orderId }, data: { adminNote: note.trim().slice(0, 2000) || null } });
   revalidatePath(`/admin/orders/${orderId}`);
   return { ok: true, message: "Catatan disimpan.", ts: Date.now() };
+}
+
+/** Konfirmasi transfer manual: pesanan PENDING → PAID. */
+export async function markPaidManual(orderId: string, note: string): Promise<ActionState> {
+  await requireAdmin();
+  const r = await markOrderPaidManual(orderId, note);
+  if (r !== "ok") return { ok: false, message: "Pesanan tidak sedang menunggu pembayaran.", ts: Date.now() };
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath("/admin/orders");
+  return { ok: true, message: "Pesanan ditandai lunas.", ts: Date.now() };
 }

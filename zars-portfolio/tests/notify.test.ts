@@ -17,6 +17,7 @@ let applyNotification: Orders["applyNotification"];
 let NotifyError: Orders["NotifyError"];
 let verifyOrderAccess: Orders["verifyOrderAccess"];
 let syncOrderStatus: Orders["syncOrderStatus"];
+let markOrderPaidManual: Orders["markOrderPaidManual"];
 
 const KEY = "SB-Mid-server-uji";
 const signed = (code: string, gross = "150000.00", status = "200") => ({
@@ -28,7 +29,7 @@ const deps = (st: Record<string, string>) => ({ serverKey: () => KEY, getStatus:
 before(async () => {
   // impor setelah DATABASE_URL di-set agar PrismaClient memakai DB sementara
   ({ prisma } = await import("../src/lib/prisma"));
-  ({ applyNotification, NotifyError, verifyOrderAccess, syncOrderStatus } = await import("../src/lib/orders"));
+  ({ applyNotification, NotifyError, verifyOrderAccess, syncOrderStatus, markOrderPaidManual } = await import("../src/lib/orders"));
   await prisma.order.create({ data: { code: "ZRS-261203-AAAA", total: 150000, buyerName: "Uji", buyerEmail: "u@x.id", buyerWhatsapp: "0812", accessToken: "a".repeat(64) } });
   await prisma.order.create({ data: { code: "ZRS-261203-BBBB", total: 35000, buyerName: "Uji", buyerEmail: "u@x.id", buyerWhatsapp: "0812", accessToken: "b".repeat(64) } });
 });
@@ -86,4 +87,21 @@ test("syncOrderStatus: tarik status dari Midtrans tanpa signature, aturan nomina
   const ok = async () => ({ order_id: "ZRS-261203-BBBB", transaction_status: "settlement", gross_amount: "35000.00" });
   assert.equal(await syncOrderStatus("ZRS-261203-BBBB", { getStatus: ok }), "ok");
   assert.equal((await prisma.order.findUniqueOrThrow({ where: { code: "ZRS-261203-BBBB" } })).status, "PAID");
+});
+
+test("markOrderPaidManual: PENDING → PAID sekali; kedua kali ditolak, paidAt tetap", async () => {
+  const o = await prisma.order.create({ data: { code: "ZRS-261204-MANU", total: 50000, buyerName: "Uji", buyerEmail: "u@x.id", buyerWhatsapp: "0812", accessToken: "m".repeat(64), paymentMethod: "MANUAL" } });
+  assert.equal(await markOrderPaidManual(o.id, "BCA 4/12"), "ok");
+  const first = await prisma.order.findUniqueOrThrow({ where: { id: o.id } });
+  assert.equal(first.status, "PAID");
+  assert.equal(first.paymentType, "manual");
+  assert.match(first.adminNote ?? "", /BCA 4\/12/);
+  assert.equal(await markOrderPaidManual(o.id, "lagi"), "not_pending");
+  assert.deepEqual((await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).paidAt, first.paidAt);
+});
+
+test("markOrderPaidManual: pesanan EXPIRED tidak bisa ditandai lunas", async () => {
+  const o = await prisma.order.create({ data: { code: "ZRS-261204-EXPD", total: 1, buyerName: "U", buyerEmail: "u@x.id", buyerWhatsapp: "0812", accessToken: "e".repeat(64), status: "EXPIRED" } });
+  assert.equal(await markOrderPaidManual(o.id, ""), "not_pending");
+  assert.equal((await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).status, "EXPIRED");
 });

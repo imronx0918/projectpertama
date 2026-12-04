@@ -49,6 +49,20 @@ async function pullStatus(order: { id: string; code: string; total: number; paym
   return "ok" as const;
 }
 
+/**
+ * Admin menandai lunas pesanan transfer manual. Hanya PENDING (atomik: dua klik tak menimpa paidAt);
+ * selain itu "not_pending".
+ */
+export async function markOrderPaidManual(orderId: string, note: string): Promise<"ok" | "not_pending"> {
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { adminNote: true } });
+  const line = `Lunas manual ${new Date().toISOString().slice(0, 10)}${note.trim() ? `: ${note.trim().slice(0, 500)}` : ""}`;
+  const { count } = await prisma.order.updateMany({
+    where: { id: orderId, status: "PENDING" },
+    data: { status: "PAID", paidAt: new Date(), paymentType: "manual", adminNote: [order?.adminNote, line].filter(Boolean).join("\n") },
+  });
+  return count ? "ok" : "not_pending";
+}
+
 /** Pesanan bila token akses cocok (pembanding waktu-konstan), selain itu null. */
 export async function verifyOrderAccess(code: string, token: string) {
   if (!code || !token || code.length > 40 || token.length > 128) return null;
