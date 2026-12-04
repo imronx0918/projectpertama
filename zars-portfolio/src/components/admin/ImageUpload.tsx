@@ -1,27 +1,31 @@
 "use client";
 
-import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Crop, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { ImageCropper } from "./ImageCropper";
 
-/** Upload gambar ke /api/upload; URL hasil disimpan di hidden input `name`. */
+/** Upload gambar ke /api/upload; URL hasil disimpan di hidden input `name`. `crop`: potong persegi dulu sebelum upload. */
 export function ImageUpload({
   name,
   defaultValue,
   folder,
   aspect = "aspect-video",
   label = "Klik atau seret gambar ke sini",
+  crop = false,
 }: {
   name: string;
   defaultValue?: string | null;
   folder: "projects" | "profile" | "products";
   aspect?: string;
   label?: string;
+  crop?: boolean;
 }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [uploading, setUploading] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [pending, setPending] = useState<File | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function upload(file: File) {
@@ -44,11 +48,29 @@ export function ImageUpload({
     }
   }
 
+  /** File dari pengguna: lewat jendela potong dulu bila `crop`. */
+  function pick(file: File) {
+    if (!crop) return void upload(file);
+    if (!file.type.startsWith("image/")) return toast.error("Pilih file gambar.");
+    if (file.size > 20 * 1024 * 1024) return toast.error("Ukuran file maksimal 20 MB.");
+    setPending(file);
+  }
+
+  /** Atur ulang potongan foto yang sudah ter-upload. */
+  async function recrop() {
+    try {
+      const blob = await (await fetch(url)).blob();
+      setPending(new File([blob], "foto", { type: blob.type }));
+    } catch {
+      toast.error("Foto lama tidak bisa dibuka.");
+    }
+  }
+
   function onDrop(e: DragEvent) {
     e.preventDefault();
     setDrag(false);
     const file = e.dataTransfer.files?.[0];
-    if (file) void upload(file);
+    if (file) pick(file);
   }
 
   return (
@@ -90,6 +112,11 @@ export function ImageUpload({
         <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="admin-btn-secondary px-3 py-1.5 text-xs">
           <ImagePlus size={14} /> {url ? "Ganti" : "Pilih file"}
         </button>
+        {url && crop && (
+          <button type="button" onClick={recrop} disabled={uploading} className="admin-btn-secondary px-3 py-1.5 text-xs">
+            <Crop size={14} /> Atur posisi
+          </button>
+        )}
         {url && (
           <button type="button" onClick={() => setUrl("")} className="admin-btn-danger px-3 py-1.5 text-xs">
             <Trash2 size={14} /> Hapus
@@ -103,9 +130,20 @@ export function ImageUpload({
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) void upload(file);
+          if (file) pick(file);
+          if (inputRef.current) inputRef.current.value = "";
         }}
       />
+      {pending && (
+        <ImageCropper
+          file={pending}
+          onCancel={() => setPending(null)}
+          onDone={(out) => {
+            setPending(null);
+            void upload(out);
+          }}
+        />
+      )}
     </div>
   );
 }

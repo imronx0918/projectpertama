@@ -82,7 +82,7 @@ export function ProfileForm({ profile }: { profile: ProfileDTO }) {
       <div className="space-y-6">
         <section className="admin-card p-6">
           <p className="admin-label">Foto Profil</p>
-          <ImageUpload name="avatarUrl" folder="profile" defaultValue={profile.avatarUrl} aspect="aspect-square" label="Upload foto profil" />
+          <ImageUpload name="avatarUrl" folder="profile" crop defaultValue={profile.avatarUrl} aspect="aspect-square" label="Upload foto profil" />
         </section>
 
         <section className="admin-card space-y-5 p-6">
