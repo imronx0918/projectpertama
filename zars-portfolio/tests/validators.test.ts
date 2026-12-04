@@ -67,7 +67,7 @@ test("productSchema: customPrice harus lebih mahal dari harga template", () => {
   const r = productSchema.safeParse({ ...baseProduct, price: "150000", customPrice: "100000" });
   assert.equal(r.success, false);
   assert.ok(r.error!.issues.some((i) => i.path[0] === "customPrice"));
-  assert.equal(productSchema.parse({ ...baseProduct, price: "150000", customPrice: "750000" }).customPrice, 750000);
+  assert.equal(productSchema.parse({ ...baseProduct, type: "SERVICE", deliveryDays: "5", price: "150000", customPrice: "750000" }).customPrice, 750000);
 });
 
 test("productSchema: customPrice kosong → null; kategori bawaan lainnya; demoUrl javascript: ditolak", () => {
@@ -77,4 +77,11 @@ test("productSchema: customPrice kosong → null; kategori bawaan lainnya; demoU
   assert.equal(productSchema.parse({ ...baseProduct, category: "undangan" }).category, "undangan");
   assert.equal(productSchema.safeParse({ ...baseProduct, category: "ngawur" }).success, false);
   assert.equal(productSchema.safeParse({ ...baseProduct, demoUrl: "javascript:alert(1)" }).success, false);
+});
+
+test("productSchema: harga custom hanya untuk jasa (produk digital tidak punya versi custom)", () => {
+  const r = productSchema.safeParse({ ...baseProduct, type: "DIGITAL", price: "49000", customPrice: "150000" });
+  assert.equal(r.success, false);
+  assert.ok(r.error!.issues.some((i) => i.path[0] === "customPrice"));
+  assert.equal(productSchema.parse({ ...baseProduct, type: "SERVICE", deliveryDays: "5", price: "49000", customPrice: "150000" }).customPrice, 150000);
 });

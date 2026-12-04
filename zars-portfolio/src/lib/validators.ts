@@ -232,6 +232,7 @@ export const productSchema = z
     sortOrder: intField(),
   })
   .refine((v) => v.type !== "SERVICE" || v.deliveryDays !== null, { message: "Isi estimasi pengerjaan (hari)", path: ["deliveryDays"] })
+  .refine((v) => v.customPrice === null || v.type === "SERVICE", { message: "Versi custom hanya untuk produk jasa", path: ["customPrice"] })
   .refine((v) => v.customPrice === null || v.customPrice > v.price, { message: "Harga custom harus lebih mahal dari harga template", path: ["customPrice"] });
 
 export type FieldErrors = Record<string, string[] | undefined>;

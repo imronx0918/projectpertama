@@ -64,7 +64,7 @@ export async function checkout(input: { keys: string[]; name: string; email: str
   const orderUrl = `/order/${order.code}?t=${accessToken}`;
   if (manual) return { ok: true, manual: true, orderUrl };
   try {
-    const snap = await createSnap(order, items.map((i) => ({ id: i.productId, price: i.price, title: i.title })), siteUrl() + orderUrl);
+    const snap = await createSnap(order, items.map((i) => ({ id: i.variant === "CUSTOM" ? `${i.productId}-custom` : i.productId, price: i.price, title: i.title })), siteUrl() + orderUrl);
     await prisma.order.update({ where: { id: order.id }, data: { midtransToken: snap.token } });
     return { ok: true, token: snap.token, redirectUrl: snap.redirect_url, orderUrl };
   } catch (error) {

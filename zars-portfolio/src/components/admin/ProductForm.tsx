@@ -101,9 +101,11 @@ export function ProductForm({ product }: { product?: ProductFormValue }) {
               ))}
             </select>
           </Field>
-          <Field label="Harga Custom (Rp, opsional)" htmlFor="customPrice" error={e.customPrice} hint="Kosongkan bila tidak ada versi custom. Harus lebih mahal dari harga template.">
-            <input id="customPrice" name="customPrice" type="number" min={1000} step={1000} inputMode="numeric" defaultValue={product?.customPrice ?? ""} className={inputError(e.customPrice)} />
-          </Field>
+          {type === "SERVICE" && (
+            <Field label="Harga Custom (Rp, opsional)" htmlFor="customPrice" error={e.customPrice} hint="Kosongkan bila tidak ada versi custom. Harus lebih mahal dari harga template.">
+              <input id="customPrice" name="customPrice" type="number" min={1000} step={1000} inputMode="numeric" defaultValue={product?.customPrice ?? ""} className={inputError(e.customPrice)} />
+            </Field>
+          )}
         </div>
         <Field label="Link Demo (opsional)" htmlFor="demoUrl" error={e.demoUrl} hint="Contoh hasil yang bisa dibuka calon pembeli, mis. https://demo.zars.my.id/lembaga">
           <input id="demoUrl" name="demoUrl" type="url" inputMode="url" placeholder="https://" defaultValue={product?.demoUrl ?? ""} className={inputError(e.demoUrl)} />
