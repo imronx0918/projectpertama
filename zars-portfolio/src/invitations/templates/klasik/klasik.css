@@ -242,7 +242,7 @@
 .inv-klasik .lockc b{display:block;font-family:var(--fh);font-weight:400;font-size:26px;color:var(--c)}
 .inv-klasik .lockc p{font-size:15px;color:var(--muted);margin-top:4px}
 .inv-klasik .pv{position:relative;overflow:hidden}
-.inv-klasik .pv::after{content:"PRATINJAU";position:absolute;top:18px;right:-44px;rotate:35deg;background:var(--ink);color:var(--paper);font:600 12px/1 system-ui,sans-serif;letter-spacing:.2em;padding:6px 48px;opacity:.85;pointer-events:none;z-index:4}
+.inv-klasik .pv::after{content:"PRATINJAU";position:absolute;top:12px;right:12px;background:var(--soft);color:var(--c);border:1.5px dashed var(--c);border-radius:999px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.18em;padding:6px 12px;pointer-events:none;z-index:4}
 .inv-klasik.still [data-a]{opacity:1!important;transform:none!important;transition:none!important}
 .inv-klasik.still .dr{stroke-dashoffset:0!important;transition:none!important}
 .inv-klasik.embed{min-height:0;contain:paint;transform:translateZ(0)}
