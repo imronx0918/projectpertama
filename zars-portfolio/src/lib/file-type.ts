@@ -9,3 +9,10 @@ export function detectFileType(buf: Uint8Array): "jpg" | "png" | "webp" | "gif" 
   if (head.startsWith("RIFF") && String.fromCharCode(...buf.slice(8, 12)) === "WEBP") return "webp";
   return null;
 }
+
+/** MP3: tag ID3v2 atau sinkronisasi frame MPEG (11 bit 1). Terpisah dari detectFileType agar brief tak ikut menerima audio. */
+export function isMp3(buf: Uint8Array): boolean {
+  if (buf.length < 4) return false;
+  if (buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) return true;
+  return buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0 && (buf[1] & 0x18) !== 0x08 && (buf[1] & 0x06) !== 0;
+}
