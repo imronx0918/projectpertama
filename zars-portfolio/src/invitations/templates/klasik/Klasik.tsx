@@ -263,7 +263,7 @@ export default function Klasik({ content: c, mode, guest, preview, wishes }: Tem
           )}
 
           {/* ================= MEMPELAI ================= */}
-          <section id="mempelai" className={pv}>
+          <section id="mempelai">
             <Type className="hand t-m" text="Bride & Groom" />
             <Frame src={c.foto.sampul} />
             <Person p={c.pria} side="left" />
@@ -294,7 +294,7 @@ export default function Klasik({ content: c, mode, guest, preview, wishes }: Tem
           {draft && <Lock title="Galeri, Tanda Kasih & Ucapan Tamu" />}
 
           {/* ================= HITUNG MUNDUR ================= */}
-          <section id="final" className={pv}>
+          <section id="final">
             <div className="final">
               <div data-a="left">
                 <h2 className="hand">Our big day awaits</h2>
