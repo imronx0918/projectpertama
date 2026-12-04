@@ -26,7 +26,7 @@ export async function POST(req: Request) {
 
   const order = await verifyOrderAccess(String(form.get("code") ?? ""), String(form.get("t") ?? ""));
   const item = order?.items.find((i) => i.id === form.get("itemId"));
-  if (!order || !item || item.type !== "SERVICE") return bad(404, t.notFound);
+  if (!order || !item || item.workStatus == null) return bad(404, t.notFound);
   if (order.status !== "PAID") return bad(403, t.payFirst);
   if (item.briefAt) return bad(409, t.briefDone);
 

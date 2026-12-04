@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Editor } from "@/components/invitation/Editor";
+import { PayCard } from "@/components/invitation/PayCard";
 import { findEditable } from "@/invitations/service";
+import { orderUrlOf } from "@/lib/place-order";
+import { prisma } from "@/lib/prisma";
 import { isTemplateKey } from "@/invitations/template-keys";
 
 export const dynamic = "force-dynamic";
@@ -26,8 +29,20 @@ export default async function EditInvitationPage({ params, searchParams }: Props
       </main>
     );
   }
+  let aside = null;
+  if (inv.state === "DRAFT") {
+    const [product, pendingItem] = await Promise.all([
+      inv.productId ? prisma.product.findUnique({ where: { id: inv.productId } }) : null,
+      prisma.orderItem.findFirst({ where: { invitationId: inv.id, order: { status: "PENDING" } }, select: { order: { select: { code: true, accessToken: true } } } }),
+    ]);
+    if (product)
+      aside = (
+        <PayCard id={inv.id} token={k} price={product.price} customPrice={product.customPrice} pendingUrl={pendingItem ? orderUrlOf(pendingItem.order) : null} manual={!process.env.MIDTRANS_SERVER_KEY} />
+      );
+  }
   return (
     <Editor
+      aside={aside}
       id={inv.id}
       token={k}
       slug={inv.slug}

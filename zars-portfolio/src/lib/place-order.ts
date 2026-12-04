@@ -1,0 +1,52 @@
+import { z } from "zod";
+import { createSnap } from "./midtrans";
+import { newOrderCode, type DraftItem } from "./order-utils";
+import { newAccessToken } from "./orders";
+import { prisma } from "./prisma";
+
+/** Data pembeli; pesan galat = kunci dict[lang].cart. */
+export const buyerSchema = z.object({
+  name: z.string().trim().min(2, "nameMin").max(80),
+  email: z.email("emailInvalid").max(120),
+  whatsapp: z.string().trim().regex(/^\+?[0-9][0-9\s-]{7,18}$/, "waInvalid"),
+});
+export type Buyer = z.infer<typeof buyerSchema>;
+
+export type OrderItemInput = DraftItem & { invitationId?: string | null; workStatus?: string | null };
+
+/** Buat Order + item (harga snapshot). Kode pesanan acak; ulangi bila bentrok. */
+export async function createOrderRecord({ items, buyer, lang, manual }: { items: OrderItemInput[]; buyer: Buyer; lang: string; manual: boolean }) {
+  const total = items.reduce((n, i) => n + i.price, 0);
+  const accessToken = newAccessToken();
+  let last: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await prisma.order.create({
+        data: {
+          code: newOrderCode(new Date()), total, buyerName: buyer.name, buyerEmail: buyer.email, buyerWhatsapp: buyer.whatsapp, lang, accessToken,
+          paymentMethod: manual ? "MANUAL" : "MIDTRANS",
+          items: { create: items.map((i) => ({ ...i, workStatus: i.workStatus !== undefined ? i.workStatus : i.type === "SERVICE" ? "WAITING_BRIEF" : null })) },
+        },
+      });
+    } catch (error) {
+      last = error; // kode bentrok (unik) — coba kode lain
+    }
+  }
+  throw last;
+}
+
+export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://zars.my.id").replace(/\/$/, "");
+export const orderUrlOf = (o: { code: string; accessToken: string }) => `/order/${o.code}?t=${o.accessToken}`;
+
+/** Buat transaksi Snap; bila gagal pesanan ditandai FAILED dan null dikembalikan. */
+export async function startSnap(order: { id: string; code: string; total: number; buyerName: string; buyerEmail: string; buyerWhatsapp: string; accessToken: string }, items: OrderItemInput[]) {
+  try {
+    const snap = await createSnap(order, items.map((i) => ({ id: i.variant === "CUSTOM" ? `${i.productId}-custom` : i.productId, price: i.price, title: i.title })), siteUrl() + orderUrlOf(order));
+    await prisma.order.update({ where: { id: order.id }, data: { midtransToken: snap.token } });
+    return snap;
+  } catch (error) {
+    console.error("[checkout] Snap gagal:", (error as Error).message);
+    await prisma.order.update({ where: { id: order.id }, data: { status: "FAILED", adminNote: "Gagal membuat transaksi Midtrans" } });
+    return null;
+  }
+}

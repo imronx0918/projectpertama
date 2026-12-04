@@ -3,7 +3,12 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
-import { createDraft, saveContent, slugError, sweepInvitations } from "@/invitations/service";
+import { createInvitationOrder } from "@/invitations/checkout";
+import { createDraft, rotateToken, saveContent, slugError, sweepInvitations } from "@/invitations/service";
+import { dict } from "@/lib/i18n";
+import { getLang } from "@/lib/locale";
+import { verifyOrderAccess } from "@/lib/orders";
+import { buyerSchema, orderUrlOf, startSnap } from "@/lib/place-order";
 
 let lastSweep = 0;
 
@@ -29,4 +34,38 @@ export async function startDraft(productId: string, slug: string): Promise<{ err
 
 export async function saveInvitation(id: string, token: string, content: unknown) {
   return saveContent(id, token, content);
+}
+
+export type InvitationCheckout = { ok: true; url: string } | { ok: false; message: string; errors?: Record<string, string> };
+
+/** Bayar & Tayangkan: buat (atau pakai ulang) pesanan untuk undangan ini, lalu arahkan ke pembayaran. */
+export async function checkoutInvitation(input: { id: string; token: string; variant: string; name: string; email: string; whatsapp: string }): Promise<InvitationCheckout> {
+  const lang = await getLang();
+  const t = dict[lang].cart;
+  const limit = rateLimit(`checkout:${await getClientIp()}`, 10, 10 * 60_000);
+  if (!limit.ok) return { ok: false, message: t.tooMany.replace("{m}", String(Math.ceil(limit.retryAfter / 60))) };
+  const parsed = buyerSchema.safeParse(input);
+  if (!parsed.success) {
+    const errors: Record<string, string> = {};
+    for (const i of parsed.error.issues) errors[String(i.path[0])] ??= (t as Record<string, string>)[i.message] ?? i.message;
+    return { ok: false, message: t.invalid, errors };
+  }
+  const manual = !process.env.MIDTRANS_SERVER_KEY;
+  const r = await createInvitationOrder({ id: input.id, token: input.token, variant: input.variant === "CUSTOM" ? "CUSTOM" : "TEMPLATE", buyer: parsed.data, lang, manual });
+  if ("error" in r) return { ok: false, message: r.error ?? dict[lang].common.error };
+  const orderUrl = orderUrlOf(r.order);
+  if (r.existing || manual || !r.items) return { ok: true, url: orderUrl };
+  const snap = await startSnap(r.order, r.items);
+  return snap ? { ok: true, url: snap.redirect_url } : { ok: false, message: dict[lang].common.error };
+}
+
+/** Dari halaman pesanan (pemegang token pesanan): buat tautan edit baru lalu buka editor. Tautan lama tak berlaku. */
+export async function issueEditLink(code: string, orderToken: string, itemId: string): Promise<{ error: string }> {
+  const order = await verifyOrderAccess(code, orderToken);
+  const item = order?.items.find((i) => i.id === itemId);
+  if (!order || order.status !== "PAID" || !item?.invitationId) return { error: "Tautan pesanan tidak valid." };
+  const inv = await prisma.invitation.findUnique({ where: { id: item.invitationId }, select: { id: true } });
+  if (!inv) return { error: "Undangan tidak ditemukan." };
+  const token = await rotateToken(inv.id);
+  redirect(`/undangan/edit/${inv.id}?k=${token}`);
 }

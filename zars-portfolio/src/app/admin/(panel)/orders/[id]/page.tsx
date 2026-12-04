@@ -39,7 +39,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                   </div>
                   <p className="font-semibold">{formatRupiah(item.price)}</p>
                 </div>
-                {item.type === "SERVICE" && order.status === "PAID" && (
+                {item.workStatus != null && order.status === "PAID" && (
                   <div className="mt-4 border-t border-slate-100 pt-4">
                     {item.briefAt ? (
                       <>

@@ -2,6 +2,7 @@ import { CheckCircle2, Clock, Download, Landmark, MessageCircle, XCircle } from 
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
+import { OpenEditorButton } from "@/components/invitation/OpenEditorButton";
 import { BriefForm } from "@/components/shop/BriefForm";
 import { OrderActions } from "@/components/shop/OrderActions";
 import { getProfile } from "@/lib/data";
@@ -45,6 +46,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const paid = order.status === "PAID";
   const products = await prisma.product.findMany({ where: { id: { in: order.items.map((i) => i.productId).filter((x): x is string => !!x) } } });
   const byId = new Map(products.map((p) => [p.id, p]));
+  const invIds = order.items.map((i) => i.invitationId).filter((x): x is string => !!x);
+  const invSlugs = new Map((invIds.length ? await prisma.invitation.findMany({ where: { id: { in: invIds } }, select: { id: true, slug: true } }) : []).map((i) => [i.id, i.slug]));
   const StatusIcon = paid ? CheckCircle2 : order.status === "PENDING" ? Clock : XCircle;
 
   return (
@@ -95,7 +98,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-medium">{title}</p>
-                      <p className="text-xs text-slate-500">{item.type === "DIGITAL" ? dict[lang].shop.digital : dict[lang].shop.service}</p>
+                      <p className="text-xs text-slate-500">{item.type === "INVITATION" ? dict[lang].shop.invitation : item.type === "DIGITAL" ? dict[lang].shop.digital : dict[lang].shop.service}</p>
                     </div>
                     <p className="font-semibold">{formatRupiah(item.price)}</p>
                   </div>
@@ -115,7 +118,19 @@ export default async function OrderPage({ params, searchParams }: Props) {
                     </div>
                   )}
 
-                  {paid && item.type === "SERVICE" && (
+                  {paid && item.type === "INVITATION" && item.invitationId && (
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <OpenEditorButton code={order.code} token={token} itemId={item.id} label={t.openEditor} />
+                      {invSlugs.get(item.invitationId) && (
+                        <a href={`/u/${invSlugs.get(item.invitationId)}`} target="_blank" rel="noopener noreferrer" className="btn-ghost px-5 py-2.5">
+                          zars.my.id/u/{invSlugs.get(item.invitationId)}
+                        </a>
+                      )}
+                      <p className="w-full text-xs text-slate-500">{t.editorHint}</p>
+                    </div>
+                  )}
+
+                  {paid && item.workStatus != null && (
                     <div className="mt-4 border-t border-white/10 pt-4">
                       <p className="text-sm">
                         <span className="text-slate-400">Status: </span>
