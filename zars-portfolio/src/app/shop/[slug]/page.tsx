@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/SiteShell";
+import { StartInvitation } from "@/components/invitation/StartInvitation";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { Gallery } from "@/components/ui/Gallery";
 import type { ProductCategory } from "@/lib/constants";
 import { getProductBySlug, getProfile } from "@/lib/data";
-import { dict, pick } from "@/lib/i18n";
+import { dict, formatRupiah, pick } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { whatsappLink } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export default async function ProductPage({ params }: Props) {
   const t = dict[lang].shop;
   const title = pick(product, "title", lang);
   const digital = product.type === "DIGITAL";
+  const invitation = product.type === "INVITATION";
   const hint = pick(product, "briefHint", lang);
 
   return (
@@ -48,17 +50,27 @@ export default async function ProductPage({ params }: Props) {
             <p className="mt-4 text-lg text-slate-400">{pick(product, "summary", lang)}</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-300">
               <li className="flex items-center gap-2">
-                {digital ? <Download size={16} className="text-accent2" /> : <Timer size={16} className="text-accent2" />}
-                {digital ? t.instant : `${t.delivery}: ${product.deliveryDays ?? "-"} ${t.days}`}
+                {digital || invitation ? <Download size={16} className="text-accent2" /> : <Timer size={16} className="text-accent2" />}
+                {invitation ? t.selfServe : digital ? t.instant : `${t.delivery}: ${product.deliveryDays ?? "-"} ${t.days}`}
               </li>
-              {!digital && (
+              {!digital && !invitation && (
                 <li className="flex items-start gap-2">
                   <NotebookPen size={16} className="mt-0.5 shrink-0 text-accent2" /> <span>{t.brief}{hint ? `: ${hint}` : "."}</span>
                 </li>
               )}
             </ul>
             <div className="mt-6">
-              <AddToCart id={product.id} price={product.price} customPrice={product.customPrice} t={t} />
+              {product.type === "INVITATION" ? (
+                <>
+                  <p className="mb-4 text-3xl font-bold">
+                    {formatRupiah(product.price)}
+                    {product.customPrice != null && <span className="ml-2 text-sm font-normal text-slate-400">· {t.variantCustom} {formatRupiah(product.customPrice)}</span>}
+                  </p>
+                  <StartInvitation productId={product.id} t={t} />
+                </>
+              ) : (
+                <AddToCart id={product.id} price={product.price} customPrice={product.customPrice} t={t} />
+              )}
             </div>
             {product.demoUrl && (
               <a href={product.demoUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-3 px-5 py-3">
