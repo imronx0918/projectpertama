@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EXPERIENCE_TYPES, PRODUCT_CATEGORIES, SKILL_LEVELS } from "./constants";
+import { isTemplateKey } from "@/invitations/template-keys";
 import { slugify } from "./utils";
 import { youtubeId } from "./video";
 
@@ -203,7 +204,8 @@ export const categorySchema = z
 
 export const productSchema = z
   .object({
-    type: z.enum(["DIGITAL", "SERVICE"], { error: "Pilih jenis produk" }),
+    type: z.enum(["DIGITAL", "SERVICE", "INVITATION"], { error: "Pilih jenis produk" }),
+    templateKey: z.string().trim().max(40).optional().transform((v) => v || null),
     slug: slugField,
     title: z.string().trim().min(3, "Judul minimal 3 karakter").max(120),
     titleEn: en(120),
@@ -232,8 +234,15 @@ export const productSchema = z
     sortOrder: intField(),
   })
   .refine((v) => v.type !== "SERVICE" || v.deliveryDays !== null, { message: "Isi estimasi pengerjaan (hari)", path: ["deliveryDays"] })
-  .refine((v) => v.customPrice === null || v.type === "SERVICE", { message: "Versi custom hanya untuk produk jasa", path: ["customPrice"] })
-  .refine((v) => v.customPrice === null || v.customPrice > v.price, { message: "Harga custom harus lebih mahal dari harga template", path: ["customPrice"] });
+  .refine((v) => v.customPrice === null || v.type !== "DIGITAL", { message: "Versi custom hanya untuk jasa & undangan", path: ["customPrice"] })
+  .refine((v) => v.type !== "INVITATION" || isTemplateKey(v.templateKey), { message: "Pilih template undangan", path: ["templateKey"] })
+  .refine((v) => v.customPrice === null || v.customPrice > v.price, { message: "Harga custom harus lebih mahal dari harga template", path: ["customPrice"] })
+  // Undangan: kategori & demo mengikuti template; produk lain tak punya templateKey.
+  .transform((v) =>
+    v.type === "INVITATION"
+      ? { ...v, category: "undangan" as const, demoUrl: v.demoUrl ?? `/u/demo-${v.templateKey}`, deliveryDays: null }
+      : { ...v, templateKey: null },
+  );
 
 export type FieldErrors = Record<string, string[] | undefined>;
 export type ActionState = { ok: boolean; message?: string; errors?: FieldErrors; ts?: number };

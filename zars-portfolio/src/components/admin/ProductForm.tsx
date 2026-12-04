@@ -8,6 +8,7 @@ import { saveProduct } from "@/app/admin/_actions/products";
 import { slugify } from "@/lib/utils";
 import { BilingualField } from "./BilingualField";
 import { Field, inputError } from "./Field";
+import { TEMPLATE_KEYS, TEMPLATE_NAMES } from "@/invitations/template-keys";
 import { PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/constants";
 
 const CATEGORY_LABEL: Record<ProductCategory, string> = { undangan: "Undangan Pernikahan", lembaga: "Website Lembaga", toko: "Website Toko", lainnya: "Lainnya" };
@@ -21,7 +22,7 @@ export type ProductFormValue = {
   id: string; type: string; slug: string; title: string; titleEn: string | null; summary: string; summaryEn: string | null;
   description: string; descriptionEn: string | null; price: number; thumbnail: string | null; gallery: string[];
   filePath: string | null; fileName: string | null; deliveryDays: number | null; briefHint: string | null; briefHintEn: string | null;
-  isActive: boolean; sortOrder: number; category: string; demoUrl: string | null; customPrice: number | null;
+  isActive: boolean; sortOrder: number; category: string; demoUrl: string | null; customPrice: number | null; templateKey: string | null;
 };
 
 export function ProductForm({ product }: { product?: ProductFormValue }) {
@@ -41,11 +42,12 @@ export function ProductForm({ product }: { product?: ProductFormValue }) {
 
       <div className="admin-card space-y-5 p-6 lg:col-span-2">
         <Field label="Jenis Produk" error={e.type}>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {(
               [
                 ["DIGITAL", "Produk Digital", "Pembeli langsung unduh setelah bayar"],
                 ["SERVICE", "Jasa", "Pembeli isi brief, Anda kerjakan"],
+                ["INVITATION", "Undangan", "Pembeli isi sendiri, tayang di /u/alamat"],
               ] as const
             ).map(([v, label, hint]) => (
               <label key={v} className={"cursor-pointer rounded-lg border p-3 " + (type === v ? "border-red-500 bg-red-50" : "border-slate-200")}>
@@ -92,6 +94,18 @@ export function ProductForm({ product }: { product?: ProductFormValue }) {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
+          {type === "INVITATION" ? (
+            <Field label="Template undangan" htmlFor="templateKey" error={e.templateKey} hint="Kategori otomatis Undangan; demo otomatis /u/demo-<template> bila link demo kosong.">
+              <select id="templateKey" name="templateKey" defaultValue={product?.templateKey ?? ""} className={inputError(e.templateKey)}>
+                <option value="">— Pilih template —</option>
+                {TEMPLATE_KEYS.map((k) => (
+                  <option key={k} value={k}>
+                    {TEMPLATE_NAMES[k]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ) : (
           <Field label="Kategori" htmlFor="category" error={e.category} hint="Menentukan tab di halaman toko.">
             <select id="category" name="category" defaultValue={product?.category ?? "lainnya"} className={inputError(e.category)}>
               {PRODUCT_CATEGORIES.map((c) => (
@@ -101,7 +115,8 @@ export function ProductForm({ product }: { product?: ProductFormValue }) {
               ))}
             </select>
           </Field>
-          {type === "SERVICE" && (
+          )}
+          {type !== "DIGITAL" && (
             <Field label="Harga Custom (Rp, opsional)" htmlFor="customPrice" error={e.customPrice} hint="Kosongkan bila tidak ada versi custom. Harus lebih mahal dari harga template.">
               <input id="customPrice" name="customPrice" type="number" min={1000} step={1000} inputMode="numeric" defaultValue={product?.customPrice ?? ""} className={inputError(e.customPrice)} />
             </Field>

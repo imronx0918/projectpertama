@@ -85,3 +85,16 @@ test("productSchema: harga custom hanya untuk jasa (produk digital tidak punya v
   assert.ok(r.error!.issues.some((i) => i.path[0] === "customPrice"));
   assert.equal(productSchema.parse({ ...baseProduct, type: "SERVICE", deliveryDays: "5", price: "49000", customPrice: "150000" }).customPrice, 150000);
 });
+
+test("productSchema: undangan wajib templateKey terdaftar; kategori & demo otomatis; custom boleh", () => {
+  const inv = { ...baseProduct, type: "INVITATION", price: "99000" };
+  const a = productSchema.safeParse(inv);
+  assert.equal(a.success, false);
+  assert.ok(a.error!.issues.some((i) => i.path[0] === "templateKey"));
+  assert.equal(productSchema.safeParse({ ...inv, templateKey: "tak-ada" }).success, false);
+  const ok = productSchema.parse({ ...inv, templateKey: "klasik", customPrice: "499000", category: "lainnya" });
+  assert.equal(ok.category, "undangan");
+  assert.equal(ok.demoUrl, "/u/demo-klasik");
+  assert.equal(ok.customPrice, 499000);
+  assert.equal(productSchema.parse({ ...baseProduct }).templateKey, null, "produk biasa: templateKey null");
+});
