@@ -6,7 +6,7 @@ import { checkSlug, startDraft } from "@/app/actions/invitation";
 import type { Dict } from "@/lib/i18n";
 
 /** Pilih alamat → buat draf gratis → diarahkan ke editor. */
-export function StartInvitation({ productId, t }: { productId: string; t: Dict["shop"] }) {
+export function StartInvitation({ productId, t, tier, tierName }: { productId: string; t: Dict["shop"]; tier?: string; tierName?: string }) {
   const [slug, setSlug] = useState("");
   const [state, setState] = useState<{ ok: boolean; message?: string } | null>(null);
   const [pending, start] = useTransition();
@@ -20,12 +20,18 @@ export function StartInvitation({ productId, t }: { productId: string; t: Dict["
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const r = await startDraft(productId, slug);
+          const r = await startDraft(productId, slug, tier);
           if (r?.error) setState({ ok: false, message: r.error });
         });
       }}
-      className="glass rounded-2xl p-5"
+      id="mulai"
+      className="glass scroll-mt-28 rounded-2xl p-5"
     >
+      {tierName && (
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-accent2">
+          {t.chosen}: {tierName}
+        </p>
+      )}
       <label htmlFor="inv-slug" className="text-sm font-medium text-crisp">
         {t.chooseAddress}
       </label>

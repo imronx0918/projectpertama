@@ -98,3 +98,19 @@ test("productSchema: undangan wajib templateKey terdaftar; kategori & demo otoma
   assert.equal(ok.customPrice, 499000);
   assert.equal(productSchema.parse({ ...baseProduct }).templateKey, null, "produk biasa: templateKey null");
 });
+
+test("productSchema: harga Paket Hemat undangan harus lebih murah dari Terima Beres; produk lain → null", () => {
+  const inv = { ...baseProduct, type: "INVITATION", templateKey: "klasik", price: "120000", customPrice: "250000" };
+  assert.equal(productSchema.parse({ ...inv, priceHemat: "75000" }).priceHemat, 75000);
+  assert.equal(productSchema.parse({ ...inv, priceHemat: "" }).priceHemat, null);
+  const r = productSchema.safeParse({ ...inv, priceHemat: "130000" });
+  assert.ok(r.error!.issues.some((i) => i.path[0] === "priceHemat"));
+  assert.equal(productSchema.parse({ ...baseProduct, priceHemat: "5000" }).priceHemat, null);
+});
+
+test("addonSchema: harga wajib ≥ 1.000; centang aktif/selamanya", async () => {
+  const { addonSchema } = await import("../src/lib/validators");
+  const ok = addonSchema.parse({ name: "Layanan Kilat", nameEn: "", price: "35000", isActive: "on", sortOrder: "1" });
+  assert.deepEqual([ok.price, ok.isActive, ok.forever], [35000, true, false]);
+  assert.equal(addonSchema.safeParse({ name: "X", price: "500" }).success, false);
+});

@@ -202,6 +202,16 @@ export const categorySchema = z
     return { ...v, slug: r.data };
   });
 
+/** Layanan tambahan undangan. */
+export const addonSchema = z.object({
+  name: z.string().trim().min(3, "Nama minimal 3 karakter").max(80),
+  nameEn: en(80),
+  price: z.coerce.number({ error: "Harga harus angka" }).int("Harga tanpa desimal").min(1000, "Harga minimal Rp1.000").max(100_000_000),
+  forever: checkbox,
+  isActive: checkbox,
+  sortOrder: intField(),
+});
+
 export const productSchema = z
   .object({
     type: z.enum(["DIGITAL", "SERVICE", "INVITATION"], { error: "Pilih jenis produk" }),
@@ -230,6 +240,11 @@ export const productSchema = z
       .optional()
       .transform((v) => (v?.trim() ? Number(v) : null))
       .pipe(z.number({ error: "Harga harus angka" }).int("Harga tanpa desimal").min(1000, "Harga minimal Rp1.000").max(100_000_000).nullable()),
+    priceHemat: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? Number(v) : null))
+      .pipe(z.number({ error: "Harga harus angka" }).int("Harga tanpa desimal").min(1000, "Harga minimal Rp1.000").max(100_000_000).nullable()),
     isActive: checkbox,
     sortOrder: intField(),
   })
@@ -237,11 +252,12 @@ export const productSchema = z
   .refine((v) => v.customPrice === null || v.type !== "DIGITAL", { message: "Versi custom hanya untuk jasa & undangan", path: ["customPrice"] })
   .refine((v) => v.type !== "INVITATION" || isTemplateKey(v.templateKey), { message: "Pilih template undangan", path: ["templateKey"] })
   .refine((v) => v.customPrice === null || v.customPrice > v.price, { message: "Harga custom harus lebih mahal dari harga template", path: ["customPrice"] })
+  .refine((v) => v.type !== "INVITATION" || v.priceHemat === null || v.priceHemat < v.price, { message: "Paket Hemat harus lebih murah dari Paket Terima Beres", path: ["priceHemat"] })
   // Undangan: kategori & demo mengikuti template; produk lain tak punya templateKey.
   .transform((v) =>
     v.type === "INVITATION"
       ? { ...v, category: "undangan" as const, demoUrl: v.demoUrl ?? `/u/demo-${v.templateKey}`, deliveryDays: null }
-      : { ...v, templateKey: null },
+      : { ...v, templateKey: null, priceHemat: null },
   );
 
 export type FieldErrors = Record<string, string[] | undefined>;

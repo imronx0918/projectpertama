@@ -12,7 +12,7 @@ export const buyerSchema = z.object({
 });
 export type Buyer = z.infer<typeof buyerSchema>;
 
-export type OrderItemInput = DraftItem & { invitationId?: string | null; workStatus?: string | null };
+export type OrderItemInput = Omit<DraftItem, "variant"> & { variant: string; invitationId?: string | null; workStatus?: string | null; addons?: string; activeDays?: number | null };
 
 /** Buat Order + item (harga snapshot). Kode pesanan acak; ulangi bila bentrok. */
 export async function createOrderRecord({ items, buyer, lang, manual }: { items: OrderItemInput[]; buyer: Buyer; lang: string; manual: boolean }) {
@@ -41,7 +41,7 @@ export const orderUrlOf = (o: { code: string; accessToken: string }) => `/order/
 /** Buat transaksi Snap; bila gagal pesanan ditandai FAILED dan null dikembalikan. */
 export async function startSnap(order: { id: string; code: string; total: number; buyerName: string; buyerEmail: string; buyerWhatsapp: string; accessToken: string }, items: OrderItemInput[]) {
   try {
-    const snap = await createSnap(order, items.map((i) => ({ id: i.variant === "CUSTOM" ? `${i.productId}-custom` : i.productId, price: i.price, title: i.title })), siteUrl() + orderUrlOf(order));
+    const snap = await createSnap(order, items.map((i) => ({ id: i.variant === "TEMPLATE" ? i.productId : `${i.productId}-${i.variant.toLowerCase()}`, price: i.price, title: i.title })), siteUrl() + orderUrlOf(order));
     await prisma.order.update({ where: { id: order.id }, data: { midtransToken: snap.token } });
     return snap;
   } catch (error) {

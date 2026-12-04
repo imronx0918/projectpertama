@@ -159,7 +159,8 @@ model Product {
   briefHintEn   String?
   category      String      @default("lainnya") // undangan | lembaga | toko | lainnya
   demoUrl       String?
-  customPrice   Int? // harga varian Custom; null = hanya Template
+  customPrice   Int?
+  priceHemat    Int? // INVITATION: Paket Hemat (swalayan); price = Terima Beres, customPrice = Eksklusif // harga varian Custom; null = hanya Template
   templateKey   String? // INVITATION: kunci template di src/invitations/templates.ts
   isActive      Boolean     @default(true)
   sortOrder     Int         @default(0)
@@ -209,6 +210,8 @@ model OrderItem {
   deliveryNote  String?
   variant       String    @default("TEMPLATE") // TEMPLATE | CUSTOM (snapshot)
   invitationId  String? // INVITATION: undangan yang diaktifkan pembayaran ini
+  addons        String    @default("[]") // INVITATION: snapshot add-on [{id,name,price,forever}]
+  activeDays    Int? // INVITATION: masa aktif dari pembayaran ini (null = 365)
 
   @@index([orderId])
   @@index([invitationId])
@@ -244,4 +247,17 @@ model InvitationWish {
   createdAt    DateTime   @default(now())
 
   @@index([invitationId, createdAt])
+}
+
+/// Layanan tambahan undangan (dikelola admin). forever = masa aktif selamanya bila dibeli.
+model Addon {
+  id        String   @id @default(cuid())
+  name      String
+  nameEn    String   @default("")
+  price     Int
+  forever   Boolean  @default(false)
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

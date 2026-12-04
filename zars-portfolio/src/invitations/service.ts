@@ -33,21 +33,22 @@ export async function createDraft({ productId, slug }: { productId: string; slug
   }
 }
 
-/** Waktu lunas terbaru dari pesanan yang memuat undangan ini (null = belum dibayar). */
-export async function paidAtOf(invitationId: string): Promise<Date | null> {
+/** Pembayaran lunas terbaru untuk undangan ini: waktu lunas + masa aktif paketnya (null = belum dibayar). */
+export async function paidOf(invitationId: string): Promise<{ paidAt: Date; days: number } | null> {
   const item = await prisma.orderItem.findFirst({
     where: { invitationId, order: { status: "PAID" } },
     orderBy: { order: { paidAt: "desc" } },
-    select: { order: { select: { paidAt: true } } },
+    select: { activeDays: true, order: { select: { paidAt: true } } },
   });
-  return item?.order.paidAt ?? null;
+  return item?.order.paidAt ? { paidAt: item.order.paidAt, days: item.activeDays ?? 365 } : null;
 }
 
 export async function loadInvitation(where: { id: string } | { slug: string }, now = new Date()) {
   const inv = await prisma.invitation.findUnique({ where });
   if (!inv) return null;
-  const paidAt = await paidAtOf(inv.id);
-  return { ...inv, content: parseContent(inv.content), paidAt, activeUntil: activeUntil(paidAt, inv.activeUntilOverride), state: invitationState(inv, paidAt, now) };
+  const paid = await paidOf(inv.id);
+  const paidAt = paid?.paidAt ?? null;
+  return { ...inv, content: parseContent(inv.content), paidAt, activeUntil: activeUntil(paidAt, inv.activeUntilOverride, paid?.days), state: invitationState(inv, paidAt, now, paid?.days) };
 }
 
 export async function findEditable(id: string, token: string) {
@@ -82,8 +83,8 @@ export async function sweepInvitations(now = new Date()): Promise<{ drafts: numb
   let drafts = 0;
   let purged = 0;
   for (const inv of old) {
-    const paidAt = await paidAtOf(inv.id);
-    if (!paidAt) {
+    const paid = await paidOf(inv.id);
+    if (!paid) {
       // Draf yang masih menunggu konfirmasi transfer jangan dihapus.
       if (await prisma.orderItem.count({ where: { invitationId: inv.id, order: { status: "PENDING" } } })) continue;
       await prisma.invitation.delete({ where: { id: inv.id } });
@@ -91,7 +92,7 @@ export async function sweepInvitations(now = new Date()): Promise<{ drafts: numb
       drafts++;
       continue;
     }
-    const until = activeUntil(paidAt, inv.activeUntilOverride)!;
+    const until = activeUntil(paid.paidAt, inv.activeUntilOverride, paid.days)!;
     if (!inv.mediaPurgedAt && now.getTime() > until.getTime() + 30 * DAY) {
       await rm(invDir(inv.id), { recursive: true, force: true });
       await prisma.invitation.update({ where: { id: inv.id }, data: { mediaPurgedAt: now } });

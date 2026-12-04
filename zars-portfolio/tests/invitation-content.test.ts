@@ -10,13 +10,14 @@ test("konten bawaan lolos skema", () => {
   assert.doesNotThrow(() => invitationContentSchema.parse(base()));
 });
 
-test("skema menolak warna & URL foto asing, galeri > 12", () => {
+test("skema menolak warna & URL foto asing, galeri > 15", () => {
   assert.equal(invitationContentSchema.safeParse({ ...base(), tema: { ...base().tema, utama: "red" } }).success, false);
   for (const sampul of ["https://evil.example/x.jpg", "/uploads/inv/../x.jpg", "/uploads/projects/a.jpg"])
     assert.equal(invitationContentSchema.safeParse({ ...base(), foto: { ...base().foto, sampul } }).success, false, sampul);
   const ok = `/uploads/inv/${ID}/mx1-ab12.jpg`;
   assert.equal(invitationContentSchema.safeParse({ ...base(), foto: { ...base().foto, sampul: ok } }).success, true);
-  assert.equal(invitationContentSchema.safeParse({ ...base(), foto: { ...base().foto, galeri: Array(13).fill(ok) } }).success, false);
+  assert.equal(invitationContentSchema.safeParse({ ...base(), foto: { ...base().foto, galeri: Array(16).fill(ok) } }).success, false);
+  assert.equal(invitationContentSchema.safeParse({ ...base(), foto: { ...base().foto, galeri: Array(15).fill(ok) } }).success, true);
 });
 
 test("mergeDraft hanya menyalin isian draf", () => {

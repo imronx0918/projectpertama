@@ -1,3 +1,4 @@
+import { isTier, TIER_INFO } from "@/invitations/pricing";
 import { ExternalLink } from "lucide-react";
 import { InvitationRowActions } from "@/components/admin/InvitationRowActions";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -18,14 +19,14 @@ export default async function AdminInvitationsPage() {
   const invs = await prisma.invitation.findMany({ orderBy: { createdAt: "desc" }, take: 300, include: { _count: { select: { wishes: true } } } });
   const items = await prisma.orderItem.findMany({
     where: { invitationId: { in: invs.map((i) => i.id) } },
-    select: { invitationId: true, variant: true, order: { select: { status: true, paidAt: true, buyerName: true, code: true } } },
+    select: { invitationId: true, variant: true, activeDays: true, order: { select: { status: true, paidAt: true, buyerName: true, code: true } } },
   });
   const now = new Date();
   const rows = invs.map((inv) => {
     const mine = items.filter((i) => i.invitationId === inv.id);
     const paid = mine.filter((i) => i.order.status === "PAID").sort((a, b) => +(b.order.paidAt ?? 0) - +(a.order.paidAt ?? 0))[0];
     const paidAt = paid?.order.paidAt ?? null;
-    return { inv, paid, buyer: (paid ?? mine[0])?.order, state: invitationState(inv, paidAt, now), until: activeUntil(paidAt, inv.activeUntilOverride) };
+    return { inv, paid, buyer: (paid ?? mine[0])?.order, state: invitationState(inv, paidAt, now, paid?.activeDays ?? 365), until: activeUntil(paidAt, inv.activeUntilOverride, paid?.activeDays ?? 365) };
   });
 
   return (
@@ -59,7 +60,7 @@ export default async function AdminInvitationsPage() {
                   </a>
                   <p className="text-xs text-slate-500">
                     {inv.templateKey}
-                    {paid?.variant === "CUSTOM" && " · Custom"} · dibuat {formatDateID(inv.createdAt)}
+                    {paid && isTier(paid.variant) && ` · ${TIER_INFO[paid.variant].name.id}`} · dibuat {formatDateID(inv.createdAt)}
                   </p>
                 </td>
                 <td className="p-3">

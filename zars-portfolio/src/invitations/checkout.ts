@@ -1,16 +1,18 @@
 import { prisma } from "@/lib/prisma";
 import { createOrderRecord, type Buyer } from "@/lib/place-order";
+import { quote, TIER_INFO, type Tier } from "./pricing";
 import { findEditable } from "./service";
 
 export { buyerSchema } from "@/lib/place-order";
 
-type Args = { id: string; token: string; variant: "TEMPLATE" | "CUSTOM"; buyer: Buyer; lang: string; manual: boolean };
+type Args = { id: string; token: string; tier: Tier; addonIds: string[]; buyer: Buyer; lang: string; manual: boolean };
 
 /**
- * Pesanan untuk satu undangan. Harga dari DB sesuai varian; satu undangan hanya punya satu pesanan
- * PENDING (klik bayar berulang mengembalikan pesanan yang sama).
+ * Pesanan untuk satu undangan. Harga paket & add-on dari DB (bukan dari klien); satu undangan hanya
+ * punya satu pesanan PENDING (klik bayar berulang mengembalikan pesanan yang sama).
+ * Terima Beres & Eksklusif menunggu brief (data diinput admin).
  */
-export async function createInvitationOrder({ id, token, variant, buyer, lang, manual }: Args) {
+export async function createInvitationOrder({ id, token, tier, addonIds, buyer, lang, manual }: Args) {
   const inv = await findEditable(id, token);
   if (!inv) return { error: "Tautan edit tidak valid." } as const;
   if (inv.state !== "DRAFT") return { error: "Undangan ini sudah dibayar." } as const;
@@ -19,13 +21,16 @@ export async function createInvitationOrder({ id, token, variant, buyer, lang, m
   if (pending) return { order: pending.order, existing: true } as const;
 
   const p = inv.productId ? await prisma.product.findUnique({ where: { id: inv.productId } }) : null;
-  const price = variant === "CUSTOM" ? p?.customPrice : p?.price;
-  if (!p || !p.isActive || p.type !== "INVITATION" || price == null) return { error: "Produk undangan tidak tersedia." } as const;
+  const addons = await prisma.addon.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, price: true, forever: true } });
+  const q = p ? quote(p, tier, addons, addonIds) : null;
+  if (!p || !p.isActive || p.type !== "INVITATION" || !q) return { error: "Produk undangan tidak tersedia." } as const;
 
   const item = {
-    productId: p.id, type: "INVITATION", variant, price, invitationId: inv.id,
-    title: variant === "CUSTOM" ? `${p.title} (Custom)` : p.title,
-    workStatus: variant === "CUSTOM" ? "WAITING_BRIEF" : null,
+    productId: p.id, type: "INVITATION", variant: tier, price: q.price, invitationId: inv.id,
+    title: `${p.title} — ${TIER_INFO[tier].name.id}`,
+    workStatus: tier === "HEMAT" ? null : "WAITING_BRIEF",
+    addons: JSON.stringify(q.addons),
+    activeDays: q.days,
   };
   const order = await createOrderRecord({ items: [item], buyer, lang, manual });
   return { order, existing: false as const, items: [item] };

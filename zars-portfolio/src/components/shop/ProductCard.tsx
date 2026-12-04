@@ -46,8 +46,8 @@ export function ProductCard({ product, lang }: { product: ProductDTO; lang: Lang
         )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
           <p className="text-lg font-bold text-crisp">
-            {product.customPrice != null && <span className="mr-1 text-xs font-normal text-slate-400">{t.from}</span>}
-            {formatRupiah(product.price)}
+            {(product.customPrice != null || (invitation && product.priceHemat != null)) && <span className="mr-1 text-xs font-normal text-slate-400">{t.from}</span>}
+            {formatRupiah(invitation && product.priceHemat != null ? Math.min(product.priceHemat, product.price) : product.price)}
           </p>
           {invitation ? (
             <Link href={`/shop/${product.slug}`} className="btn btn-primary min-h-10 px-3.5 py-2 text-xs">

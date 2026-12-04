@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/SiteShell";
+import { PricingSection } from "@/components/invitation/PricingSection";
 import { StartInvitation } from "@/components/invitation/StartInvitation";
+import { activeAddons } from "@/invitations/addons";
+import { isTier, tierPrice, TIER_INFO, TIERS } from "@/invitations/pricing";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { Gallery } from "@/components/ui/Gallery";
 import type { ProductCategory } from "@/lib/constants";
@@ -12,7 +15,7 @@ import { dict, formatRupiah, pick } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { whatsappLink } from "@/lib/utils";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ paket?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [p, lang] = await Promise.all([getProductBySlug((await params).slug), getLang()]);
@@ -20,8 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: pick(p, "title", lang), description: pick(p, "summary", lang) };
 }
 
-export default async function ProductPage({ params }: Props) {
-  const { slug } = await params;
+export default async function ProductPage({ params, searchParams }: Props) {
+  const [{ slug }, { paket }] = await Promise.all([params, searchParams]);
   const [product, lang, profile] = await Promise.all([getProductBySlug(slug), getLang(), getProfile()]);
   if (!product) notFound();
   const t = dict[lang].shop;
@@ -29,6 +32,9 @@ export default async function ProductPage({ params }: Props) {
   const digital = product.type === "DIGITAL";
   const invitation = product.type === "INVITATION";
   const hint = pick(product, "briefHint", lang);
+  const addons = invitation ? await activeAddons(lang) : [];
+  const tier = invitation && isTier(paket) && tierPrice(product, paket) != null ? paket : undefined;
+  const minPrice = Math.min(...TIERS.map((k) => tierPrice(product, k) ?? Infinity));
 
   return (
     <SiteShell current="shop" profile={profile}>
@@ -63,10 +69,10 @@ export default async function ProductPage({ params }: Props) {
               {product.type === "INVITATION" ? (
                 <>
                   <p className="mb-4 text-3xl font-bold">
-                    {formatRupiah(product.price)}
-                    {product.customPrice != null && <span className="ml-2 text-sm font-normal text-slate-400">· {t.variantCustom} {formatRupiah(product.customPrice)}</span>}
+                    <span className="mr-2 text-sm font-normal text-slate-400">{t.from}</span>
+                    {formatRupiah(minPrice)}
                   </p>
-                  <StartInvitation productId={product.id} t={t} />
+                  <StartInvitation productId={product.id} t={t} tier={tier} tierName={tier && TIER_INFO[tier].name[lang]} />
                 </>
               ) : (
                 <AddToCart id={product.id} price={product.price} customPrice={product.customPrice} t={t} />
@@ -84,6 +90,7 @@ export default async function ProductPage({ params }: Props) {
             )}
           </div>
         </div>
+        {invitation && <PricingSection product={product} addons={addons} selected={tier} lang={lang} t={t} />}
         <section className="mt-14 max-w-3xl">
           <h2 className="text-xl font-semibold">{t.includes}</h2>
           <div className="mt-4 space-y-4 leading-relaxed text-slate-300">

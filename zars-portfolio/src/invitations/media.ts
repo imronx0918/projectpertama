@@ -2,7 +2,7 @@ import { readdirSync, statSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import type { InvitationState } from "./state";
 
-export const MAX_PHOTOS = 16; // galeri 12 + sampul + pria + wanita + 1 cadangan
+export const MAX_PHOTOS = 19; // galeri 15 + sampul + pria + wanita + 1 cadangan
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const MAX_MUSIC_BYTES = 8 * 1024 * 1024;
 

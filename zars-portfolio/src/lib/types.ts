@@ -107,6 +107,7 @@ export type ProductDTO = {
   category: string;
   demoUrl: string | null;
   customPrice: number | null;
+  priceHemat: number | null;
   templateKey: string | null;
   isActive: boolean;
   sortOrder: number;

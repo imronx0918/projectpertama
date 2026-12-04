@@ -26,7 +26,7 @@ export const invitationContentSchema = z.object({
     kado: z.object({ penerima: t(60), telepon: t(20), alamat: t(300) }),
   }),
   musik: z.object({ file: media("mp3"), judul: t(80), artis: t(80) }),
-  foto: z.object({ sampul: photo, pria: photo, wanita: photo, galeri: z.array(photo.refine((v) => v !== "")).max(12) }),
+  foto: z.object({ sampul: photo, pria: photo, wanita: photo, galeri: z.array(photo.refine((v) => v !== "")).max(15) }),
   tema: z.object({ utama: color, latar: color, tinta: color }),
 });
 export type InvitationContent = z.infer<typeof invitationContentSchema>;

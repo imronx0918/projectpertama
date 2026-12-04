@@ -35,7 +35,16 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-medium">{item.title}</p>
-                    <p className="text-xs text-slate-500">{item.type === "DIGITAL" ? `Digital · diunduh ${item.downloadCount}/10 kali` : `Jasa · ${WORK_LABEL[item.workStatus ?? "WAITING_BRIEF"]}`}</p>
+                    <p className="text-xs text-slate-500">
+                      {item.type === "DIGITAL"
+                        ? `Digital · diunduh ${item.downloadCount}/10 kali`
+                        : `${item.type === "INVITATION" ? "Undangan" : "Jasa"}${item.workStatus != null ? ` · ${WORK_LABEL[item.workStatus]}` : " · swalayan"}`}
+                    </p>
+                    {(JSON.parse(item.addons || "[]") as { name: string; price: number }[]).map((a) => (
+                      <p key={a.name} className="text-xs text-slate-600">
+                        + {a.name} ({formatRupiah(a.price)})
+                      </p>
+                    ))}
                   </div>
                   <p className="font-semibold">{formatRupiah(item.price)}</p>
                 </div>

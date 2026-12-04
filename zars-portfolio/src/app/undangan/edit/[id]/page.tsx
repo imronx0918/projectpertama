@@ -10,15 +10,17 @@ import { listWishes } from "@/invitations/wishes";
 import { orderUrlOf, siteUrl } from "@/lib/place-order";
 import { prisma } from "@/lib/prisma";
 import { isTemplateKey } from "@/invitations/template-keys";
+import { activeAddons } from "@/invitations/addons";
+import { isTier, tierPrice, TIERS, type Tier } from "@/invitations/pricing";
 
 export const dynamic = "force-dynamic";
 // Token ada di URL: jangan diindeks, jangan bocor lewat Referer.
 export const metadata: Metadata = { title: "Edit undangan", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ k?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ k?: string; paket?: string }> };
 
 export default async function EditInvitationPage({ params, searchParams }: Props) {
-  const [{ id }, { k = "" }] = await Promise.all([params, searchParams]);
+  const [{ id }, { k = "", paket }] = await Promise.all([params, searchParams]);
   const inv = await findEditable(id, k);
   if (!inv || !isTemplateKey(inv.templateKey) || inv.state === "DISABLED") {
     return (
@@ -35,14 +37,25 @@ export default async function EditInvitationPage({ params, searchParams }: Props
   }
   let aside = null;
   if (inv.state === "DRAFT") {
-    const [product, pendingItem] = await Promise.all([
+    const [product, pendingItem, addons] = await Promise.all([
       inv.productId ? prisma.product.findUnique({ where: { id: inv.productId } }) : null,
       prisma.orderItem.findFirst({ where: { invitationId: inv.id, order: { status: "PENDING" } }, select: { order: { select: { code: true, accessToken: true } } } }),
+      activeAddons(),
     ]);
-    if (product)
+    if (product) {
+      const prices = Object.fromEntries(TIERS.map((t) => [t, tierPrice(product, t)])) as Record<Tier, number | null>;
       aside = (
-        <PayCard id={inv.id} token={k} price={product.price} customPrice={product.customPrice} pendingUrl={pendingItem ? orderUrlOf(pendingItem.order) : null} manual={!process.env.MIDTRANS_SERVER_KEY} />
+        <PayCard
+          id={inv.id}
+          token={k}
+          prices={prices}
+          addons={addons}
+          defaultTier={isTier(paket) && prices[paket] != null ? paket : prices.STANDAR != null ? "STANDAR" : "HEMAT"}
+          pendingUrl={pendingItem ? orderUrlOf(pendingItem.order) : null}
+          manual={!process.env.MIDTRANS_SERVER_KEY}
+        />
       );
+    }
   } else if (inv.state === "ACTIVE") {
     const d = eventDate(inv.content.acara[0]);
     const wishes = await listWishes(inv.id, { includeHidden: true });

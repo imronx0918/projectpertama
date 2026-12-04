@@ -22,7 +22,7 @@ export type ProductFormValue = {
   id: string; type: string; slug: string; title: string; titleEn: string | null; summary: string; summaryEn: string | null;
   description: string; descriptionEn: string | null; price: number; thumbnail: string | null; gallery: string[];
   filePath: string | null; fileName: string | null; deliveryDays: number | null; briefHint: string | null; briefHintEn: string | null;
-  isActive: boolean; sortOrder: number; category: string; demoUrl: string | null; customPrice: number | null; templateKey: string | null;
+  isActive: boolean; sortOrder: number; category: string; demoUrl: string | null; customPrice: number | null; priceHemat: number | null; templateKey: string | null;
 };
 
 export function ProductForm({ product }: { product?: ProductFormValue }) {
@@ -88,7 +88,12 @@ export function ProductForm({ product }: { product?: ProductFormValue }) {
               className={inputError(e.slug) + " font-mono"}
             />
           </Field>
-          <Field label="Harga (Rp)" htmlFor="price" error={e.price} hint="Angka saja, mis. 49000">
+          {type === "INVITATION" && (
+            <Field label="Harga Paket Hemat (Rp, opsional)" htmlFor="priceHemat" error={e.priceHemat} hint="Swalayan: pembeli mengisi sendiri, aktif 6 bulan. Kosongkan bila tidak dijual.">
+              <input id="priceHemat" name="priceHemat" type="number" min={1000} step={1000} inputMode="numeric" defaultValue={product?.priceHemat ?? ""} className={inputError(e.priceHemat)} />
+            </Field>
+          )}
+          <Field label={type === "INVITATION" ? "Harga Paket Terima Beres (Rp)" : "Harga (Rp)"} htmlFor="price" error={e.price} hint={type === "INVITATION" ? "Paling diminati: data diinput admin, aktif 1 tahun." : "Angka saja, mis. 49000"}>
             <input id="price" name="price" type="number" min={1000} step={1000} inputMode="numeric" defaultValue={product?.price ?? ""} className={inputError(e.price)} />
           </Field>
         </div>
@@ -117,7 +122,12 @@ export function ProductForm({ product }: { product?: ProductFormValue }) {
           </Field>
           )}
           {type !== "DIGITAL" && (
-            <Field label="Harga Custom (Rp, opsional)" htmlFor="customPrice" error={e.customPrice} hint="Kosongkan bila tidak ada versi custom. Harus lebih mahal dari harga template.">
+            <Field
+              label={type === "INVITATION" ? "Harga Paket Eksklusif (Rp, opsional)" : "Harga Custom (Rp, opsional)"}
+              htmlFor="customPrice"
+              error={e.customPrice}
+              hint={type === "INVITATION" ? "Desain custom & prioritas. Harus lebih mahal dari Terima Beres." : "Kosongkan bila tidak ada versi custom. Harus lebih mahal dari harga template."}
+            >
               <input id="customPrice" name="customPrice" type="number" min={1000} step={1000} inputMode="numeric" defaultValue={product?.customPrice ?? ""} className={inputError(e.customPrice)} />
             </Field>
           )}

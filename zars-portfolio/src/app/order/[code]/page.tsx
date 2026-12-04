@@ -6,6 +6,7 @@ import { OpenEditorButton } from "@/components/invitation/OpenEditorButton";
 import { BriefForm } from "@/components/shop/BriefForm";
 import { OrderActions } from "@/components/shop/OrderActions";
 import { getProfile } from "@/lib/data";
+import { isTier, orderWaText } from "@/invitations/pricing";
 import { dict, formatRupiah, pick } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { snapScriptUrl } from "@/lib/midtrans";
@@ -49,6 +50,26 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const invIds = order.items.map((i) => i.invitationId).filter((x): x is string => !!x);
   const invSlugs = new Map((invIds.length ? await prisma.invitation.findMany({ where: { id: { in: invIds } }, select: { id: true, slug: true } }) : []).map((i) => [i.id, i.slug]));
   const StatusIcon = paid ? CheckCircle2 : order.status === "PENDING" ? Clock : XCircle;
+  const addonsOf = (raw: string) => {
+    try {
+      return JSON.parse(raw) as { name: string; price: number }[];
+    } catch {
+      return [];
+    }
+  };
+  const invItem = order.items.find((i) => i.type === "INVITATION" && isTier(i.variant));
+  const waText =
+    invItem && isTier(invItem.variant)
+      ? orderWaText({
+          code: order.code,
+          product: invItem.title.slice(0, invItem.title.lastIndexOf(" — ")) || invItem.title,
+          tier: invItem.variant,
+          slug: invItem.invitationId ? (invSlugs.get(invItem.invitationId) ?? null) : null,
+          base: invItem.price - addonsOf(invItem.addons).reduce((n, a) => n + a.price, 0),
+          addons: addonsOf(invItem.addons),
+          total: order.total,
+        })
+      : `${t.confirmWa}: ${order.code} (${formatRupiah(order.total)})`;
 
   return (
     <SiteShell profile={profile}>
@@ -71,7 +92,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <p className="mt-3 whitespace-pre-line rounded-xl bg-white/[0.04] p-3 text-sm text-crisp">{pick(profile, "paymentInfo", lang) || t.noPaymentInfo}</p>
             {profile.whatsapp && (
               <a
-                href={whatsappLink(profile.whatsapp, `${t.confirmWa}: ${order.code} (${formatRupiah(order.total)})`)}
+                href={whatsappLink(profile.whatsapp, waText)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary mt-4 px-5 py-2.5"
@@ -91,7 +112,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <ul className="mt-4 space-y-4">
             {order.items.map((item) => {
               const product = item.productId ? byId.get(item.productId) : undefined;
-              const title = product ? `${pick(product, "title", lang)}${item.variant === "CUSTOM" ? " (Custom)" : ""}` : item.title;
+              const title = item.type === "INVITATION" || !product ? item.title : `${pick(product, "title", lang)}${item.variant === "CUSTOM" ? " (Custom)" : ""}`;
               const left = Math.max(0, 10 - item.downloadCount);
               return (
                 <li key={item.id} className="glass rounded-2xl p-5">
@@ -99,6 +120,11 @@ export default async function OrderPage({ params, searchParams }: Props) {
                     <div>
                       <p className="font-medium">{title}</p>
                       <p className="text-xs text-slate-500">{item.type === "INVITATION" ? dict[lang].shop.invitation : item.type === "DIGITAL" ? dict[lang].shop.digital : dict[lang].shop.service}</p>
+                      {addonsOf(item.addons).map((a) => (
+                        <p key={a.name} className="text-xs text-slate-400">
+                          + {a.name} ({formatRupiah(a.price)})
+                        </p>
+                      ))}
                     </div>
                     <p className="font-semibold">{formatRupiah(item.price)}</p>
                   </div>

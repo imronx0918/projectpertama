@@ -16,10 +16,11 @@ test("isMp3: ID3 & frame sync; teks biasa & JPG bukan mp3; detectFileType tak be
   assert.equal(detectFileType(bytes(0x49, 0x44, 0x33, 3)), null);
 });
 
-test("mediaPlan: draf hanya 1 foto (mengganti), tanpa musik; aktif ≤ 16 foto, musik mengganti", () => {
+test("mediaPlan: draf hanya 1 foto (mengganti), tanpa musik; aktif ≤ 19 foto, musik mengganti", () => {
   assert.deepEqual(mediaPlan("DRAFT", { photos: 1, music: 0 }, "photo"), { replace: true });
   assert.ok("error" in mediaPlan("DRAFT", { photos: 0, music: 0 }, "music"));
-  assert.ok("error" in mediaPlan("ACTIVE", { photos: 16, music: 0 }, "photo"));
+  assert.ok("error" in mediaPlan("ACTIVE", { photos: 19, music: 0 }, "photo"));
+  assert.deepEqual(mediaPlan("ACTIVE", { photos: 18, music: 0 }, "photo"), { replace: false });
   assert.deepEqual(mediaPlan("ACTIVE", { photos: 3, music: 0 }, "photo"), { replace: false });
   assert.deepEqual(mediaPlan("ACTIVE", { photos: 3, music: 1 }, "music"), { replace: true });
   assert.ok("error" in mediaPlan("EXPIRED", { photos: 0, music: 0 }, "photo"));
