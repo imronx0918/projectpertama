@@ -1,6 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { setWishHidden } from "@/invitations/wishes";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { createInvitationOrder } from "@/invitations/checkout";
@@ -68,4 +70,13 @@ export async function issueEditLink(code: string, orderToken: string, itemId: st
   if (!inv) return { error: "Undangan tidak ditemukan." };
   const token = await rotateToken(inv.id);
   redirect(`/undangan/edit/${inv.id}?k=${token}`);
+}
+
+export async function toggleWish(id: string, token: string, wishId: string, hidden: boolean) {
+  const ok = await setWishHidden(id, token, wishId, hidden);
+  if (ok) {
+    const inv = await prisma.invitation.findUnique({ where: { id }, select: { slug: true } });
+    if (inv) revalidatePath(`/u/${inv.slug}`);
+  }
+  return ok;
 }

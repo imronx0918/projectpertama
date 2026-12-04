@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Editor } from "@/components/invitation/Editor";
 import { PayCard } from "@/components/invitation/PayCard";
 import { findEditable } from "@/invitations/service";
-import { orderUrlOf } from "@/lib/place-order";
+import { GuestBook } from "@/components/invitation/GuestBook";
+import { ShareTools } from "@/components/invitation/ShareTools";
+import { eventDate, fmtLong, pairName } from "@/invitations/format";
+import { listWishes } from "@/invitations/wishes";
+import { orderUrlOf, siteUrl } from "@/lib/place-order";
 import { prisma } from "@/lib/prisma";
 import { isTemplateKey } from "@/invitations/template-keys";
 
@@ -39,6 +43,15 @@ export default async function EditInvitationPage({ params, searchParams }: Props
       aside = (
         <PayCard id={inv.id} token={k} price={product.price} customPrice={product.customPrice} pendingUrl={pendingItem ? orderUrlOf(pendingItem.order) : null} manual={!process.env.MIDTRANS_SERVER_KEY} />
       );
+  } else if (inv.state === "ACTIVE") {
+    const d = eventDate(inv.content.acara[0]);
+    const wishes = await listWishes(inv.id, { includeHidden: true });
+    aside = (
+      <>
+        <ShareTools base={siteUrl()} slug={inv.slug} mempelai={pairName(inv.content)} tanggal={d ? fmtLong(d, inv.content.acara[0].zona, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""} />
+        <GuestBook id={inv.id} token={k} initial={wishes} />
+      </>
+    );
   }
   return (
     <Editor
