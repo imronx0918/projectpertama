@@ -1,17 +1,10 @@
 import { randomInt } from "node:crypto";
+import { parseCartKey, type Variant } from "./cart-key";
+
+export { cartKey, parseCartKey, type Variant } from "./cart-key";
 
 type ProductLike = { id: string; price: number; isActive: boolean; type: string; title: string; customPrice: number | null };
-export type Variant = "TEMPLATE" | "CUSTOM";
 export type DraftItem = { productId: string; type: string; title: string; price: number; variant: Variant };
-
-/** Kunci keranjang: `id` (Template) atau `id:custom`. */
-export const cartKey = (productId: string, variant: Variant) => (variant === "CUSTOM" ? `${productId}:custom` : productId);
-
-/** Kebalikan cartKey; id polos dari keranjang lama = Template. */
-export function parseCartKey(key: string): { productId: string; variant: Variant } {
-  const [productId = "", suffix] = key.split(":");
-  return { productId, variant: suffix === "custom" ? "CUSTOM" : "TEMPLATE" };
-}
 
 /** Susun item pesanan dari kunci keranjang: dedupe per kunci, buang produk nonaktif/tak dikenal/varian tak tersedia, harga dari DB. */
 export function buildOrderItems(keys: string[], products: readonly ProductLike[]) {

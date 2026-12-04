@@ -16,7 +16,7 @@ export default async function CartPage() {
     <SiteShell>
       <section className="container max-w-5xl pb-24 pt-32">
         <h1 className="section-title">{dict[lang].cart.title}</h1>
-        <CartView products={products} lang={lang} snapUrl={snapScriptUrl()} clientKey={process.env.MIDTRANS_CLIENT_KEY ?? ""} />
+        <CartView products={products} lang={lang} snapUrl={snapScriptUrl()} clientKey={process.env.MIDTRANS_CLIENT_KEY ?? ""} manual={!process.env.MIDTRANS_SERVER_KEY} />
       </section>
     </SiteShell>
   );

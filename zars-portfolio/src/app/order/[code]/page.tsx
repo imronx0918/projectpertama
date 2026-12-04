@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Download, MessageCircle, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Download, Landmark, MessageCircle, XCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
@@ -59,7 +59,27 @@ export default async function OrderPage({ params, searchParams }: Props) {
         </span>
         <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm text-slate-400">{t.saveLink}</p>
 
-        {order.status === "PENDING" && (
+        {order.status === "PENDING" && order.paymentMethod === "MANUAL" && (
+          <section className="mt-6 rounded-2xl border border-accent2/40 bg-accent2/[0.06] p-5">
+            <h2 className="flex items-center gap-2 font-semibold">
+              <Landmark size={18} className="text-accent2" /> {t.manualTitle}
+            </h2>
+            <p className="mt-2 text-sm text-slate-300">{t.manualHint.replace("{total}", formatRupiah(order.total))}</p>
+            <p className="mt-3 whitespace-pre-line rounded-xl bg-white/[0.04] p-3 text-sm text-crisp">{pick(profile, "paymentInfo", lang) || t.noPaymentInfo}</p>
+            {profile.whatsapp && (
+              <a
+                href={whatsappLink(profile.whatsapp, `${t.confirmWa}: ${order.code} (${formatRupiah(order.total)})`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary mt-4 px-5 py-2.5"
+              >
+                <MessageCircle size={16} /> {t.confirmWa}
+              </a>
+            )}
+          </section>
+        )}
+
+        {order.status === "PENDING" && order.paymentMethod !== "MANUAL" && (
           <OrderActions code={order.code} token={token} snapToken={order.midtransToken} snapUrl={snapScriptUrl()} clientKey={process.env.MIDTRANS_CLIENT_KEY ?? ""} t={t} />
         )}
 
@@ -68,7 +88,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <ul className="mt-4 space-y-4">
             {order.items.map((item) => {
               const product = item.productId ? byId.get(item.productId) : undefined;
-              const title = product ? pick(product, "title", lang) : item.title;
+              const title = product ? `${pick(product, "title", lang)}${item.variant === "CUSTOM" ? " (Custom)" : ""}` : item.title;
               const left = Math.max(0, 10 - item.downloadCount);
               return (
                 <li key={item.id} className="glass rounded-2xl p-5">
