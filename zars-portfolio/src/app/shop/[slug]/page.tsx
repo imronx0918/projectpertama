@@ -1,12 +1,13 @@
-import { ArrowLeft, Download, MessageCircle, NotebookPen, Timer } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, MessageCircle, NotebookPen, Timer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/SiteShell";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { Gallery } from "@/components/ui/Gallery";
+import type { ProductCategory } from "@/lib/constants";
 import { getProductBySlug, getProfile } from "@/lib/data";
-import { dict, formatRupiah, pick } from "@/lib/i18n";
+import { dict, pick } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { whatsappLink } from "@/lib/utils";
 
@@ -42,10 +43,9 @@ export default async function ProductPage({ params }: Props) {
             )}
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent2">{digital ? t.digital : t.service}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent2">{t.categories[product.category as ProductCategory] ?? (digital ? t.digital : t.service)}</p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
             <p className="mt-4 text-lg text-slate-400">{pick(product, "summary", lang)}</p>
-            <p className="mt-6 text-3xl font-bold">{formatRupiah(product.price)}</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-300">
               <li className="flex items-center gap-2">
                 {digital ? <Download size={16} className="text-accent2" /> : <Timer size={16} className="text-accent2" />}
@@ -57,9 +57,14 @@ export default async function ProductPage({ params }: Props) {
                 </li>
               )}
             </ul>
-            <div className="mt-8">
-              <AddToCart id={product.id} t={t} />
+            <div className="mt-6">
+              <AddToCart id={product.id} price={product.price} customPrice={product.customPrice} t={t} />
             </div>
+            {product.demoUrl && (
+              <a href={product.demoUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-3 px-5 py-3">
+                <ExternalLink size={16} /> {t.viewDemo}
+              </a>
+            )}
             {profile.whatsapp && (
               <a href={whatsappLink(profile.whatsapp, title)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-accent2">
                 <MessageCircle size={16} /> {t.consult}

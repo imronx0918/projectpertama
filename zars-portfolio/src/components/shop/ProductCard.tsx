@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Download, Palette, ShoppingBag, Timer } from "lucide-react";
+import { Check, Download, ExternalLink, Palette, ShoppingBag, Timer } from "lucide-react";
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
 import { dict, formatRupiah, pick, type Lang } from "@/lib/i18n";
@@ -38,8 +38,16 @@ export function ProductCard({ product, lang }: { product: ProductDTO; lang: Lang
           {digital ? <Download size={13} /> : <Timer size={13} />}
           {digital ? t.instant : `${t.delivery}: ${product.deliveryDays ?? "-"} ${t.days}`}
         </p>
+        {product.demoUrl && (
+          <a href={product.demoUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-accent2 hover:underline">
+            <ExternalLink size={13} /> {t.viewDemo}
+          </a>
+        )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <p className="text-lg font-bold text-crisp">{formatRupiah(product.price)}</p>
+          <p className="text-lg font-bold text-crisp">
+            {product.customPrice != null && <span className="mr-1 text-xs font-normal text-slate-400">{t.from}</span>}
+            {formatRupiah(product.price)}
+          </p>
           <button
             type="button"
             onClick={() => (inCart ? cart.remove(product.id) : cart.add(product.id))}

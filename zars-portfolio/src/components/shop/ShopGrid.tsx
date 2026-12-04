@@ -2,6 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 import { useState } from "react";
+import { PRODUCT_CATEGORIES } from "@/lib/constants";
 import { dict, type Lang } from "@/lib/i18n";
 import type { ProductDTO } from "@/lib/types";
 import { cn, whatsappLink } from "@/lib/utils";
@@ -9,26 +10,23 @@ import { ProductCard } from "./ProductCard";
 
 export function ShopGrid({ products, lang, whatsapp }: { products: ProductDTO[]; lang: Lang; whatsapp: string | null }) {
   const t = dict[lang].shop;
-  const [type, setType] = useState<"ALL" | "DIGITAL" | "SERVICE">("ALL");
-  const tabs = [
-    { id: "ALL", label: t.all },
-    { id: "DIGITAL", label: t.digital },
-    { id: "SERVICE", label: t.service },
-  ] as const;
-  const visible = type === "ALL" ? products : products.filter((p) => p.type === type);
+  const [cat, setCat] = useState<string>("ALL");
+  // Tab hanya untuk kategori yang punya produk, urut sesuai PRODUCT_CATEGORIES.
+  const tabs = [{ id: "ALL", label: t.all }, ...PRODUCT_CATEGORIES.filter((c) => products.some((p) => p.category === c)).map((c) => ({ id: c, label: t.categories[c] }))];
+  const visible = cat === "ALL" ? products : products.filter((p) => p.category === cat);
 
   return (
     <>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label={t.title} className="glass inline-flex gap-1 rounded-xl p-1">
+        <div role="tablist" aria-label={t.title} className="glass inline-flex flex-wrap gap-1 rounded-xl p-1">
           {tabs.map(({ id, label }) => (
             <button
               key={id}
               role="tab"
               type="button"
-              aria-selected={type === id}
-              onClick={() => setType(id)}
-              className={cn("min-h-9 rounded-lg px-3.5 text-sm font-medium transition", type === id ? "bg-gradient-to-r from-accent to-accent2 text-white" : "text-slate-400 hover:text-crisp")}
+              aria-selected={cat === id}
+              onClick={() => setCat(id)}
+              className={cn("min-h-9 rounded-lg px-3.5 text-sm font-medium transition", cat === id ? "bg-gradient-to-r from-accent to-accent2 text-white" : "text-slate-400 hover:text-crisp")}
             >
               {label}
             </button>
