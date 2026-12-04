@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EXPERIENCE_TYPES, SKILL_LEVELS } from "./constants";
+import { EXPERIENCE_TYPES, PRODUCT_CATEGORIES, SKILL_LEVELS } from "./constants";
 import { slugify } from "./utils";
 import { youtubeId } from "./video";
 
@@ -172,6 +172,8 @@ export const profileSchema = z.object({
   accentSecondary: hexColor,
   yearsExperience: intField(0, 80),
   projectsCompleted: intField(0, 100000),
+  paymentInfo: en(1000),
+  paymentInfoEn: en(1000),
 });
 
 export const messageSchema = z.object({
@@ -219,10 +221,18 @@ export const productSchema = z
       .pipe(z.number().int().min(1, "Minimal 1 hari").max(365).nullable()),
     briefHint: en(500),
     briefHintEn: en(500),
+    category: z.enum(PRODUCT_CATEGORIES, { error: "Pilih kategori" }).default("lainnya"),
+    demoUrl: optionalUrl.optional().transform((v) => v ?? null),
+    customPrice: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? Number(v) : null))
+      .pipe(z.number({ error: "Harga harus angka" }).int("Harga tanpa desimal").min(1000, "Harga minimal Rp1.000").max(100_000_000).nullable()),
     isActive: checkbox,
     sortOrder: intField(),
   })
-  .refine((v) => v.type !== "SERVICE" || v.deliveryDays !== null, { message: "Isi estimasi pengerjaan (hari)", path: ["deliveryDays"] });
+  .refine((v) => v.type !== "SERVICE" || v.deliveryDays !== null, { message: "Isi estimasi pengerjaan (hari)", path: ["deliveryDays"] })
+  .refine((v) => v.customPrice === null || v.customPrice > v.price, { message: "Harga custom harus lebih mahal dari harga template", path: ["customPrice"] });
 
 export type FieldErrors = Record<string, string[] | undefined>;
 export type ActionState = { ok: boolean; message?: string; errors?: FieldErrors; ts?: number };

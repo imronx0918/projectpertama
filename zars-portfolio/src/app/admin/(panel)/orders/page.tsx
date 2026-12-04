@@ -84,6 +84,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                     <td className="px-4 py-3 font-medium">{formatRupiah(o.total)}</td>
                     <td className="px-4 py-3">
                       <span className={cn("rounded px-2 py-0.5 text-xs font-medium", STATUS_CLS[o.status])}>{STATUS_LABEL[o.status] ?? o.status}</span>
+                      {o.paymentMethod === "MANUAL" && <span className="ml-1 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">Manual</span>}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600">{services.length ? (o.status === "PAID" && open ? `${open} belum selesai` : `${services.length} jasa`) : "—"}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{formatDateID(o.createdAt, true)}</td>

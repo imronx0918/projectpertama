@@ -8,6 +8,9 @@ import { saveProduct } from "@/app/admin/_actions/products";
 import { slugify } from "@/lib/utils";
 import { BilingualField } from "./BilingualField";
 import { Field, inputError } from "./Field";
+import { PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/constants";
+
+const CATEGORY_LABEL: Record<ProductCategory, string> = { undangan: "Undangan Pernikahan", lembaga: "Website Lembaga", toko: "Website Toko", lainnya: "Lainnya" };
 import { GalleryInput } from "./GalleryInput";
 import { ImageUpload } from "./ImageUpload";
 import { ProductFileUpload } from "./ProductFileUpload";
@@ -18,7 +21,7 @@ export type ProductFormValue = {
   id: string; type: string; slug: string; title: string; titleEn: string | null; summary: string; summaryEn: string | null;
   description: string; descriptionEn: string | null; price: number; thumbnail: string | null; gallery: string[];
   filePath: string | null; fileName: string | null; deliveryDays: number | null; briefHint: string | null; briefHintEn: string | null;
-  isActive: boolean; sortOrder: number;
+  isActive: boolean; sortOrder: number; category: string; demoUrl: string | null; customPrice: number | null;
 };
 
 export function ProductForm({ product }: { product?: ProductFormValue }) {
@@ -87,6 +90,24 @@ export function ProductForm({ product }: { product?: ProductFormValue }) {
             <input id="price" name="price" type="number" min={1000} step={1000} inputMode="numeric" defaultValue={product?.price ?? ""} className={inputError(e.price)} />
           </Field>
         </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Kategori" htmlFor="category" error={e.category} hint="Menentukan tab di halaman toko.">
+            <select id="category" name="category" defaultValue={product?.category ?? "lainnya"} className={inputError(e.category)}>
+              {PRODUCT_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {CATEGORY_LABEL[c]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Harga Custom (Rp, opsional)" htmlFor="customPrice" error={e.customPrice} hint="Kosongkan bila tidak ada versi custom. Harus lebih mahal dari harga template.">
+            <input id="customPrice" name="customPrice" type="number" min={1000} step={1000} inputMode="numeric" defaultValue={product?.customPrice ?? ""} className={inputError(e.customPrice)} />
+          </Field>
+        </div>
+        <Field label="Link Demo (opsional)" htmlFor="demoUrl" error={e.demoUrl} hint="Contoh hasil yang bisa dibuka calon pembeli, mis. https://demo.zars.my.id/lembaga">
+          <input id="demoUrl" name="demoUrl" type="url" inputMode="url" placeholder="https://" defaultValue={product?.demoUrl ?? ""} className={inputError(e.demoUrl)} />
+        </Field>
 
         <BilingualField name="summary" label="Ringkasan" multiline rows={2} maxLength={200} defaultId={product?.summary} defaultEn={product?.summaryEn} errors={e} hint="Tampil di kartu produk." />
         <BilingualField name="description" label="Deskripsi & Isi Paket" multiline rows={7} defaultId={product?.description} defaultEn={product?.descriptionEn} errors={e} hint="Pisahkan paragraf dengan baris kosong." />

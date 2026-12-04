@@ -1,6 +1,7 @@
 import { ArrowLeft, Download, Mail, MessageCircle, Paperclip } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MarkPaidForm } from "@/components/admin/MarkPaidForm";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { WorkStatusForm } from "@/components/admin/WorkStatusForm";
 import { formatRupiah } from "@/lib/i18n";
@@ -73,7 +74,10 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               <span className={cn("rounded px-2 py-0.5 text-xs font-medium", STATUS_CLS[order.status])}>{STATUS_LABEL[order.status] ?? order.status}</span>
               <span className="text-lg font-bold">{formatRupiah(order.total)}</span>
             </div>
-            {order.paymentType && <p className="text-xs text-slate-500">Metode: {order.paymentType}</p>}
+            <p className="text-xs text-slate-500">
+              Cara bayar: {order.paymentMethod === "MANUAL" ? "Transfer manual" : "Midtrans"}
+              {order.paymentType && ` · ${order.paymentType}`}
+            </p>
             <hr className="border-slate-100" />
             <p className="font-medium">{order.buyerName}</p>
             <a href={`mailto:${order.buyerEmail}`} className="flex items-center gap-2 text-red-700 hover:underline">
@@ -84,6 +88,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             </a>
             <p className="text-xs text-slate-500">Bahasa pembeli: {order.lang === "en" ? "English" : "Indonesia"}</p>
           </section>
+          {order.status === "PENDING" && order.paymentMethod === "MANUAL" && <MarkPaidForm orderId={order.id} total={formatRupiah(order.total)} />}
           <section className="admin-card space-y-2 p-5 text-sm">
             <p className="font-medium">Link halaman pesanan pembeli</p>
             <p className="break-all rounded bg-slate-50 p-2 font-mono text-[11px]">{buyerLink}</p>

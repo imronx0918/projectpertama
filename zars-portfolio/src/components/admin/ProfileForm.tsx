@@ -108,6 +108,21 @@ export function ProfileForm({ profile }: { profile: ProfileDTO }) {
         </section>
 
         <section className="admin-card space-y-5 p-6">
+          <h2 className="font-semibold text-slate-900">Pembayaran Transfer Manual</h2>
+          <BilingualField
+            name="paymentInfo"
+            label="Instruksi transfer"
+            multiline
+            rows={3}
+            maxLength={1000}
+            defaultId={profile.paymentInfo}
+            defaultEn={profile.paymentInfoEn}
+            errors={e}
+            hint="Bank, nomor rekening, atas nama. Tampil di halaman pesanan selama Midtrans belum aktif."
+          />
+        </section>
+
+        <section className="admin-card space-y-5 p-6">
           <div>
             <h2 className="font-semibold text-slate-900">Warna Aksen 3D & Glow</h2>
             <p className="mt-1 text-xs text-slate-500">Dipakai scene 3D hero, garis neon, tombol CTA, dan efek glow.</p>

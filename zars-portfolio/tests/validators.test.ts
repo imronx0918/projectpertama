@@ -62,3 +62,19 @@ test("productSchema: jasa wajib estimasi hari 1–365; tipe lain ditolak", () =>
   assert.equal(productSchema.parse({ ...baseProduct, type: "SERVICE", deliveryDays: "5" }).deliveryDays, 5);
   assert.equal(productSchema.safeParse({ ...baseProduct, type: "FISIK" }).success, false);
 });
+
+test("productSchema: customPrice harus lebih mahal dari harga template", () => {
+  const r = productSchema.safeParse({ ...baseProduct, price: "150000", customPrice: "100000" });
+  assert.equal(r.success, false);
+  assert.ok(r.error!.issues.some((i) => i.path[0] === "customPrice"));
+  assert.equal(productSchema.parse({ ...baseProduct, price: "150000", customPrice: "750000" }).customPrice, 750000);
+});
+
+test("productSchema: customPrice kosong → null; kategori bawaan lainnya; demoUrl javascript: ditolak", () => {
+  const ok = productSchema.parse({ ...baseProduct, customPrice: "" });
+  assert.equal(ok.customPrice, null);
+  assert.equal(ok.category, "lainnya");
+  assert.equal(productSchema.parse({ ...baseProduct, category: "undangan" }).category, "undangan");
+  assert.equal(productSchema.safeParse({ ...baseProduct, category: "ngawur" }).success, false);
+  assert.equal(productSchema.safeParse({ ...baseProduct, demoUrl: "javascript:alert(1)" }).success, false);
+});
