@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import type { InvitationContent } from "./content";
+import type { WishDTO } from "./wishes";
 
 export type TemplateProps = {
   content: InvitationContent;
@@ -7,5 +7,6 @@ export type TemplateProps = {
   guest?: string;
   /** Pratinjau di editor: tanpa kunci sampul & animasi, elemen fixed tetap di dalam panel. */
   preview?: boolean;
-  slots?: { wishes?: ReactNode };
+  /** Buku tamu publik (null = demo/pratinjau: formulir tampil tanpa daftar dari DB). */
+  wishes?: { slug: string; list: WishDTO[] };
 };

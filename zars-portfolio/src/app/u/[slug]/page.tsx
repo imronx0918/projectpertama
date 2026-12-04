@@ -4,6 +4,7 @@ import { pairName } from "@/invitations/format";
 import { loadInvitation } from "@/invitations/service";
 import { isTemplateKey } from "@/invitations/template-keys";
 import { TEMPLATES } from "@/invitations/templates";
+import { listWishes } from "@/invitations/wishes";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +15,12 @@ async function resolve(slug: string) {
   if (slug.startsWith("demo-")) {
     const key = slug.slice(5);
     if (!isTemplateKey(key)) return null;
-    return { key, content: TEMPLATES[key].demo(), state: "ACTIVE" as const };
+    return { key, slug, id: null, content: TEMPLATES[key].demo(), state: "ACTIVE" as const };
   }
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
   const inv = await loadInvitation({ slug });
   if (!inv || !isTemplateKey(inv.templateKey) || (inv.state !== "ACTIVE" && inv.state !== "EXPIRED")) return null;
-  return { key: inv.templateKey, content: inv.content, state: inv.state };
+  return { key: inv.templateKey, slug, id: inv.id, content: inv.content, state: inv.state };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -47,5 +48,6 @@ export default async function InvitationPage({ params, searchParams }: Props) {
   }
   const { Component } = TEMPLATES[r.key];
   const to = (await searchParams).to?.slice(0, 80).trim();
-  return <Component content={r.content} mode="full" guest={to || undefined} />;
+  const list = r.id ? await listWishes(r.id, { includeHidden: false }) : [];
+  return <Component content={r.content} mode="full" guest={to || undefined} wishes={{ slug: r.slug, list }} />;
 }

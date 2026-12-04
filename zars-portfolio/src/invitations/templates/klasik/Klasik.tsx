@@ -4,6 +4,7 @@ import { Amiri, Gochi_Hand, Outfit, Patrick_Hand, Space_Mono } from "next/font/g
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { TemplateProps } from "../../types";
 import { calendarUrl, eventDate, fmtLong, fmtShort, fmtTime, pairName } from "../../format";
+import { Wishes } from "./Wishes";
 import "./klasik.css";
 
 const gochi = Gochi_Hand({ weight: "400", subsets: ["latin"], variable: "--font-gochi", display: "swap" });
@@ -14,7 +15,7 @@ const mono = Space_Mono({ weight: "700", subsets: ["latin"], variable: "--font-m
 const FONTS = [gochi, patrick, amiri, outfit, mono].map((f) => f.variable).join(" ");
 
 /** Port desain undangan Imron & Azizah (PHP) — sampul doodle, benang, kalender miring, kartu ATM. */
-export default function Klasik({ content: c, mode, guest, preview, slots }: TemplateProps) {
+export default function Klasik({ content: c, mode, guest, preview, wishes }: TemplateProps) {
   const root = useRef<HTMLDivElement>(null);
   const [opened, setOpened] = useState(!!preview);
   const draft = mode === "draft";
@@ -118,7 +119,7 @@ export default function Klasik({ content: c, mode, guest, preview, slots }: Temp
                 </section>
               )}
               {c.hadiah.aktif && <Gift c={c} />}
-              {slots?.wishes}
+              {wishes && <Wishes slug={wishes.slug} list={wishes.list} guest={guest} />}
             </>
           )}
           {draft && <Lock title="Galeri, Tanda Kasih & Ucapan Tamu" />}
