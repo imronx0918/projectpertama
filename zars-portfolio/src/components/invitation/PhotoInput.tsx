@@ -38,7 +38,6 @@ export function PhotoInput({ ctx, label, value, onChange, kind = "photo" }: { ct
       <p className="admin-label">{label}</p>
       <div className="flex items-center gap-3">
         {value && kind === "photo" ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="" className="h-16 w-16 rounded-lg object-cover" />
         ) : (
           <div className="grid h-16 w-16 place-items-center rounded-lg bg-slate-100 text-slate-400">{kind === "music" ? <Music size={20} /> : <ImagePlus size={20} />}</div>

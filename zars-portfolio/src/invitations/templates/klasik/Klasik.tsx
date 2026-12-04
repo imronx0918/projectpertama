@@ -112,7 +112,6 @@ export default function Klasik({ content: c, mode, guest, preview, wishes }: Tem
                   <h2 className="hand t-m" data-a="up">Galeri</h2>
                   <div className="gal">
                     {c.foto.galeri.map((src, i) => (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img key={src} src={src} alt={`Foto ${i + 1}`} loading="lazy" data-a="up" />
                     ))}
                   </div>
@@ -138,7 +137,6 @@ export default function Klasik({ content: c, mode, guest, preview, wishes }: Tem
               <div className="strip" data-a="tilt">
                 {[0, 1, 2].map((i) =>
                   !draft && c.foto.galeri[i] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img key={i} src={c.foto.galeri[i]} alt={`Foto kenangan ${i + 1}`} loading="lazy" />
                   ) : (
                     <Ph key={i} label={`Foto ${i + 1}`} />
@@ -211,7 +209,6 @@ function Player({ c }: { c: C }) {
       <div className={"player" + (playing ? " playing" : "")} data-a="zoom">
         <div className="thumb">
           {c.foto.sampul ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={c.foto.sampul} alt="" />
           ) : (
             <svg className="disc" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#120f0f" stroke="#5a4b48" /><circle cx="30" cy="30" r="9" fill="var(--c)" /></svg>

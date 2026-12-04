@@ -242,7 +242,6 @@ function FullSections({ c, up, ctx }: { c: InvitationContent; up: Up; ctx: { id:
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {c.foto.galeri.map((src, i) => (
             <div key={src} className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`Foto galeri ${i + 1}`} className="aspect-square w-full rounded-lg object-cover" />
               <button type="button" aria-label={`Hapus foto ${i + 1}`} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-red-600" onClick={() => up((d) => void d.foto.galeri.splice(i, 1))}>
                 <Trash2 size={13} />
