@@ -262,6 +262,31 @@ function FullSections({ c, up, ctx }: { c: InvitationContent; up: Up; ctx: { id:
         <p className="text-xs text-slate-500">Pastikan Anda berhak memakai lagu yang diunggah.</p>
       </Card>
 
+      <Card title="Video & live streaming">
+        <Text
+          label="Video YouTube (opsional)"
+          type="url"
+          value={c.video.url}
+          max={300}
+          hint="Tempel tautan video YouTube, mis. https://youtu.be/xxxx — tampil setelah galeri."
+          onChange={(v) => up((d) => void (d.video.url = v.trim()))}
+        />
+        <Toggle label="Tampilkan live streaming" checked={c.live.aktif} onChange={(v) => up((d) => void (d.live.aktif = v))} />
+        {c.live.aktif && (
+          <>
+            <Text
+              label="Tautan siaran"
+              type="url"
+              value={c.live.url}
+              max={500}
+              hint="YouTube Live, Instagram, Zoom, atau lainnya — diawali https://"
+              onChange={(v) => up((d) => void (d.live.url = v.trim()))}
+            />
+            <Text label="Kalimat (opsional)" value={c.live.teks} max={200} multiline onChange={(v) => up((d) => void (d.live.teks = v))} />
+          </>
+        )}
+      </Card>
+
       <Card title="Tanda kasih">
         <Toggle label="Tampilkan tanda kasih" checked={c.hadiah.aktif} onChange={(v) => up((d) => void (d.hadiah.aktif = v))} />
         {c.hadiah.aktif && (

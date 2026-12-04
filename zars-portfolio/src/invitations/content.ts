@@ -8,6 +8,8 @@ const url = z.string().trim().max(500).regex(/^(https:\/\/\S+)?$/, "Tautan harus
 /** Hanya berkas milik undangan sendiri di /uploads/inv/<id>/ (bukan URL luar, tanpa traversal). */
 const media = (ext: string) => z.string().regex(new RegExp(`^(/uploads/inv/[a-z0-9]{8,32}/[a-z0-9-]{4,40}\\.(${ext}))?$`), "Berkas tidak valid");
 const photo = media("jpg|png|webp");
+/** Video hanya dari YouTube (disematkan lewat youtube-nocookie). */
+const youtube = z.string().trim().max(300).regex(/^(https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|live\/|embed\/)|youtu\.be\/)[\w-]{11}\S*)?$/, "Tautan harus video YouTube");
 
 const person = z.object({ panggilan: t(30), lengkap: t(80), keterangan: t(60), ayah: t(80), ibu: t(80) });
 const event = z.object({ nama: t(40), tanggal: date, mulai: time, selesai: time, zona: z.enum(["WIB", "WITA", "WIT"]), tempat: t(100), alamat: t(300), maps: url });
@@ -28,6 +30,9 @@ export const invitationContentSchema = z.object({
   musik: z.object({ file: media("mp3"), judul: t(80), artis: t(80) }),
   foto: z.object({ sampul: photo, pria: photo, wanita: photo, galeri: z.array(photo.refine((v) => v !== "")).max(15) }),
   tema: z.object({ utama: color, latar: color, tinta: color }),
+  // Ditambahkan belakangan: bawaan agar konten lama tetap terbaca.
+  video: z.object({ url: youtube }).default({ url: "" }),
+  live: z.object({ aktif: z.boolean(), url, teks: t(200) }).default({ aktif: false, url: "", teks: "" }),
 });
 export type InvitationContent = z.infer<typeof invitationContentSchema>;
 
@@ -58,6 +63,8 @@ export function defaultContent(): InvitationContent {
     musik: { file: "", judul: "", artis: "" },
     foto: { sampul: "", pria: "", wanita: "", galeri: [] },
     tema: { utama: "#a8131c", latar: "#f7f4f0", tinta: "#2d2424" },
+    video: { url: "" },
+    live: { aktif: false, url: "", teks: "" },
   };
 }
 

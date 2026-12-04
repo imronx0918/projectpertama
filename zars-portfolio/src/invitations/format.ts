@@ -29,3 +29,9 @@ export function calendarUrl(c: InvitationContent, start: Date) {
   const q = new URLSearchParams({ action: "TEMPLATE", text: `Pernikahan ${pairName(c)}`, dates: `${iso(start)}/${iso(end)}`, location: [a.tempat, a.alamat].filter(Boolean).join(", ") });
   return `https://calendar.google.com/calendar/render?${q}`;
 }
+
+/** ID video YouTube (11 karakter) dari tautan watch/youtu.be/shorts/live/embed; null bila bukan YouTube. */
+export function youtubeId(url: string): string | null {
+  const m = url.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { defaultContent, invitationContentSchema, mergeDraft } from "../src/invitations/content";
+import { defaultContent, invitationContentSchema, mergeDraft, parseContent } from "../src/invitations/content";
+import { youtubeId } from "../src/invitations/format";
 import { activeUntil, invitationState } from "../src/invitations/state";
 
 const ID = "cmx7abc123";
@@ -44,4 +45,28 @@ test("invitationState turunan dari pembayaran & masa aktif", () => {
   assert.equal(invitationState({ disabled: true, activeUntilOverride: null }, paid, new Date("2026-02-01T00:00:00Z")), "DISABLED");
   assert.equal(activeUntil(paid, null)?.toISOString(), "2027-01-01T00:00:00.000Z");
   assert.equal(activeUntil(null, null), null);
+});
+
+test("konten lama tanpa video/live tetap terbaca utuh; video hanya YouTube; live wajib https", () => {
+  const old = base() as Record<string, unknown>;
+  delete old.video;
+  delete old.live;
+  const parsed = parseContent(JSON.stringify({ ...old, pria: { ...base().pria, panggilan: "Budi" } }));
+  assert.equal(parsed.pria.panggilan, "Budi");
+  assert.deepEqual(parsed.video, { url: "" });
+  assert.deepEqual(parsed.live, { aktif: false, url: "", teks: "" });
+  for (const url of ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ?t=3", "https://youtube.com/shorts/dQw4w9WgXcQ", "https://www.youtube.com/live/dQw4w9WgXcQ"]) {
+    assert.equal(invitationContentSchema.safeParse({ ...base(), video: { url } }).success, true, url);
+    assert.equal(youtubeId(url), "dQw4w9WgXcQ");
+  }
+  assert.equal(invitationContentSchema.safeParse({ ...base(), video: { url: "https://evil.example/v.mp4" } }).success, false);
+  assert.equal(invitationContentSchema.safeParse({ ...base(), live: { aktif: true, url: "javascript:alert(1)", teks: "" } }).success, false);
+  assert.equal(youtubeId("https://vimeo.com/123"), null);
+});
+
+test("mergeDraft tidak menyalin video & live (fitur berbayar)", () => {
+  const prev = base();
+  const input = { ...prev, video: { url: "https://youtu.be/dQw4w9WgXcQ" }, live: { aktif: true, url: "https://zoom.us/j/1", teks: "x" } };
+  const m = mergeDraft(prev, input);
+  assert.deepEqual([m.video.url, m.live.aktif], ["", false]);
 });

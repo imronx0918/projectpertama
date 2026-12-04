@@ -4,7 +4,7 @@ import { Amiri, Gochi_Hand, Outfit, Patrick_Hand, Space_Mono } from "next/font/g
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { TemplateProps } from "../../types";
-import { calendarUrl, eventDate, fmtLong, fmtShort, fmtTime, pairName } from "../../format";
+import { calendarUrl, eventDate, fmtLong, fmtShort, fmtTime, pairName, youtubeId } from "../../format";
 import { burst, Type } from "./fx";
 import { Wishes } from "./Wishes";
 import "./klasik.css";
@@ -272,11 +272,27 @@ export default function Klasik({ content: c, mode, guest, preview, wishes }: Tem
           </section>
 
           {draft ? (
-            <Lock title="Kisah, Acara & Lokasi" />
+            <Lock title="Kisah, Acara, Lokasi & Live Streaming" />
           ) : (
             <>
               {c.kisah.aktif && c.kisah.bab.length > 0 && <Story c={c} />}
               <Events c={c} />
+              {c.live.aktif && c.live.url && (
+                <section id="live">
+                  <svg className="live-ico wig" data-a="pop" viewBox="0 0 48 40" aria-hidden="true"><rect className="dd" x="4" y="8" width="30" height="24" rx="4" /><path className="dd" d="M34 16l10-6v20l-10-6" /><circle cx="12" cy="15" r="3" fill="var(--c)" className="hb" /></svg>
+                  <Type className="hand t-m" text="Live Streaming" />
+                  <p className="sub" data-a="up">{c.live.teks || "Bagi keluarga dan sahabat yang berhalangan hadir, saksikan momen bahagia kami secara langsung."}</p>
+                  {long && (
+                    <p className="small" data-a="up">
+                      {long}
+                      {c.acara[0].mulai && ` · ${c.acara[0].mulai} ${zona}`}
+                    </p>
+                  )}
+                  <a className="btn" data-a="pop" href={c.live.url} target="_blank" rel="noopener noreferrer">
+                    Tonton Siaran Langsung
+                  </a>
+                </section>
+              )}
               {c.foto.galeri.length > 3 && (
                 <section id="galeri">
                   <Type className="hand t-m" text="Galeri" />
@@ -287,11 +303,26 @@ export default function Klasik({ content: c, mode, guest, preview, wishes }: Tem
                   </div>
                 </section>
               )}
+              {youtubeId(c.video.url) && (
+                <section id="video">
+                  <Type className="hand t-m" text="Our Video" />
+                  <div className="vid" data-a="zoom">
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${youtubeId(c.video.url)}?rel=0`}
+                      title={`Video ${pair}`}
+                      loading="lazy"
+                      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                  </div>
+                </section>
+              )}
               {c.hadiah.aktif && (c.hadiah.rekening.length > 0 || c.hadiah.kado.alamat) && <Gift c={c} />}
               {wishes && <Wishes slug={wishes.slug} list={wishes.list} guest={guest} />}
             </>
           )}
-          {draft && <Lock title="Galeri, Tanda Kasih & Ucapan Tamu" />}
+          {draft && <Lock title="Galeri, Video, Tanda Kasih & Ucapan Tamu" />}
 
           {/* ================= HITUNG MUNDUR ================= */}
           <section id="final">
