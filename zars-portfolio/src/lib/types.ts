@@ -38,6 +38,8 @@ export type ProfileDTO = {
   accentSecondary: string;
   yearsExperience: number;
   projectsCompleted: number;
+  paymentInfo: string | null;
+  paymentInfoEn: string | null;
 };
 
 export type ProjectDTO = {
@@ -102,6 +104,9 @@ export type ProductDTO = {
   deliveryDays: number | null;
   briefHint: string | null;
   briefHintEn: string | null;
+  category: string;
+  demoUrl: string | null;
+  customPrice: number | null;
   isActive: boolean;
   sortOrder: number;
 };

@@ -52,6 +52,8 @@ model Profile {
   accentSecondary   String   @default("#F08519")
   yearsExperience   Int      @default(0)
   projectsCompleted Int      @default(0)
+  paymentInfo       String? // instruksi transfer manual (bank, nomor, atas nama)
+  paymentInfoEn     String?
   updatedAt         DateTime @updatedAt
 }
 
@@ -155,6 +157,9 @@ model Product {
   deliveryDays  Int? // SERVICE
   briefHint     String?
   briefHintEn   String?
+  category      String      @default("lainnya") // undangan | lembaga | toko | lainnya
+  demoUrl       String?
+  customPrice   Int? // harga varian Custom; null = hanya Template
   isActive      Boolean     @default(true)
   sortOrder     Int         @default(0)
   createdAt     DateTime    @default(now())
@@ -173,6 +178,7 @@ model Order {
   buyerWhatsapp String
   lang          String      @default("id")
   status        String      @default("PENDING") // PENDING | PAID | EXPIRED | FAILED
+  paymentMethod String      @default("MIDTRANS") // MIDTRANS | MANUAL (transfer, dikonfirmasi admin)
   midtransToken String?
   paymentType   String?
   paidAt        DateTime?
@@ -200,6 +206,7 @@ model OrderItem {
   briefAt       DateTime?
   workStatus    String? // SERVICE: WAITING_BRIEF | IN_PROGRESS | DONE
   deliveryNote  String?
+  variant       String    @default("TEMPLATE") // TEMPLATE | CUSTOM (snapshot)
 
   @@index([orderId])
 }

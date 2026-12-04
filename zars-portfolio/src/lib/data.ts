@@ -54,6 +54,9 @@ export function toProductDTO(p: Product): ProductDTO {
     deliveryDays: p.deliveryDays,
     briefHint: p.briefHint,
     briefHintEn: p.briefHintEn,
+    category: p.category,
+    demoUrl: p.demoUrl,
+    customPrice: p.customPrice,
     isActive: p.isActive,
     sortOrder: p.sortOrder,
   };

@@ -16,3 +16,7 @@ export const NAV_ITEMS = [
   { key: "shop", id: "shop", href: "/shop" },
   { key: "contact", id: "contact", href: "/#contact" },
 ] as const;
+
+/** Kategori produk toko (tab katalog); label dari dict.shop.categories[key]. */
+export const PRODUCT_CATEGORIES = ["undangan", "lembaga", "toko", "lainnya"] as const;
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
