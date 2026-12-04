@@ -15,7 +15,8 @@ export function buildOrderItems(keys: string[], products: readonly ProductLike[]
     const { productId, variant } = parseCartKey(key);
     const p = byId.get(productId);
     const price = variant === "CUSTOM" ? p?.customPrice : p?.price;
-    if (!p || !p.isActive || price == null) dropped.push(key);
+    // Undangan hanya dibayar dari editornya (perlu invitationId), bukan dari keranjang.
+    if (!p || !p.isActive || price == null || p.type === "INVITATION") dropped.push(key);
     else items.push({ productId: p.id, type: p.type, title: variant === "CUSTOM" ? `${p.title} (Custom)` : p.title, price, variant });
   }
   return { items, total: items.reduce((n, i) => n + i.price, 0), dropped };

@@ -42,3 +42,9 @@ test("parseCartKey/cartKey: id polos lama = TEMPLATE; bolak-balik konsisten", ()
   assert.deepEqual(parseCartKey(cartKey("abc", "CUSTOM")), { productId: "abc", variant: "CUSTOM" });
   assert.equal(cartKey("abc", "TEMPLATE"), "abc");
 });
+
+test("buildOrderItems: produk undangan tidak bisa lewat keranjang", () => {
+  const r = buildOrderItems(["p1"], [prod("p1", 99000, true, "INVITATION")]);
+  assert.deepEqual(r.dropped, ["p1"]);
+  assert.equal(r.items.length, 0);
+});

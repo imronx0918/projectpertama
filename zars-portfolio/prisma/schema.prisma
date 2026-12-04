@@ -141,7 +141,7 @@ model Category {
 
 model Product {
   id            String      @id @default(cuid())
-  type          String // DIGITAL | SERVICE
+  type          String // DIGITAL | SERVICE | INVITATION
   slug          String      @unique
   title         String
   titleEn       String?
@@ -160,6 +160,7 @@ model Product {
   category      String      @default("lainnya") // undangan | lembaga | toko | lainnya
   demoUrl       String?
   customPrice   Int? // harga varian Custom; null = hanya Template
+  templateKey   String? // INVITATION: kunci template di src/invitations/templates.ts
   isActive      Boolean     @default(true)
   sortOrder     Int         @default(0)
   createdAt     DateTime    @default(now())
@@ -207,6 +208,40 @@ model OrderItem {
   workStatus    String? // SERVICE: WAITING_BRIEF | IN_PROGRESS | DONE
   deliveryNote  String?
   variant       String    @default("TEMPLATE") // TEMPLATE | CUSTOM (snapshot)
+  invitationId  String? // INVITATION: undangan yang diaktifkan pembayaran ini
 
   @@index([orderId])
+  @@index([invitationId])
+}
+
+/// Undangan swalayan. Status diturunkan (lihat src/invitations/state.ts), tidak disimpan.
+model Invitation {
+  id                  String           @id @default(cuid())
+  slug                String           @unique
+  productId           String?
+  templateKey         String
+  editTokenHash       String // SHA-256 hex dari token edit
+  content             String // JSON tervalidasi invitationContentSchema
+  disabled            Boolean          @default(false)
+  activeUntilOverride DateTime?
+  mediaPurgedAt       DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  wishes              InvitationWish[]
+
+  @@index([createdAt])
+}
+
+model InvitationWish {
+  id           String     @id @default(cuid())
+  invitationId String
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  name         String
+  attend       String // YA | TIDAK | RAGU
+  count        Int        @default(1)
+  message      String     @default("")
+  hidden       Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+
+  @@index([invitationId, createdAt])
 }
