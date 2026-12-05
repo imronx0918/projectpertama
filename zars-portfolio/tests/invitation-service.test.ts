@@ -118,3 +118,11 @@ test("sweepInvitations: draf yang pesanannya masih menunggu transfer tidak dihap
   await svc.sweepInvitations(new Date(Date.now() + 15 * DAY));
   assert.ok(await prisma.invitation.findUnique({ where: { id: d.id } }));
 });
+
+test("draf template Zamrud memakai warna khas Zamrud, Klasik tetap merah", async () => {
+  const z = await prisma.product.create({ data: { type: "INVITATION", slug: "undangan-zamrud", title: "Undangan Zamrud", summary: "s", description: "d", price: 99000, templateKey: "zamrud", category: "undangan" } });
+  const dz = (await svc.createDraft({ productId: z.id, slug: "draf-zamrud" })) as { id: string; token: string };
+  const dk = (await svc.createDraft({ productId, slug: "draf-klasik" })) as { id: string; token: string };
+  assert.equal((await svc.findEditable(dz.id, dz.token))!.content.tema.utama, "#0f5b4a");
+  assert.equal((await svc.findEditable(dk.id, dk.token))!.content.tema.utama, "#a8131c");
+});

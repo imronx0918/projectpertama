@@ -1,0 +1,243 @@
+/* Template undangan "Zamrud" — semua aturan di bawah .inv-zamrud agar tak bocor ke halaman lain. */
+.inv-zamrud {
+  color-scheme: light;
+  --c: #0f5b4a;
+  --paper: #f7f2e7;
+  --ink: #1c2a26;
+  --gold: #c9a24a;
+  --gold-soft: #e6d3a3;
+  --deep: color-mix(in srgb, var(--c) 72%, #000);
+  --line: color-mix(in srgb, var(--gold) 45%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  --serif: var(--z-serif), "Cormorant Garamond", Georgia, serif;
+  --sans: var(--z-sans), "Jost", system-ui, sans-serif;
+  --arab: var(--z-arab), "Amiri", serif;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.inv-zamrud *,
+.inv-zamrud *::before,
+.inv-zamrud *::after { box-sizing: border-box; }
+.inv-zamrud img { display: block; max-width: 100%; }
+.inv-zamrud h1,
+.inv-zamrud h2,
+.inv-zamrud h3 { font-family: var(--serif); font-weight: 600; margin: 0; line-height: 1.15; }
+.inv-zamrud p { margin: 0; }
+
+/* ---------- pola bintang delapan ---------- */
+.inv-zamrud .z-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23e6d3a3' stroke-width='1.1'%3E%3Cpath d='M22 22h28v28H22z'/%3E%3Cpath d='M36 16.2 55.8 36 36 55.8 16.2 36z'/%3E%3Cpath d='M0 36h16.2M55.8 36H72M36 0v16.2M36 55.8V72'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+}
+.inv-zamrud .z-star { width: 1.1em; height: 1.1em; color: var(--gold); flex: none; }
+.inv-zamrud .z-div { display: block; width: 180px; height: 18px; margin: 14px auto 0; color: var(--gold); }
+.inv-zamrud .z-div path { stroke: var(--gold); stroke-width: 1; fill: none; }
+
+/* ---------- sampul ---------- */
+.inv-zamrud .z-cover {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+  background: radial-gradient(120% 80% at 50% 20%, var(--c), var(--deep));
+  color: #fff;
+  text-align: center;
+  overflow: hidden;
+}
+.inv-zamrud.embed .z-cover { min-height: 640px; }
+.inv-zamrud .z-cover-in { position: relative; display: grid; justify-items: center; gap: 14px; max-width: 420px; }
+.inv-zamrud .z-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
+.inv-zamrud .z-cover .z-kicker { color: var(--gold-soft); }
+.inv-zamrud .z-names { font-family: var(--serif); font-weight: 500; font-style: italic; font-size: clamp(38px, 11vw, 54px); color: var(--gold-soft); }
+.inv-zamrud .z-date { letter-spacing: 0.24em; font-size: 13px; color: #f3ead2; }
+.inv-zamrud .z-guest { margin-top: 6px; padding: 12px 22px; border: 1px solid var(--line); border-radius: 14px; background: rgb(255 255 255 / 0.06); }
+.inv-zamrud .z-guest span { display: block; font-size: 12px; opacity: 0.8; }
+.inv-zamrud .z-guest b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 22px; font-weight: 600; }
+
+/* ---------- bingkai mihrab ---------- */
+.inv-zamrud .z-arch { padding: 6px; border: 1.5px solid var(--gold); border-radius: 999px 999px 14px 14px; width: 150px; }
+.inv-zamrud .z-arch.big { width: 200px; }
+.inv-zamrud .z-arch-in {
+  aspect-ratio: 3 / 4;
+  border-radius: 999px 999px 10px 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c) 82%, #fff);
+  display: grid;
+  place-items: center;
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
+}
+.inv-zamrud .z-arch-in img { width: 100%; height: 100%; object-fit: cover; }
+.inv-zamrud .z-mono { font-family: var(--serif); font-style: italic; font-size: 40px; color: var(--gold-soft); }
+
+/* ---------- tombol ---------- */
+.inv-zamrud .z-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--c);
+  background: var(--c);
+  color: #fff;
+  font: 500 14px/1 var(--sans);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+.inv-zamrud .z-btn:hover { transform: translateY(-1px); background: var(--deep); }
+.inv-zamrud .z-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.inv-zamrud .z-btn:disabled { opacity: 0.6; cursor: default; }
+.inv-zamrud .z-btn.gold { background: var(--gold); border-color: var(--gold); color: #1f1a0e; }
+.inv-zamrud .z-btn.gold:hover { background: var(--gold-soft); }
+.inv-zamrud .z-btn.gold .z-star { color: #1f1a0e; }
+.inv-zamrud .z-btn.ghost { background: transparent; color: var(--c); }
+
+/* ---------- isi ---------- */
+.inv-zamrud.locked .z-body { display: none; }
+.inv-zamrud .z-sec { position: relative; padding: 72px 24px; max-width: 760px; margin: 0 auto; }
+.inv-zamrud .center { text-align: center; }
+.inv-zamrud .z-dark { max-width: none; background: linear-gradient(180deg, var(--c), var(--deep)); color: #fff; overflow: hidden; }
+.inv-zamrud .z-dark > *:not(.z-pattern) { position: relative; }
+.inv-zamrud .z-head { margin-bottom: 32px; }
+.inv-zamrud .z-head h2 { margin-top: 8px; font-size: clamp(28px, 7vw, 38px); color: var(--c); }
+.inv-zamrud .z-head.light h2 { color: var(--gold-soft); }
+.inv-zamrud .z-bism { font-family: var(--arab); font-size: clamp(28px, 8vw, 38px); color: var(--c); line-height: 1.8; }
+.inv-zamrud .z-salam { margin-top: 10px; font-family: var(--serif); font-size: 20px; font-style: italic; }
+.inv-zamrud .z-lead { max-width: 520px; margin: 14px auto 0; color: var(--muted); }
+.inv-zamrud .z-small { font-size: 13px; color: var(--muted); }
+.inv-zamrud .light { color: #efe6cf; }
+.inv-zamrud .z-ayat { margin: 36px auto 0; max-width: 540px; padding: 28px 24px; border: 1px solid var(--line); border-radius: 20px; background: color-mix(in srgb, var(--paper) 70%, #fff); }
+.inv-zamrud .z-ayat .z-div { margin: 0 auto 14px; }
+.inv-zamrud .z-ayat blockquote { margin: 0; font-family: var(--serif); font-size: 19px; font-style: italic; }
+.inv-zamrud .z-ayat figcaption { margin-top: 10px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+
+.inv-zamrud .z-couple { display: grid; gap: 18px; justify-items: center; }
+.inv-zamrud .z-person { display: grid; justify-items: center; gap: 6px; max-width: 320px; }
+.inv-zamrud .z-person h3 { margin-top: 12px; font-size: 28px; color: var(--c); }
+.inv-zamrud .z-parents { font-family: var(--serif); font-size: 17px; }
+.inv-zamrud .z-amp { font-family: var(--serif); font-style: italic; font-size: 44px; color: var(--gold); }
+
+.inv-zamrud .z-card {
+  position: relative;
+  padding: 26px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--paper) 60%, #fff);
+  box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.inv-zamrud .z-events { display: grid; gap: 18px; }
+.inv-zamrud .z-events .z-card { display: grid; justify-items: center; gap: 6px; }
+.inv-zamrud .z-events h3 { font-size: 28px; color: var(--c); }
+.inv-zamrud .z-ev-date { font-family: var(--serif); font-size: 19px; }
+.inv-zamrud .z-place { font-weight: 500; }
+.inv-zamrud .z-events .z-btn { margin-top: 10px; }
+
+.inv-zamrud .z-story { list-style: none; margin: 0 auto; padding: 0 0 0 28px; max-width: 560px; text-align: left; border-left: 1px solid var(--line); }
+.inv-zamrud .z-story li { position: relative; padding: 0 0 30px 18px; }
+.inv-zamrud .z-dot { position: absolute; left: -41px; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--paper); font-size: 18px; }
+.inv-zamrud .z-year { font-size: 12px; letter-spacing: 0.2em; color: var(--gold); }
+.inv-zamrud .z-story h3 { margin: 2px 0 6px; font-size: 24px; color: var(--c); }
+.inv-zamrud .z-story p + p { margin-top: 8px; }
+
+.inv-zamrud .z-cd { display: flex; justify-content: center; gap: 12px; margin: 6px 0 26px; }
+.inv-zamrud .z-cd div { min-width: 66px; padding: 12px 6px; border: 1px solid var(--line); border-radius: 14px; background: rgb(255 255 255 / 0.06); }
+.inv-zamrud .z-cd b { display: block; font-family: var(--serif); font-size: 32px; font-weight: 600; color: var(--gold-soft); }
+.inv-zamrud .z-cd span { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #efe6cf; }
+
+.inv-zamrud .z-gal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.inv-zamrud .z-gal img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; }
+.inv-zamrud .z-gal img:nth-child(3n + 1) { grid-column: span 2; aspect-ratio: 16 / 10; }
+.inv-zamrud .z-vid { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+.inv-zamrud .z-vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.inv-zamrud .z-gifts { display: grid; gap: 16px; margin-top: 24px; }
+.inv-zamrud .z-acct { display: grid; justify-items: center; gap: 4px; }
+.inv-zamrud .z-acct-no { font-family: var(--serif); font-size: 26px; font-weight: 600; letter-spacing: 0.06em; color: var(--c); }
+.inv-zamrud .z-copy { margin-top: 8px; padding: 6px 16px; border: 1px solid var(--c); border-radius: 999px; background: transparent; color: var(--c); font: 500 13px var(--sans); cursor: pointer; }
+
+.inv-zamrud .z-form { display: grid; gap: 14px; text-align: left; margin-bottom: 18px; }
+.inv-zamrud .z-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; }
+.inv-zamrud .z-form input:not([type="radio"]),
+.inv-zamrud .z-form textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 15px var(--sans);
+}
+.inv-zamrud .z-form input:focus,
+.inv-zamrud .z-form textarea:focus { outline: 2px solid color-mix(in srgb, var(--c) 40%, transparent); border-color: var(--c); }
+.inv-zamrud .z-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.inv-zamrud .z-form legend { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.inv-zamrud .z-radio { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 6px !important; font-weight: 400 !important; }
+.inv-zamrud .z-radio input { accent-color: var(--c); width: 18px; height: 18px; }
+.inv-zamrud .z-hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.inv-zamrud .z-wishes { list-style: none; margin: 14px 0 18px; padding: 0; display: grid; gap: 12px; text-align: left; max-height: 520px; overflow-y: auto; }
+.inv-zamrud .z-wishes .z-card { padding: 16px 18px; }
+.inv-zamrud .z-wh { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.inv-zamrud .z-badge { font-size: 11px; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+.inv-zamrud .z-badge.no { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--muted); }
+.inv-zamrud .z-wishes p { margin-top: 6px; }
+.inv-zamrud .z-wishes time { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+
+.inv-zamrud .z-lock { max-width: 520px; margin: 24px auto; padding: 28px 22px; text-align: center; border: 1.5px dashed var(--line); border-radius: 20px; color: var(--muted); display: grid; justify-items: center; gap: 6px; }
+.inv-zamrud .z-lock b { color: var(--c); font-family: var(--serif); font-size: 20px; }
+.inv-zamrud .z-lock .z-star { font-size: 22px; }
+
+.inv-zamrud .z-foot .z-names { margin-top: 8px; }
+.inv-zamrud .z-fam { margin-top: 12px; white-space: pre-line; font-size: 13px; color: #efe6cf; }
+
+.inv-zamrud .z-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 20;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--gold-soft);
+  cursor: pointer;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+}
+.inv-zamrud .z-fab svg { width: 20px; height: 20px; }
+.inv-zamrud .z-fab.on { animation: z-spin 6s linear infinite; }
+.inv-zamrud.embed .z-fab { position: sticky; margin: 0 12px 12px auto; }
+
+/* ---------- animasi muncul ---------- */
+.inv-zamrud [data-r] { opacity: 0; transform: translateY(18px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.inv-zamrud [data-r].in,
+.inv-zamrud.still [data-r] { opacity: 1; transform: none; }
+.inv-zamrud .z-cover [data-r] { opacity: 1; transform: none; }
+@keyframes z-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .inv-zamrud [data-r] { opacity: 1; transform: none; transition: none; }
+  .inv-zamrud .z-fab.on { animation: none; }
+}
+
+@media (min-width: 640px) {
+  .inv-zamrud .z-couple { grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .inv-zamrud .z-events,
+  .inv-zamrud .z-gifts { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .inv-zamrud .z-gal { grid-template-columns: repeat(3, 1fr); }
+  .inv-zamrud .z-gal img:nth-child(3n + 1) { grid-column: auto; aspect-ratio: 4 / 5; }
+}

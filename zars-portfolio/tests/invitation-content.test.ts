@@ -70,3 +70,11 @@ test("mergeDraft tidak menyalin video & live (fitur berbayar)", () => {
   const m = mergeDraft(prev, input);
   assert.deepEqual([m.video.url, m.live.aktif], ["", false]);
 });
+
+test("data demo setiap template lolos skema & warna bawaan valid", async () => {
+  const { klasikDemo } = await import("../src/invitations/templates/klasik/demo");
+  const { zamrudDemo } = await import("../src/invitations/templates/zamrud/demo");
+  const { TEMPLATE_KEYS, TEMPLATE_THEMES } = await import("../src/invitations/template-keys");
+  for (const demo of [klasikDemo, zamrudDemo]) assert.equal(invitationContentSchema.safeParse(demo()).success, true);
+  for (const k of TEMPLATE_KEYS) assert.equal(invitationContentSchema.shape.tema.safeParse(TEMPLATE_THEMES[k]).success, true, k);
+});

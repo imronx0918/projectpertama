@@ -4,6 +4,7 @@ import path from "node:path";
 import { prisma } from "@/lib/prisma";
 import { applyPerks, defaultContent, invitationContentSchema, mergeDraft, parseContent } from "./content";
 import { ALL_PERKS, perksFor, type Perks } from "./pricing";
+import { isTemplateKey, TEMPLATE_THEMES } from "./template-keys";
 import { activeUntil, invitationState } from "./state";
 
 const DAY = 24 * 3600 * 1000;
@@ -18,6 +19,13 @@ export function slugError(slug: string): string | null {
   return null;
 }
 
+/** Konten awal draf: bawaan + warna khas template. */
+function draftContent(templateKey: string) {
+  const c = defaultContent();
+  if (isTemplateKey(templateKey)) c.tema = { ...TEMPLATE_THEMES[templateKey] };
+  return c;
+}
+
 export async function createDraft({ productId, slug }: { productId: string; slug: string }): Promise<{ id: string; token: string } | { error: string }> {
   const err = slugError(slug);
   if (err) return { error: err };
@@ -26,7 +34,7 @@ export async function createDraft({ productId, slug }: { productId: string; slug
   const token = randomBytes(32).toString("hex");
   try {
     const inv = await prisma.invitation.create({
-      data: { slug, productId: p.id, templateKey: p.templateKey, editTokenHash: hash(token), content: JSON.stringify(defaultContent()) },
+      data: { slug, productId: p.id, templateKey: p.templateKey, editTokenHash: hash(token), content: JSON.stringify(draftContent(p.templateKey)) },
     });
     return { id: inv.id, token };
   } catch {
