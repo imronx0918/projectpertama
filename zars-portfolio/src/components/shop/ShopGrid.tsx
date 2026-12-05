@@ -1,19 +1,21 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { PRODUCT_CATEGORIES } from "@/lib/constants";
 import { dict, type Lang } from "@/lib/i18n";
 import type { ProductDTO } from "@/lib/types";
 import { cn, whatsappLink } from "@/lib/utils";
 import { ProductCard } from "./ProductCard";
 
-export function ShopGrid({ products, lang, whatsapp }: { products: ProductDTO[]; lang: Lang; whatsapp: string | null }) {
+/** schoolCard: kartu jasa website sekolah (bukan Product), tampil di tab Semua & Website Lembaga. */
+export function ShopGrid({ products, lang, whatsapp, schoolCard }: { products: ProductDTO[]; lang: Lang; whatsapp: string | null; schoolCard?: ReactNode }) {
   const t = dict[lang].shop;
   const [cat, setCat] = useState<string>("ALL");
   // Tab hanya untuk kategori yang punya produk, urut sesuai PRODUCT_CATEGORIES.
-  const tabs = [{ id: "ALL", label: t.all }, ...PRODUCT_CATEGORIES.filter((c) => products.some((p) => p.category === c)).map((c) => ({ id: c, label: t.categories[c] }))];
+  const tabs = [{ id: "ALL", label: t.all }, ...PRODUCT_CATEGORIES.filter((c) => (schoolCard && c === "lembaga") || products.some((p) => p.category === c)).map((c) => ({ id: c, label: t.categories[c] }))];
   const visible = cat === "ALL" ? products : products.filter((p) => p.category === cat);
+  const showSchool = !!schoolCard && (cat === "ALL" || cat === "lembaga");
 
   return (
     <>
@@ -38,13 +40,14 @@ export function ShopGrid({ products, lang, whatsapp }: { products: ProductDTO[];
           </a>
         )}
       </div>
-      {visible.length ? (
+      {visible.length || showSchool ? (
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p) => (
             <li key={p.id}>
               <ProductCard product={p} lang={lang} />
             </li>
           ))}
+          {showSchool && <li>{schoolCard}</li>}
         </ul>
       ) : (
         <p className="mt-8 rounded-2xl border border-dashed border-slate-700 p-10 text-center text-sm text-slate-500">{t.empty}</p>
