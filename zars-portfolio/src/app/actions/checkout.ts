@@ -4,6 +4,7 @@ import { z } from "zod";
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { buildOrderItems, parseCartKey } from "@/lib/order-utils";
+import { getCustomer } from "@/lib/customer";
 import { buyerSchema, createOrderRecord, orderUrlOf, startSnap } from "@/lib/place-order";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
@@ -37,7 +38,7 @@ export async function checkout(input: { keys: string[]; name: string; email: str
   // Harga/ketersediaan berubah → jangan tagih jumlah yang belum dilihat pembeli.
   if (dropped.length || !items.length) return { ok: false, message: t.removed, dropped };
 
-  const order = await createOrderRecord({ items, buyer: { name, email, whatsapp }, lang, manual });
+  const order = await createOrderRecord({ items, buyer: { name, email, whatsapp }, lang, manual, customerId: (await getCustomer())?.id });
   const orderUrl = orderUrlOf(order);
   if (manual) return { ok: true, manual: true, orderUrl };
   const snap = await startSnap(order, items);

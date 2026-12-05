@@ -5,14 +5,14 @@ import { findEditable } from "./service";
 
 export { buyerSchema } from "@/lib/place-order";
 
-type Args = { id: string; token: string; tier: Tier; addonIds: string[]; buyer: Buyer; lang: string; manual: boolean };
+type Args = { id: string; token: string; tier: Tier; addonIds: string[]; buyer: Buyer; lang: string; manual: boolean; customerId?: string | null };
 
 /**
  * Pesanan untuk satu undangan. Harga paket & add-on dari DB (bukan dari klien); satu undangan hanya
  * punya satu pesanan PENDING (klik bayar berulang mengembalikan pesanan yang sama).
  * Terima Beres & Eksklusif menunggu brief (data diinput admin).
  */
-export async function createInvitationOrder({ id, token, tier, addonIds, buyer, lang, manual }: Args) {
+export async function createInvitationOrder({ id, token, tier, addonIds, buyer, lang, manual, customerId }: Args) {
   const inv = await findEditable(id, token);
   if (!inv) return { error: "Tautan edit tidak valid." } as const;
   if (inv.state !== "DRAFT") return { error: "Undangan ini sudah dibayar." } as const;
@@ -32,6 +32,6 @@ export async function createInvitationOrder({ id, token, tier, addonIds, buyer, 
     addons: JSON.stringify(q.addons),
     activeDays: q.days,
   };
-  const order = await createOrderRecord({ items: [item], buyer, lang, manual });
+  const order = await createOrderRecord({ items: [item], buyer, lang, manual, customerId });
   return { order, existing: false as const, items: [item] };
 }

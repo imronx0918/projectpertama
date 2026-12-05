@@ -186,12 +186,15 @@ model Order {
   paymentType   String?
   paidAt        DateTime?
   accessToken   String // acak 32 byte hex: halaman pesanan & unduh
+  customerId    String? // akun pembeli (login Google); null = pesanan tamu
+  customer      Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   adminNote     String?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   items         OrderItem[]
 
   @@index([status, createdAt])
+  @@index([customerId, createdAt])
 }
 
 model OrderItem {
@@ -299,4 +302,18 @@ model Review {
 
   @@index([productId, status])
   @@index([status, createdAt])
+}
+
+/// Akun pembeli (masuk dengan Google). Pesanan tetap bisa dibuat tanpa akun.
+model Customer {
+  id          String   @id @default(cuid())
+  googleSub   String   @unique
+  email       String
+  name        String
+  picture     String?
+  createdAt   DateTime @default(now())
+  lastLoginAt DateTime @default(now())
+  orders      Order[]
+
+  @@index([email])
 }

@@ -6,6 +6,10 @@ import { OpenEditorButton } from "@/components/invitation/OpenEditorButton";
 import { BriefForm } from "@/components/shop/BriefForm";
 import { OrderActions } from "@/components/shop/OrderActions";
 import { ReviewForm } from "@/components/shop/ReviewForm";
+import { SaveOrderButton } from "@/components/account/AccountButtons";
+import { GoogleButton } from "@/components/account/GoogleButton";
+import { getCustomer } from "@/lib/customer";
+import { googleEnabled } from "@/lib/google-oauth";
 import { canReview } from "@/lib/reviews";
 import { getProfile } from "@/lib/data";
 import { isTier, orderWaText } from "@/invitations/pricing";
@@ -47,6 +51,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
   }
 
   const paid = order.status === "PAID";
+  const customer = await getCustomer();
+  const ta = dict[lang].account;
   const products = await prisma.product.findMany({ where: { id: { in: order.items.map((i) => i.productId).filter((x): x is string => !!x) } } });
   const byId = new Map(products.map((p) => [p.id, p]));
   const invIds = order.items.map((i) => i.invitationId).filter((x): x is string => !!x);
@@ -84,7 +90,19 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <span className={cn("mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium", STATUS_STYLE[order.status])}>
           <StatusIcon size={16} /> {t[order.status as "PAID" | "PENDING" | "EXPIRED" | "FAILED"] ?? order.status}
         </span>
-        <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm text-slate-400">{t.saveLink}</p>
+        {customer && order.customerId === customer.id ? (
+          <p className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-3 text-sm text-emerald-300">{ta.saved}</p>
+        ) : (
+          <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm text-slate-400">
+            <p>{t.saveLink}</p>
+            {customer && !order.customerId && (
+              <div className="mt-3">
+                <SaveOrderButton code={order.code} token={token} t={ta} />
+              </div>
+            )}
+            {!customer && googleEnabled() && <GoogleButton next={`/order/${order.code}?t=${token}`} label={ta.loginToSave} className="mt-3" />}
+          </div>
+        )}
 
         {order.status === "PENDING" && order.paymentMethod === "MANUAL" && (
           <section className="mt-6 rounded-2xl border border-accent2/40 bg-accent2/[0.06] p-5">

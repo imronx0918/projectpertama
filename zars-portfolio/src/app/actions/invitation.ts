@@ -11,6 +11,7 @@ import { createDraft, rotateToken, saveContent, slugError, sweepInvitations } fr
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { verifyOrderAccess } from "@/lib/orders";
+import { getCustomer } from "@/lib/customer";
 import { buyerSchema, orderUrlOf, startSnap } from "@/lib/place-order";
 
 let lastSweep = 0;
@@ -56,7 +57,7 @@ export async function checkoutInvitation(input: { id: string; token: string; tie
   const manual = !process.env.MIDTRANS_SERVER_KEY;
   if (!isTier(input.tier)) return { ok: false, message: "Pilih paket." };
   const addonIds = Array.isArray(input.addonIds) ? input.addonIds.filter((a): a is string => typeof a === "string").slice(0, 20) : [];
-  const r = await createInvitationOrder({ id: input.id, token: input.token, tier: input.tier, addonIds, buyer: parsed.data, lang, manual });
+  const r = await createInvitationOrder({ id: input.id, token: input.token, tier: input.tier, addonIds, buyer: parsed.data, lang, manual, customerId: (await getCustomer())?.id });
   if ("error" in r) return { ok: false, message: r.error ?? dict[lang].common.error };
   const orderUrl = orderUrlOf(r.order);
   if (r.existing || manual || !r.items) return { ok: true, url: orderUrl };

@@ -16,7 +16,7 @@ export type Buyer = z.infer<typeof buyerSchema>;
 export type OrderItemInput = Omit<DraftItem, "variant"> & { variant: string; invitationId?: string | null; workStatus?: string | null; addons?: string; activeDays?: number | null };
 
 /** Buat Order + item (harga snapshot). Kode pesanan acak; ulangi bila bentrok. */
-export async function createOrderRecord({ items, buyer, lang, manual }: { items: OrderItemInput[]; buyer: Buyer; lang: string; manual: boolean }) {
+export async function createOrderRecord({ items, buyer, lang, manual, customerId = null }: { items: OrderItemInput[]; buyer: Buyer; lang: string; manual: boolean; customerId?: string | null }) {
   const total = items.reduce((n, i) => n + i.price, 0);
   const accessToken = newAccessToken();
   let last: unknown;
@@ -24,7 +24,7 @@ export async function createOrderRecord({ items, buyer, lang, manual }: { items:
     try {
       const order = await prisma.order.create({
         data: {
-          code: newOrderCode(new Date()), total, buyerName: buyer.name, buyerEmail: buyer.email, buyerWhatsapp: buyer.whatsapp, lang, accessToken,
+          code: newOrderCode(new Date()), total, buyerName: buyer.name, buyerEmail: buyer.email, buyerWhatsapp: buyer.whatsapp, lang, accessToken, customerId,
           paymentMethod: manual ? "MANUAL" : "MIDTRANS",
           items: { create: items.map((i) => ({ ...i, workStatus: i.workStatus !== undefined ? i.workStatus : i.type === "SERVICE" ? "WAITING_BRIEF" : null })) },
         },
