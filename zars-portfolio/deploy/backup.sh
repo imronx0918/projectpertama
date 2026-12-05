@@ -5,6 +5,9 @@ set -uo pipefail
 APP=${APP:-$HOME/apps/zars.my.id}
 DEST=${DEST:-$HOME/apps/backup/harian}
 KEEP_DAYS=${KEEP_DAYS:-14}
+# Salinan luar server (opsional): remote rclone "zarsdrive" dipasang lewat ~/pasang-gdrive-zars.sh
+REMOTE=${REMOTE:-zarsdrive:zars-backup}
+REMOTE_KEEP=${REMOTE_KEEP:-30d}
 . "$(dirname "$0")/lib-telegram.sh"
 
 stamp=$(date +%Y%m%d-%H%M)
@@ -21,3 +24,14 @@ tar -czf "$DEST/zars-$stamp.tar.gz" -C "$tmp" zars.db -C "$APP" public/uploads s
 chmod 600 "$DEST/zars-$stamp.tar.gz"
 find "$DEST" -name 'zars-*.tar.gz' -mtime +"$KEEP_DAYS" -delete
 echo "$(date '+%F %T') ok $DEST/zars-$stamp.tar.gz $(du -h "$DEST/zars-$stamp.tar.gz" | cut -f1)"
+
+# Gagal unggah tidak menggagalkan cadangan lokal — cukup diberi tahu.
+if rclone listremotes 2>/dev/null | grep -qx "${REMOTE%%:*}:"; then
+  if rclone copy "$DEST/zars-$stamp.tar.gz" "$REMOTE" --retries 3 2>"$tmp/rclone.err"; then
+    rclone delete "$REMOTE" --min-age "$REMOTE_KEEP" 2>/dev/null || true
+    echo "$(date '+%F %T') ok terunggah ke $REMOTE"
+  else
+    echo "$(date '+%F %T') GAGAL unggah: $(tail -1 "$tmp/rclone.err")" >&2
+    tg "⚠️ Cadangan zars.my.id tersimpan di server, tapi GAGAL diunggah ke Google Drive: $(tail -1 "$tmp/rclone.err" | cut -c1-300)"
+  fi
+fi
