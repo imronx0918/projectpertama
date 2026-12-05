@@ -91,3 +91,8 @@ test("klaim pesanan: email sama (tanpa beda huruf), tak merebut milik akun lain,
   await data.deleteCustomer(a.id);
   assert.equal((await prisma.order.findUnique({ where: { id: o1.id } }))!.customerId, null);
 });
+
+test("siteHref: pengalihan selalu ke situs publik, bukan alamat internal", () => {
+  assert.equal(g.siteHref("/akun?gagal=1").href, "https://zars.my.id/akun?gagal=1");
+  assert.equal(g.siteHref("/order/ZRS-1?t=ab").href, "https://zars.my.id/order/ZRS-1?t=ab");
+});

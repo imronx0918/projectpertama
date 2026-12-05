@@ -8,8 +8,10 @@ const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/ce
 export const OAUTH_COOKIE = "zars_oauth";
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://zars.my.id").replace(/\/$/, "");
+export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://zars.my.id").replace(/\/$/, "");
 export const redirectUri = () => `${siteUrl()}/api/auth/google/callback`;
+/** URL absolut di situs publik — jangan pakai req.url: di balik tunnel isinya localhost:3000. */
+export const siteHref = (path: string) => new URL(path, siteUrl() + "/");
 
 /** Hanya jalur internal ("/…", bukan "//host" atau "/\host") — cegah open redirect. */
 export function safeNext(next: string | null | undefined, fallback = "/akun") {

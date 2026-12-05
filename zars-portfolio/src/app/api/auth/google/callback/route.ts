@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { claimOrder } from "@/lib/customer-data";
 import { cookieOpts, signIn } from "@/lib/customer";
-import { exchangeCode, googleEnabled, OAUTH_COOKIE, safeNext, verifyIdToken, type OAuthState } from "@/lib/google-oauth";
+import { exchangeCode, googleEnabled, OAUTH_COOKIE, safeNext, verifyIdToken, siteHref, type OAuthState } from "@/lib/google-oauth";
 import { verifyOrderAccess } from "@/lib/orders";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   const st = readState(req.cookies.get(OAUTH_COOKIE)?.value);
   const fail = (why: string) => {
     if (why !== "batal") console.warn("[login-google]", why);
-    const res = NextResponse.redirect(new URL(`/akun?gagal=${why === "batal" ? "batal" : "1"}`, req.url));
+    const res = NextResponse.redirect(siteHref(`/akun?gagal=${why === "batal" ? "batal" : "1"}`));
     res.cookies.set(OAUTH_COOKIE, "", { ...cookieOpts(), path: "/api/auth/google", maxAge: 0 });
     return res;
   };
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
   }
 
   const next = safeNext(st.next);
-  const res = NextResponse.redirect(new URL(next, req.url));
+  const res = NextResponse.redirect(siteHref(next));
   res.cookies.set(OAUTH_COOKIE, "", { ...cookieOpts(), path: "/api/auth/google", maxAge: 0 });
   const customer = await signIn(profile, res);
 
