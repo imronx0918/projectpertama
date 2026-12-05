@@ -11,9 +11,10 @@ export type ExperienceType = keyof typeof EXPERIENCE_TYPES;
 /** Menu publik; label diambil dari dict.nav[key]. `href` dimulai "/" agar berfungsi dari halaman mana pun. */
 export const NAV_ITEMS = [
   { key: "home", id: "home", href: "/#home" },
-  { key: "about", id: "about", href: "/#about" },
+  { key: "services", id: "layanan", href: "/#layanan" },
   { key: "portfolio", id: "projects", href: "/#projects" },
   { key: "shop", id: "shop", href: "/shop" },
+  { key: "about", id: "about", href: "/#about" },
   { key: "contact", id: "contact", href: "/#contact" },
 ] as const;
 

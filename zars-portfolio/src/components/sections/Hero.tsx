@@ -1,11 +1,11 @@
-import { ArrowDown, ArrowRight, MapPin, ShoppingBag } from "lucide-react";
+import { ArrowDown, ArrowRight, MapPin, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import Hero3DLoader from "@/components/three/Hero3DLoader";
 import { Reveal } from "@/components/ui/Reveal";
 import { RotatingText } from "@/components/ui/RotatingText";
 import { dict, pick, type Lang } from "@/lib/i18n";
 import type { ProfileDTO } from "@/lib/types";
-import { parseTags } from "@/lib/utils";
+import { parseTags, whatsappLink } from "@/lib/utils";
 
 /** Bagian setelah "—" (atau 2 kata terakhir) diberi gradien logo. */
 function splitHeadline(headline: string): [string, string] {
@@ -64,12 +64,18 @@ export function Hero({ profile, lang }: { profile: ProfileDTO; lang: Lang }) {
 
           <Reveal delay={0.2}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/#projects" className="btn-primary px-6 py-3">
-                {t.viewWork} <ArrowRight size={16} />
+              <Link href="/#layanan" className="btn-primary px-6 py-3">
+                {t.viewServices} <ArrowRight size={16} />
               </Link>
-              <Link href="/shop" className="btn-ghost px-6 py-3">
-                <ShoppingBag size={16} /> {t.visitShop}
-              </Link>
+              {profile.whatsapp ? (
+                <a href={whatsappLink(profile.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn-ghost px-6 py-3">
+                  <MessageCircle size={16} /> {t.consult}
+                </a>
+              ) : (
+                <Link href="/#projects" className="btn-ghost px-6 py-3">
+                  {t.viewWork}
+                </Link>
+              )}
             </div>
             {profile.location && (
               <p className="mt-8 inline-flex items-center gap-2 text-xs text-slate-500">
@@ -85,7 +91,7 @@ export function Hero({ profile, lang }: { profile: ProfileDTO; lang: Lang }) {
         </div>
       </div>
 
-      <a href="#about" aria-label={t.scroll} className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-slate-500 transition hover:text-accent lg:block">
+      <a href="#layanan" aria-label={t.scroll} className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-slate-500 transition hover:text-accent lg:block">
         <ArrowDown size={18} className="animate-bounce" />
       </a>
     </section>

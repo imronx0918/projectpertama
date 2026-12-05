@@ -1,9 +1,11 @@
+import { Mail, MapPin, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { NAV_ITEMS } from "@/lib/constants";
 import type { Dict } from "@/lib/i18n";
 import type { ProfileDTO } from "@/lib/types";
+import { whatsappLink } from "@/lib/utils";
 
 export function Footer({ profile, t }: { profile: ProfileDTO; t: Pick<Dict, "nav" | "footer"> }) {
   return (
@@ -12,6 +14,27 @@ export function Footer({ profile, t }: { profile: ProfileDTO; t: Pick<Dict, "nav
       <div className="container flex flex-col items-center justify-between gap-6 py-10 md:flex-row">
         <div className="flex flex-col items-center gap-3 md:items-start">
           <Logo />
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-slate-400 md:justify-start">
+            {profile.whatsapp && (
+              <li>
+                <a href={whatsappLink(profile.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-white">
+                  <MessageCircle size={13} /> {profile.whatsapp}
+                </a>
+              </li>
+            )}
+            {profile.email && (
+              <li>
+                <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-1.5 hover:text-white">
+                  <Mail size={13} /> {profile.email}
+                </a>
+              </li>
+            )}
+            {profile.location && (
+              <li className="inline-flex items-center gap-1.5">
+                <MapPin size={13} /> {profile.location}
+              </li>
+            )}
+          </ul>
           <p className="text-xs text-slate-500">
             © {new Date().getFullYear()} {profile.displayName}. {t.footer.rights} {t.footer.built}
           </p>

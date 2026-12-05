@@ -4,8 +4,7 @@ import { Contact } from "@/components/sections/Contact";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
-import { SchoolWebTeaser } from "@/components/sections/SchoolWebTeaser";
-import { ShopTeaser } from "@/components/sections/ShopTeaser";
+import { Services } from "@/components/sections/Services";
 import { Skills } from "@/components/sections/Skills";
 import { getPortfolioData, getSchoolTemplates } from "@/lib/data";
 import { getLang } from "@/lib/locale";
@@ -18,11 +17,10 @@ export default async function HomePage() {
   return (
     <SiteShell profile={profile}>
       <Hero profile={profile} lang={lang} />
+      <Services lang={lang} products={products} schoolTemplates={schoolTemplates} whatsapp={profile.whatsapp} />
+      <Projects projects={projects} categories={categories} lang={lang} />
       <About profile={profile} lang={lang} projectCount={projects.length} fieldCount={fieldCount} />
       <Skills categories={categories} skills={skills} lang={lang} />
-      <Projects projects={projects} categories={categories} lang={lang} />
-      <ShopTeaser products={products} lang={lang} />
-      <SchoolWebTeaser templates={schoolTemplates} />
       <Experience experiences={experiences} lang={lang} />
       <Contact profile={profile} lang={lang} />
     </SiteShell>
