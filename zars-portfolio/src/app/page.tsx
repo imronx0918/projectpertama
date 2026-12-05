@@ -17,7 +17,7 @@ export default async function HomePage() {
   return (
     <SiteShell profile={profile}>
       <Hero profile={profile} lang={lang} />
-      <Services lang={lang} products={products} schoolTemplates={schoolTemplates} whatsapp={profile.whatsapp} />
+      <Services lang={lang} products={products} schoolTemplates={schoolTemplates} />
       <Projects projects={projects} categories={categories} lang={lang} />
       <About profile={profile} lang={lang} projectCount={projects.length} fieldCount={fieldCount} />
       <Skills categories={categories} skills={skills} lang={lang} />

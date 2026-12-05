@@ -216,7 +216,7 @@ export const productSchema = z
   .object({
     type: z.enum(["DIGITAL", "SERVICE", "INVITATION"], { error: "Pilih jenis produk" }),
     templateKey: z.string().trim().max(40).optional().transform((v) => v || null),
-    slug: slugField,
+    slug: slugField.refine((v) => v !== "custom", "Slug \"custom\" dipakai halaman Pesan Custom"),
     title: z.string().trim().min(3, "Judul minimal 3 karakter").max(120),
     titleEn: en(120),
     summary: z.string().trim().min(5, "Ringkasan minimal 5 karakter").max(200),

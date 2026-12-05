@@ -1,26 +1,24 @@
-import { ArrowRight, Building2, GraduationCap, Heart, MessageCircle, MessagesSquare, PenTool, Rocket } from "lucide-react";
+import { ArrowRight, GraduationCap, Heart, MessagesSquare, PenTool, Rocket, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "@/components/ui/Reveal";
 import { dict, formatRupiah, type Lang } from "@/lib/i18n";
 import type { ProductDTO } from "@/lib/types";
 import type { SchoolTemplateDTO } from "@/lib/school-templates";
-import { whatsappLink } from "@/lib/utils";
 
-const ICONS = [Heart, GraduationCap, Building2];
+const ICONS = [Heart, GraduationCap, Sparkles];
 const STEP_ICONS = [MessagesSquare, PenTool, Rocket];
 
-/** Layanan utama di beranda: harga "mulai" diambil dari data toko & template sekolah, kartu ketiga = konsultasi. */
-export function Services({ lang, products, schoolTemplates, whatsapp }: { lang: Lang; products: ProductDTO[]; schoolTemplates: SchoolTemplateDTO[]; whatsapp: string | null }) {
+/** Layanan utama di beranda: harga "mulai" diambil dari data toko & template sekolah, kartu ketiga = pesanan custom. */
+export function Services({ lang, products, schoolTemplates }: { lang: Lang; products: ProductDTO[]; schoolTemplates: SchoolTemplateDTO[] }) {
   const t = dict[lang].services;
   const invitation = products.find((p) => p.type === "INVITATION");
   const invitationFrom = invitation ? Math.min(invitation.price, invitation.priceHemat ?? invitation.price) : null;
   const schoolFrom = schoolTemplates.length ? Math.min(...schoolTemplates.map((s) => s.annualPrice)) : null;
-  const consult = whatsapp ? whatsappLink(whatsapp, t.consultMessage) : "/#contact";
 
   const cards = [
-    { ...t.items[0], href: invitation ? `/shop/${invitation.slug}` : "/shop", price: invitationFrom != null ? `${formatRupiah(invitationFrom)}` : null, external: false },
-    { ...t.items[1], href: "/layanan/website-sekolah", price: schoolFrom != null ? `${formatRupiah(schoolFrom)}${t.perYear}` : null, external: false },
-    { ...t.items[2], href: consult, price: null, external: !!whatsapp },
+    { ...t.items[0], href: invitation ? `/shop/${invitation.slug}` : "/shop", price: invitationFrom != null ? `${formatRupiah(invitationFrom)}` : null },
+    { ...t.items[1], href: "/layanan/website-sekolah", price: schoolFrom != null ? `${formatRupiah(schoolFrom)}${t.perYear}` : null },
+    { ...t.items[2], href: "/shop/custom", price: null },
   ];
 
   return (
@@ -62,15 +60,9 @@ export function Services({ lang, products, schoolTemplates, whatsapp }: { lang: 
                         t.byQuote
                       )}
                     </p>
-                    {c.external ? (
-                      <a href={c.href} target="_blank" rel="noopener noreferrer" className="btn-primary min-h-10 px-4 py-2 text-xs">
-                        <MessageCircle size={14} /> {c.cta}
-                      </a>
-                    ) : (
-                      <Link href={c.href} className="btn-primary min-h-10 px-4 py-2 text-xs">
+                    <Link href={c.href} className="btn-primary min-h-10 px-4 py-2 text-xs">
                         {c.cta} <ArrowRight size={14} />
                       </Link>
-                    )}
                   </div>
                 </article>
               </Reveal>

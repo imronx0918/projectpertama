@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, ExternalLink, MessageCircle, NotebookPen, Timer } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, MessageCircle, NotebookPen, Sparkles, Timer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -83,6 +83,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 <ExternalLink size={16} /> {t.viewDemo}
               </a>
             )}
+            <Link href={`/shop/custom?jenis=${product.category}`} className="mt-5 flex w-fit items-center gap-2 text-sm text-accent2 hover:underline">
+              <Sparkles size={16} /> {t.customFromProduct}
+            </Link>
             {profile.whatsapp && (
               <a href={whatsappLink(profile.whatsapp, title)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-accent2">
                 <MessageCircle size={16} /> {t.consult}
