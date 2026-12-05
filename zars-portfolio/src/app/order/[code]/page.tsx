@@ -5,6 +5,8 @@ import { SiteShell } from "@/components/SiteShell";
 import { OpenEditorButton } from "@/components/invitation/OpenEditorButton";
 import { BriefForm } from "@/components/shop/BriefForm";
 import { OrderActions } from "@/components/shop/OrderActions";
+import { ReviewForm } from "@/components/shop/ReviewForm";
+import { canReview } from "@/lib/reviews";
 import { getProfile } from "@/lib/data";
 import { isTier, orderWaText } from "@/invitations/pricing";
 import { dict, formatRupiah, pick } from "@/lib/i18n";
@@ -49,6 +51,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const byId = new Map(products.map((p) => [p.id, p]));
   const invIds = order.items.map((i) => i.invitationId).filter((x): x is string => !!x);
   const invSlugs = new Map((invIds.length ? await prisma.invitation.findMany({ where: { id: { in: invIds } }, select: { id: true, slug: true } }) : []).map((i) => [i.id, i.slug]));
+  const reviews = new Map((await prisma.review.findMany({ where: { orderItemId: { in: order.items.map((i) => i.id) } }, select: { orderItemId: true, status: true } })).map((r) => [r.orderItemId, r.status]));
   const StatusIcon = paid ? CheckCircle2 : order.status === "PENDING" ? Clock : XCircle;
   const addonsOf = (raw: string) => {
     try {
@@ -177,6 +180,19 @@ export default async function OrderPage({ params, searchParams }: Props) {
                           <span className="font-medium text-crisp">{t.note}: </span>
                           {item.deliveryNote}
                         </p>
+                      )}
+                    </div>
+                  )}
+
+                  {canReview(order.status, item) && (
+                    <div className="mt-4 border-t border-white/10 pt-4">
+                      {reviews.has(item.id) ? (
+                        <p className="text-sm text-slate-400">{t[reviews.get(item.id) === "APPROVED" ? "reviewApproved" : reviews.get(item.id) === "REJECTED" ? "reviewRejected" : "reviewPending"]}</p>
+                      ) : (
+                        <details>
+                          <summary className="cursor-pointer font-semibold text-accent2">{t.reviewTitle}</summary>
+                          <ReviewForm code={order.code} token={token} itemId={item.id} name={order.buyerName} t={t} />
+                        </details>
                       )}
                     </div>
                   )}

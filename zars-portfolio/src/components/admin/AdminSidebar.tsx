@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, ExternalLink, FolderKanban, Inbox, LayoutDashboard, LogOut, Menu, UserRound, Wrench, X, Tags, Package, Receipt, Heart, PlusCircle, School } from "lucide-react";
+import { Briefcase, ExternalLink, FolderKanban, Inbox, LayoutDashboard, LogOut, Menu, UserRound, Wrench, X, Tags, Package, Receipt, Heart, PlusCircle, School, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,10 +20,11 @@ const NAV = [
   { href: "/admin/orders", label: "Pesanan", icon: Receipt },
   { href: "/admin/invitations", label: "Undangan", icon: Heart },
   { href: "/admin/addons", label: "Layanan Tambahan", icon: PlusCircle },
+  { href: "/admin/reviews", label: "Ulasan", icon: Star },
   { href: "/admin/messages", label: "Pesan", icon: Inbox },
 ];
 
-export function AdminSidebar({ unread, email }: { unread: number; email: string }) {
+export function AdminSidebar({ unread, pendingReviews = 0, email }: { unread: number; pendingReviews?: number; email: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
@@ -69,6 +70,9 @@ export function AdminSidebar({ unread, email }: { unread: number; email: string 
               >
                 <Icon size={17} className={active ? "text-accent" : "text-slate-500 group-hover:text-slate-300"} />
                 <span className="flex-1">{label}</span>
+                {href === "/admin/reviews" && pendingReviews > 0 && (
+                  <span className="rounded-full bg-accent2 px-1.5 py-px font-mono text-[10px] font-semibold text-obsidian">{pendingReviews}</span>
+                )}
                 {href === "/admin/messages" && unread > 0 && (
                   <span className="rounded-full bg-accent2 px-1.5 py-px font-mono text-[10px] font-semibold text-obsidian">{unread}</span>
                 )}

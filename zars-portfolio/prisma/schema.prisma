@@ -167,6 +167,7 @@ model Product {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   items         OrderItem[]
+  reviews       Review[]
 
   @@index([isActive, type, sortOrder])
 }
@@ -282,4 +283,20 @@ model SchoolTemplate {
   updatedAt      DateTime @updatedAt
 
   @@index([isActive, sortOrder])
+}
+
+/// Ulasan pembeli terverifikasi: satu per item pesanan; tampil publik hanya bila APPROVED.
+model Review {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItemId String   @unique
+  rating      Int // 1–5
+  comment     String   @default("")
+  name        String
+  status      String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt   DateTime @default(now())
+
+  @@index([productId, status])
+  @@index([status, createdAt])
 }

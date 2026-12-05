@@ -8,12 +8,14 @@ import { StartInvitation } from "@/components/invitation/StartInvitation";
 import { activeAddons } from "@/invitations/addons";
 import { isTier, tierPrice, TIER_INFO, TIERS } from "@/invitations/pricing";
 import { AddToCart } from "@/components/shop/AddToCart";
+import { Stars } from "@/components/shop/Stars";
 import { Gallery } from "@/components/ui/Gallery";
+import { approvedReviews, ratingSummaries } from "@/lib/reviews";
 import { CUSTOM_KINDS, type ProductCategory } from "@/lib/constants";
 import { getProductBySlug, getProfile } from "@/lib/data";
 import { dict, formatRupiah, pick } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
-import { whatsappLink } from "@/lib/utils";
+import { formatDateID, whatsappLink } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ paket?: string }> };
 
@@ -34,6 +36,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const hint = pick(product, "briefHint", lang);
   const addons = invitation ? await activeAddons(lang) : [];
   const tier = invitation && isTier(paket) && tierPrice(product, paket) != null ? paket : undefined;
+  const [reviews, summary] = await Promise.all([approvedReviews(product.id), ratingSummaries([product.id]).then((m) => m.get(product.id))]);
   const minPrice = Math.min(...TIERS.map((k) => tierPrice(product, k) ?? Infinity));
 
   return (
@@ -53,6 +56,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent2">{t.categories[product.category as ProductCategory] ?? (digital ? t.digital : t.service)}</p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+            {summary && (
+              <a href="#ulasan" className="mt-2 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-accent2">
+                <Stars value={summary.avg} /> {summary.avg.toFixed(1)} · {summary.count} {t.reviewsCount}
+              </a>
+            )}
             <p className="mt-4 text-lg text-slate-400">{pick(product, "summary", lang)}</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-300">
               <li className="flex items-center gap-2">
@@ -108,6 +116,23 @@ export default async function ProductPage({ params, searchParams }: Props) {
               ))}
           </div>
         </section>
+        {reviews.length > 0 && (
+          <section id="ulasan" className="mt-14 max-w-3xl scroll-mt-28">
+            <h2 className="text-xl font-semibold">{t.reviews}</h2>
+            <ul className="mt-4 space-y-4">
+              {reviews.map((r) => (
+                <li key={r.id} className="glass rounded-2xl p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium">{r.name}</p>
+                    <Stars value={r.rating} />
+                  </div>
+                  {r.comment && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-300">{r.comment}</p>}
+                  <time className="mt-2 block text-xs text-slate-500">{formatDateID(r.createdAt)}</time>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {product.gallery.length > 0 && (
           <section className="mt-14">
             <Gallery images={product.gallery} title={title} closeLabel={dict[lang].common.close} />

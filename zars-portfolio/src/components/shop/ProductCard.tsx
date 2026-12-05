@@ -6,8 +6,9 @@ import { useCart } from "@/lib/cart";
 import { dict, formatRupiah, pick, type Lang } from "@/lib/i18n";
 import type { ProductDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Stars } from "./Stars";
 
-export function ProductCard({ product, lang }: { product: ProductDTO; lang: Lang }) {
+export function ProductCard({ product, lang, rating }: { product: ProductDTO; lang: Lang; rating?: { avg: number; count: number } }) {
   const t = dict[lang].shop;
   const cart = useCart();
   const inCart = cart.has(product.id);
@@ -34,6 +35,11 @@ export function ProductCard({ product, lang }: { product: ProductDTO; lang: Lang
             {title}
           </Link>
         </h3>
+        {rating && (
+          <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-400">
+            <Stars value={rating.avg} size={12} /> {rating.avg.toFixed(1)} ({rating.count})
+          </p>
+        )}
         <p className="mt-2 line-clamp-2 text-sm text-slate-400">{pick(product, "summary", lang)}</p>
         <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-slate-500">
           {digital || invitation ? <Download size={13} /> : <Timer size={13} />}

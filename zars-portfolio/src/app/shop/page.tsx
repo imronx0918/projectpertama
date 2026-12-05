@@ -9,6 +9,7 @@ import { CUSTOM_KINDS, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/co
 import { getActiveProducts, getProfile, getSchoolTemplates } from "@/lib/data";
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
+import { ratingSummaries } from "@/lib/reviews";
 import { cn, whatsappLink } from "@/lib/utils";
 
 const PREVIEW = 6; // kartu per kategori di tab Semua
@@ -21,13 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
   const [{ k }, products, lang, profile, schoolTemplates] = await Promise.all([searchParams, getActiveProducts(), getLang(), getProfile(), getSchoolTemplates()]);
   const t = dict[lang].shop;
+  const ratings = await ratingSummaries(products.map((p) => p.id)).catch(() => new Map());
 
   // Kartu per kategori; template website sekolah ikut kategori Website.
   const cards = new Map<ProductCategory, { key: string; node: ReactNode }[]>();
   for (const c of PRODUCT_CATEGORIES) cards.set(c, []);
   for (const p of products) {
     const c = (PRODUCT_CATEGORIES as readonly string[]).includes(p.category) ? (p.category as ProductCategory) : "lainnya";
-    cards.get(c)!.push({ key: p.id, node: <ProductCard product={p} lang={lang} /> });
+    cards.get(c)!.push({ key: p.id, node: <ProductCard product={p} lang={lang} rating={ratings.get(p.id)} /> });
   }
   if (schoolTemplates.length) cards.get("website")!.push({ key: "school", node: <SchoolServiceCard templates={schoolTemplates} /> });
 
