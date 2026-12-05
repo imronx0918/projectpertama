@@ -8,6 +8,7 @@ import type { TemplateProps } from "../../types";
 import type { WishDTO } from "../../wishes";
 import { calendarUrl, eventDate, fmtLong, fmtShort, fmtTime, pairName, youtubeId } from "../../format";
 import { rel } from "../klasik/fx";
+import { TEMPLATE_THEMES } from "../../template-keys";
 import "./zamrud.css";
 
 const serif = Cormorant_Garamond({ weight: ["400", "500", "600"], style: ["normal", "italic"], subsets: ["latin"], variable: "--z-serif", display: "swap" });
@@ -70,7 +71,9 @@ export default function Zamrud({ content: c, mode, guest, preview, wishes }: Tem
   };
 
   const style = { "--c": c.tema.utama, "--paper": c.tema.latar, "--ink": c.tema.tinta } as CSSProperties;
-  const cls = ["inv-zamrud", FONTS, opened ? "opened" : "locked", still && "still", preview && "embed"].filter(Boolean).join(" ");
+  // warna tema diganti pembeli → gambar latar hijau diwarnai ulang mengikuti warnanya
+  const tinted = c.tema.utama.toLowerCase() !== TEMPLATE_THEMES.zamrud.utama;
+  const cls = ["inv-zamrud", FONTS, opened ? "opened" : "locked", still && "still", preview && "embed", tinted && "tinted"].filter(Boolean).join(" ");
 
   return (
     <div ref={root} className={cls} style={style}>
@@ -78,7 +81,7 @@ export default function Zamrud({ content: c, mode, guest, preview, wishes }: Tem
 
       {/* ================= SAMPUL ================= */}
       <header className="z-cover">
-        <div className="z-pattern" aria-hidden="true" />
+        <Backdrop lanterns />
         <div className="z-cover-in">
           <p className="z-kicker">The Wedding of</p>
           <Arch src={c.foto.sampul} label={pair} big />
@@ -152,7 +155,7 @@ export default function Zamrud({ content: c, mode, guest, preview, wishes }: Tem
 
         {/* ================= HITUNG MUNDUR ================= */}
         <section className="z-sec z-dark center">
-          <div className="z-pattern" aria-hidden="true" />
+          <Backdrop />
           <Heading kicker="Menuju Hari Bahagia" title={long || "Tanggal menyusul"} light />
           <Countdown target={D} />
           {!draft && D && (
@@ -194,7 +197,7 @@ export default function Zamrud({ content: c, mode, guest, preview, wishes }: Tem
             {c.hadiah.aktif && (c.hadiah.rekening.length > 0 || c.hadiah.kado.alamat) && <Gift c={c} />}
             {wishes && <Wishes slug={wishes.slug} list={wishes.list} guest={guest} />}
             <footer className="z-sec z-dark center z-foot">
-              <div className="z-pattern" aria-hidden="true" />
+              <Backdrop />
               <p className="z-lead light" data-r>
                 {c.teks.penutup}
               </p>
@@ -228,6 +231,41 @@ export default function Zamrud({ content: c, mode, guest, preview, wishes }: Tem
         </>
       )}
     </div>
+  );
+}
+
+/** Latar lembut (gambar pendar + bokeh) + ornamen bintang besar berputar pelan; sampul diberi lentera gantung. */
+function Backdrop({ lanterns }: { lanterns?: boolean }) {
+  return (
+    <div className="z-backdrop" aria-hidden="true">
+      <svg className="z-mandala" viewBox="-100 -100 200 200">
+        {[0, 22.5].map((r) => (
+          <g key={r} transform={`rotate(${r})`}>
+            <path d="M-60-60H60V60H-60Z M0-85 85 0 0 85-85 0Z" />
+          </g>
+        ))}
+        <circle r="92" />
+        <circle r="40" />
+        <path d="M0-40 11-11 40 0 11 11 0 40-11 11-40 0-11-11Z" />
+      </svg>
+      {lanterns && (
+        <>
+          <Lantern className="z-lantern l1" />
+          <Lantern className="z-lantern l2" />
+          <Lantern className="z-lantern l3" />
+        </>
+      )}
+    </div>
+  );
+}
+
+function Lantern({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 40 120">
+      <path className="z-l-line" d="M20 0V46" />
+      <path className="z-l-body" d="M14 46h12l-2 6h-8Z M20 52c-10 6-12 16-12 26s4 18 12 22c8-4 12-12 12-22s-2-20-12-26Z M16 100h8l-1 6h-6Z M20 106v8" />
+      <ellipse className="z-l-glow" cx="20" cy="78" rx="6" ry="12" />
+    </svg>
   );
 }
 
