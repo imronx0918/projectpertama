@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/SiteShell";
+import { SchoolWebTeaser } from "@/components/sections/SchoolWebTeaser";
 import { ShopGrid } from "@/components/shop/ShopGrid";
-import { getActiveProducts, getProfile } from "@/lib/data";
+import { getActiveProducts, getProfile, getSchoolTemplates } from "@/lib/data";
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 
@@ -11,11 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ShopPage() {
-  const [products, lang, profile] = await Promise.all([getActiveProducts(), getLang(), getProfile()]);
+  const [products, lang, profile, schoolTemplates] = await Promise.all([getActiveProducts(), getLang(), getProfile(), getSchoolTemplates()]);
   const t = dict[lang].shop;
   return (
     <SiteShell current="shop" profile={profile}>
-      <section className="container pb-24 pt-32">
+      <section className="container pb-4 pt-32">
         <span className="section-label">
           <span className="h-px w-6 bg-accent" /> {dict[lang].shopTeaser.kicker}
         </span>
@@ -23,6 +24,7 @@ export default async function ShopPage() {
         <p className="mt-4 max-w-2xl text-slate-400">{t.subtitle}</p>
         <ShopGrid products={products} lang={lang} whatsapp={profile.whatsapp} />
       </section>
+      <SchoolWebTeaser templates={schoolTemplates} />
     </SiteShell>
   );
 }
