@@ -38,6 +38,14 @@ export function Footer({ profile, t }: { profile: ProfileDTO; t: Pick<Dict, "nav
           <p className="text-xs text-slate-500">
             © {new Date().getFullYear()} {profile.displayName}. {t.footer.rights} {t.footer.built}
           </p>
+          <p className="flex gap-4 text-xs text-slate-500">
+            <Link href="/syarat-ketentuan" className="hover:text-white">
+              {t.footer.terms}
+            </Link>
+            <Link href="/privasi" className="hover:text-white">
+              {t.footer.privacy}
+            </Link>
+          </p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-slate-400">
           {NAV_ITEMS.map(({ key, href }) => (

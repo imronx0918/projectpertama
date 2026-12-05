@@ -136,7 +136,12 @@ export function CartView({ products, lang, snapUrl, clientKey, manual }: { produ
           {pending ? t.processing : manual ? t.placeOrder : t.pay}
         </button>
         <p className="text-xs leading-relaxed text-slate-500">{manual ? t.manualSecure : t.secure}</p>
-        <p className="text-xs leading-relaxed text-slate-500">{t.agree}</p>
+        <p className="text-xs leading-relaxed text-slate-500">
+          {t.agree}{" "}
+          <Link href="/syarat-ketentuan" target="_blank" className="text-accent2 hover:underline">
+            {t.terms}
+          </Link>
+        </p>
       </form>
     </div>
   );
