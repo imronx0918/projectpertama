@@ -4,7 +4,7 @@ export const LANGS: Lang[] = ["id", "en"];
 export const LANG_COOKIE = "lang";
 
 const id = {
-  nav: { home: "Beranda", about: "Tentang", skills: "Keahlian", portfolio: "Portofolio", shop: "Toko", schoolWeb: "Web Sekolah", contact: "Kontak", hire: "Hubungi Saya", cart: "Keranjang", menu: "Menu", lang: "Bahasa" },
+  nav: { home: "Beranda", about: "Tentang", skills: "Keahlian", portfolio: "Portofolio", shop: "Toko", contact: "Kontak", hire: "Hubungi Saya", cart: "Keranjang", menu: "Menu", lang: "Bahasa" },
   hero: { hello: "Halo, saya", viewWork: "Lihat Portofolio", visitShop: "Kunjungi Toko", available: "Menerima Proyek", busy: "Sedang Penuh", scroll: "Gulir ke bawah" },
   about: { title: "Tentang Saya", kicker: "Siapa saya", years: "Tahun pengalaman", projects: "Proyek selesai", fields: "Bidang keahlian", location: "Lokasi", heading: "Senang membantu lewat kode dan karya." },
   skills: { title: "Keahlian", kicker: "Yang saya kuasai", heading: "Kode, desain, video, dan dokumen — dikerjakan rapi.", empty: "Segera hadir" },
@@ -22,7 +22,7 @@ const id = {
 type Dict = typeof id;
 
 const en: Dict = {
-  nav: { home: "Home", about: "About", skills: "Skills", portfolio: "Portfolio", shop: "Shop", schoolWeb: "School Websites", contact: "Contact", hire: "Get in Touch", cart: "Cart", menu: "Menu", lang: "Language" },
+  nav: { home: "Home", about: "About", skills: "Skills", portfolio: "Portfolio", shop: "Shop", contact: "Contact", hire: "Get in Touch", cart: "Cart", menu: "Menu", lang: "Language" },
   hero: { hello: "Hi, I'm", viewWork: "View Portfolio", visitShop: "Visit Shop", available: "Available for Projects", busy: "Fully Booked", scroll: "Scroll down" },
   about: { title: "About Me", kicker: "Who I am", years: "Years of experience", projects: "Projects completed", fields: "Fields of expertise", location: "Location", heading: "Happy to help through code and craft." },
   skills: { title: "Skills", kicker: "What I do", heading: "Code, design, video, and documents — done right.", empty: "Coming soon" },

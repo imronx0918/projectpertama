@@ -17,7 +17,7 @@ export default async function SchoolWebsiteServicePage() {
   const consultLink = profile.whatsapp ? whatsappLink(profile.whatsapp, "Halo Admin zars.my.id, saya ingin konsultasi jasa pembuatan website sekolah.") : null;
 
   return (
-    <SiteShell current="website-sekolah" profile={profile}>
+    <SiteShell current="shop" profile={profile}>
       <CatalogHero consultLink={consultLink} />
       <ReasonsStrip />
       <SchoolCatalog templates={templates} whatsapp={profile.whatsapp} />
