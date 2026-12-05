@@ -11,7 +11,7 @@ import { Field, inputError } from "./Field";
 import { TEMPLATE_KEYS, TEMPLATE_NAMES } from "@/invitations/template-keys";
 import { PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/constants";
 
-const CATEGORY_LABEL: Record<ProductCategory, string> = { undangan: "Undangan Digital", website: "Website", desain: "Desain Grafis", editing: "Editing Video & Foto", office: "Office & Dokumen", lainnya: "Lainnya" };
+const CATEGORY_LABEL: Record<ProductCategory, string> = { undangan: "Undangan Digital", website: "Website", office: "Pengetikan & Office", desain: "Desain Grafis", editing: "Template Editing (video/foto)", digital: "Produk Digital", lainnya: "Lainnya" };
 import { GalleryInput } from "./GalleryInput";
 import { ImageUpload } from "./ImageUpload";
 import { ProductFileUpload } from "./ProductFileUpload";

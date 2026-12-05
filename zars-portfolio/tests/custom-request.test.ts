@@ -12,6 +12,7 @@ test("customRequestSchema: isian minimal lolos, opsional jadi string kosong", ()
 
 test("customRequestSchema: kategori asing, WA ngawur, detail pendek ditolak", () => {
   assert.equal(customRequestSchema.safeParse({ ...base, kind: "lembaga" }).success, false);
+  assert.equal(customRequestSchema.safeParse({ ...base, kind: "editing" }).success, false); // template editing tidak dipesan custom
   assert.equal(customRequestSchema.safeParse({ ...base, whatsapp: "12ab" }).success, false);
   assert.equal(customRequestSchema.safeParse({ ...base, detail: "pendek" }).success, false);
   assert.equal(customRequestSchema.safeParse({ ...base, whatsapp: "0812-3456-7890" }).success, true);

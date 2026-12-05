@@ -4,7 +4,7 @@ import { Loader2, MessageCircle, Send } from "lucide-react";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { sendCustomRequest } from "@/app/actions/custom-request";
-import { PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/constants";
+import { CUSTOM_KINDS, type CustomKind } from "@/lib/constants";
 import { customRequestSchema, customRequestText } from "@/lib/custom-request";
 import type { Dict } from "@/lib/i18n";
 import { cn, whatsappLink } from "@/lib/utils";
@@ -12,7 +12,7 @@ import { initialActionState } from "@/lib/validators";
 
 const inputCls = "w-full rounded-xl border border-slate-700/70 bg-obsidian/70 px-4 py-3 text-sm text-crisp placeholder:text-slate-600 transition focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/20";
 
-type Props = { t: Dict["custom"]; tc: Dict["contact"]; categories: Dict["shop"]["categories"]; kind: ProductCategory; whatsapp: string | null };
+type Props = { t: Dict["custom"]; tc: Dict["contact"]; categories: Dict["shop"]["categories"]; kind: CustomKind; whatsapp: string | null };
 
 /** Form pesanan custom: tersimpan ke Pesan admin; setelah terkirim muncul tombol lanjut ke WhatsApp berisi teks yang sama. */
 export function CustomRequestForm({ t, tc, categories, kind, whatsapp }: Props) {
@@ -73,7 +73,7 @@ export function CustomRequestForm({ t, tc, categories, kind, whatsapp }: Props) 
           "kind",
           t.kind,
           <select id="kind" name="kind" defaultValue={kind} className={inputCls}>
-            {PRODUCT_CATEGORIES.map((c) => (
+            {CUSTOM_KINDS.map((c) => (
               <option key={c} value={c}>
                 {categories[c]}
               </option>

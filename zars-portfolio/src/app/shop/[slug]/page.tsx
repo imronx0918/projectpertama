@@ -9,7 +9,7 @@ import { activeAddons } from "@/invitations/addons";
 import { isTier, tierPrice, TIER_INFO, TIERS } from "@/invitations/pricing";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { Gallery } from "@/components/ui/Gallery";
-import type { ProductCategory } from "@/lib/constants";
+import { CUSTOM_KINDS, type ProductCategory } from "@/lib/constants";
 import { getProductBySlug, getProfile } from "@/lib/data";
 import { dict, formatRupiah, pick } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
@@ -83,9 +83,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 <ExternalLink size={16} /> {t.viewDemo}
               </a>
             )}
-            <Link href={`/shop/custom?jenis=${product.category}`} className="mt-5 flex w-fit items-center gap-2 text-sm text-accent2 hover:underline">
-              <Sparkles size={16} /> {t.customFromProduct}
-            </Link>
+            {(CUSTOM_KINDS as readonly string[]).includes(product.category) && (
+              <Link href={`/shop/custom?jenis=${product.category}`} className="mt-5 flex w-fit items-center gap-2 text-sm text-accent2 hover:underline">
+                <Sparkles size={16} /> {t.customFromProduct}
+              </Link>
+            )}
             {profile.whatsapp && (
               <a href={whatsappLink(profile.whatsapp, title)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-accent2">
                 <MessageCircle size={16} /> {t.consult}

@@ -4,7 +4,8 @@ import { deleteProduct, toggleProductActive } from "@/app/admin/_actions/product
 import { ActionButton } from "@/components/admin/ActionButton";
 import { FeaturedToggle } from "@/components/admin/FeaturedToggle";
 import { PageHeader } from "@/components/admin/PageHeader";
-import { formatRupiah } from "@/lib/i18n";
+import type { ProductCategory } from "@/lib/constants";
+import { dict, formatRupiah } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "Produk" };
@@ -40,7 +41,7 @@ export default async function AdminProductsPage() {
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Produk</th>
-                <th className="px-4 py-3 font-medium">Jenis</th>
+                <th className="px-4 py-3 font-medium">Kategori · Jenis</th>
                 <th className="px-4 py-3 font-medium">Harga</th>
                 <th className="px-4 py-3 font-medium">Terjual</th>
                 <th className="px-4 py-3 font-medium">Aktif</th>
@@ -55,7 +56,10 @@ export default async function AdminProductsPage() {
                     <p className="font-mono text-xs text-slate-400">/shop/{p.slug}</p>
                     {p.type === "DIGITAL" && !p.filePath && <p className="text-xs text-red-600">Belum ada berkas unduhan</p>}
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{p.type === "DIGITAL" ? "Digital" : `Jasa · ${p.deliveryDays ?? "-"} hari`}</td>
+                  <td className="px-4 py-3 text-slate-600">
+                    <span className="font-medium text-slate-700">{dict.id.shop.categories[p.category as ProductCategory] ?? p.category}</span>
+                    <span className="block text-xs">{p.type === "DIGITAL" ? "Unduhan digital" : p.type === "INVITATION" ? "Undangan swalayan" : `Jasa · ${p.deliveryDays ?? "-"} hari`}</span>
+                  </td>
                   <td className="px-4 py-3 font-medium">{formatRupiah(p.price)}</td>
                   <td className="px-4 py-3 text-slate-600">{p._count.items}</td>
                   <td className="px-4 py-3">

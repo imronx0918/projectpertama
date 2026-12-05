@@ -1,9 +1,9 @@
 // Permintaan pesanan custom (tanpa harga tetap): validasi + teks pesan untuk admin & WhatsApp. Aman dipakai di klien.
 import { z } from "zod";
-import { PRODUCT_CATEGORIES } from "./constants";
+import { CUSTOM_KINDS } from "./constants";
 
 export const customRequestSchema = z.object({
-  kind: z.enum(PRODUCT_CATEGORIES),
+  kind: z.enum(CUSTOM_KINDS),
   name: z.string().trim().min(2, "nameMin").max(80),
   email: z.email("emailInvalid").max(120),
   whatsapp: z

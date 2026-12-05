@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { CustomRequestForm } from "@/components/shop/CustomRequestForm";
-import { PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/constants";
+import { CUSTOM_KINDS, type CustomKind } from "@/lib/constants";
 import { getProfile } from "@/lib/data";
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CustomOrderPage({ searchParams }: { searchParams: Promise<{ jenis?: string }> }) {
   const [{ jenis }, lang, profile] = await Promise.all([searchParams, getLang(), getProfile()]);
   const d = dict[lang];
-  const kind = (PRODUCT_CATEGORIES as readonly string[]).includes(jenis ?? "") ? (jenis as ProductCategory) : "website";
+  const kind = (CUSTOM_KINDS as readonly string[]).includes(jenis ?? "") ? (jenis as CustomKind) : "website";
   return (
     <SiteShell current="shop" profile={profile}>
       <section className="container max-w-4xl pb-24 pt-32">

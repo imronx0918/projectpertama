@@ -19,5 +19,8 @@ export const NAV_ITEMS = [
 ] as const;
 
 /** Kategori produk toko (tab katalog); label dari dict.shop.categories[key]. */
-export const PRODUCT_CATEGORIES = ["undangan", "website", "desain", "editing", "office", "lainnya"] as const;
+export const PRODUCT_CATEGORIES = ["undangan", "website", "office", "desain", "editing", "digital", "lainnya"] as const;
+/** Jenis yang bisa dipesan custom (Template Editing & Produk Digital hanya dijual jadi). */
+export const CUSTOM_KINDS = ["undangan", "website", "office", "desain", "lainnya"] as const satisfies readonly (typeof PRODUCT_CATEGORIES)[number][];
+export type CustomKind = (typeof CUSTOM_KINDS)[number];
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];

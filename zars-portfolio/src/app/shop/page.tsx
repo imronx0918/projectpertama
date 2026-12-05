@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { SiteShell } from "@/components/SiteShell";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { SchoolServiceCard } from "@/components/shop/SchoolServiceCard";
-import { PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/constants";
+import { CUSTOM_KINDS, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/constants";
 import { getActiveProducts, getProfile, getSchoolTemplates } from "@/lib/data";
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
@@ -107,7 +107,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             <p className="mt-2 text-sm text-slate-400">{t.customBannerText}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href={active ? `/shop/custom?jenis=${active}` : "/shop/custom"} className="btn-primary px-6 py-3">
+            <Link href={active && (CUSTOM_KINDS as readonly string[]).includes(active) ? `/shop/custom?jenis=${active}` : "/shop/custom"} className="btn-primary px-6 py-3">
               <Sparkles size={16} /> {t.customCta}
             </Link>
             {profile.whatsapp && (
