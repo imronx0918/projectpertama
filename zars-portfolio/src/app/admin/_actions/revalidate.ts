@@ -4,5 +4,7 @@ import { revalidatePath } from "next/cache";
 export function revalidateContent() {
   revalidatePath("/");
   revalidatePath("/projects/[slug]", "page");
+  revalidatePath("/layanan/website-sekolah");
+  revalidatePath("/demo/sekolah/[slug]", "page");
   revalidatePath("/admin", "layout");
 }

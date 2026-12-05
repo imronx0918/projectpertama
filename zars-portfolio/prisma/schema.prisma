@@ -261,3 +261,25 @@ model Addon {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+/// Paket template jasa website sekolah (katalog /layanan/website-sekolah + demo /demo/sekolah/[slug]).
+/// Slug terikat ke komponen demo di kode, jadi tidak diubah dari admin.
+model SchoolTemplate {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  tagline        String
+  targetAudience String
+  themeColor     String // hex warna aksen utama, mis. #1E3A8A
+  oneTimePrice   Int // rupiah, beli putus
+  annualPrice    Int // rupiah, langganan per tahun
+  badge          String?
+  features       String   @default("[]") // JSON array string (kompatibel SQLite & MySQL)
+  highlights     String   @default("[]") // JSON array string
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}

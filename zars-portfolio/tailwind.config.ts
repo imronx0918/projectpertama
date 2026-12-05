@@ -46,10 +46,16 @@ const config: Config = {
           "0%": { transform: "translateY(-100%)" },
           "100%": { transform: "translateY(100%)" },
         },
+        // Running text pengumuman (konten digandakan, geser setengah lebar)
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
       },
       animation: {
         "pulse-ring": "pulse-ring 1.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite",
         scan: "scan 6s linear infinite",
+        marquee: "marquee 45s linear infinite",
       },
     },
   },

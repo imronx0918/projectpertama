@@ -9,7 +9,7 @@ zars-portfolio/
 ├── ecosystem.config.js            # PM2 (production)
 ├── deploy/nginx/zars.my.id.conf   # Nginx reverse proxy + SSL + client_max_body_size
 ├── prisma/
-│   ├── schema.prisma              # User, Profile, Project, Skill, Experience, Message
+│   ├── schema.prisma              # User, Profile, Project, Skill, Experience, Message, SchoolTemplate, …
 │   ├── seed.ts                    # admin + starter content IT Developer & System Architect
 │   └── migrations/
 ├── public/uploads/{projects,profile}/   # hasil upload (disajikan Nginx)
@@ -45,6 +45,13 @@ npm run dev                   # http://localhost:3000  ·  admin: /admin/login
 ```
 
 Jika database kosong / belum dibuat, halaman publik tetap tampil penuh dengan starter content (`src/lib/fallback.ts`). Konten seed (proyek, riwayat, sertifikasi) adalah contoh — ganti lewat `/admin`.
+
+## Jasa Website Sekolah
+
+- `/layanan/website-sekolah` — katalog: toggle skema bayar (Beli Putus / Langganan Tahunan), kartu template, form pesanan → WhatsApp admin (`Profile.whatsapp`), FAQ & alur pemesanan.
+- `/demo/sekolah/[slug]` — demo penuh (`nusantara-akademika`, `cendekia-modern`, `al-mizan-terpadu`) dengan Demo Bar melayang; `noindex`, seluruh data fiktif. Kode di `src/components/school-demos/`.
+- `/admin/school-templates` — ubah nama, tagline, harga, badge, fitur, urutan, dan status aktif. Template nonaktif hilang dari katalog dan demonya 404.
+- Data: model `SchoolTemplate` (migrasi `20261205073733_website_sekolah`), data awal di `src/lib/school-templates.ts`. Setelah `npx prisma migrate deploy`, jalankan `npm run db:seed` (hanya menambah slug yang belum ada) atau klik **Tambahkan template bawaan** di admin.
 
 ## Deploy ke Ubuntu Server (PM2 + Nginx)
 

@@ -1,10 +1,11 @@
 import "server-only";
-import type { Category, Experience, Product, Profile, Project, Skill } from "@prisma/client";
+import type { Category, Experience, Product, Profile, Project, SchoolTemplate, Skill } from "@prisma/client";
 import { prisma } from "./prisma";
 import {
   fallbackCategories, fallbackExperiences, fallbackProducts, fallbackProfile, fallbackProjects, fallbackSkills,
 } from "./fallback";
 import { parseJsonList } from "./json-list";
+import { starterSchoolTemplates, type SchoolTemplateDTO } from "./school-templates";
 import type { CategoryDTO, ExperienceDTO, PortfolioData, ProductDTO, ProfileDTO, ProjectDTO, SkillDTO } from "./types";
 import { parseTags } from "./utils";
 
@@ -151,5 +152,39 @@ export async function getProductBySlug(slug: string): Promise<ProductDTO | null>
     return p ? toProductDTO(p) : null;
   } catch {
     return null;
+  }
+}
+
+export function toSchoolTemplateDTO(t: SchoolTemplate): SchoolTemplateDTO {
+  return {
+    id: t.id,
+    name: t.name,
+    slug: t.slug,
+    tagline: t.tagline,
+    targetAudience: t.targetAudience,
+    themeColor: t.themeColor,
+    oneTimePrice: t.oneTimePrice,
+    annualPrice: t.annualPrice,
+    badge: t.badge,
+    features: parseJsonList(t.features),
+    highlights: parseJsonList(t.highlights),
+    sortOrder: t.sortOrder,
+  };
+}
+
+const fallbackSchoolTemplates: SchoolTemplateDTO[] = starterSchoolTemplates.map(({ isActive, ...t }) => (void isActive, { id: `starter-${t.slug}`, ...t }));
+
+/**
+ * Template website sekolah yang aktif, terurut. Tabel kosong / DB belum siap → data awal,
+ * agar katalog & demo tetap tampil sebelum seed. Semua dinonaktifkan admin → daftar kosong.
+ */
+export async function getSchoolTemplates(): Promise<SchoolTemplateDTO[]> {
+  try {
+    const rows = await prisma.schoolTemplate.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
+    if (rows.length === 0) return fallbackSchoolTemplates;
+    return rows.filter((t) => t.isActive).map(toSchoolTemplateDTO);
+  } catch (error) {
+    console.error("[data] Template sekolah memakai data awal:", (error as Error).message);
+    return fallbackSchoolTemplates;
   }
 }

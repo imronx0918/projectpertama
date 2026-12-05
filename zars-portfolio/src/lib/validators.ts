@@ -260,6 +260,39 @@ export const productSchema = z
       : { ...v, templateKey: null, priceHemat: null },
   );
 
+/** Textarea satu butir per baris → JSON array string. */
+const lineList = (label: string, min: number, maxItems: number, maxLen = 120) =>
+  z
+    .string()
+    .max(5000)
+    .transform((v) => v.split(/\r?\n/).map((s) => s.trim()).filter(Boolean))
+    .pipe(
+      z
+        .array(z.string().max(maxLen, `Tiap ${label} maks ${maxLen} karakter`))
+        .min(min, `Isi minimal ${min} ${label}`)
+        .max(maxItems, `Maksimal ${maxItems} ${label}`),
+    )
+    .transform((a) => JSON.stringify(a));
+
+const priceField = z.coerce
+  .number({ error: "Harga harus angka" })
+  .int("Harga tanpa desimal")
+  .min(50_000, "Harga minimal Rp50.000")
+  .max(1_000_000_000);
+
+export const schoolTemplateSchema = z.object({
+  name: z.string().trim().min(3, "Nama minimal 3 karakter").max(60),
+  tagline: z.string().trim().min(10, "Tagline minimal 10 karakter").max(200),
+  targetAudience: z.string().trim().min(3, "Target minimal 3 karakter").max(120),
+  oneTimePrice: priceField,
+  annualPrice: priceField,
+  badge: optionalText(40),
+  features: lineList("fitur", 1, 12),
+  highlights: lineList("keunggulan", 0, 6),
+  isActive: checkbox,
+  sortOrder: intField(),
+});
+
 export type FieldErrors = Record<string, string[] | undefined>;
 export type ActionState = { ok: boolean; message?: string; errors?: FieldErrors; ts?: number };
 export const initialActionState: ActionState = { ok: false };

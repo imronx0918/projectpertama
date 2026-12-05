@@ -1,0 +1,12 @@
+import type { ComponentType } from "react";
+import type { SchoolDemoSlug } from "@/lib/school-templates";
+import { AlMizanDemo } from "./almizan/AlMizanDemo";
+import { CendekiaDemo } from "./cendekia/CendekiaDemo";
+import { NusantaraDemo } from "./nusantara/NusantaraDemo";
+
+/** Komponen halaman demo per slug template. */
+export const SCHOOL_DEMOS: Record<SchoolDemoSlug, ComponentType> = {
+  "nusantara-akademika": NusantaraDemo,
+  "cendekia-modern": CendekiaDemo,
+  "al-mizan-terpadu": AlMizanDemo,
+};

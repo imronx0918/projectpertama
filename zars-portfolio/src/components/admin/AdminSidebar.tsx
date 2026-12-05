@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, ExternalLink, FolderKanban, Inbox, LayoutDashboard, LogOut, Menu, UserRound, Wrench, X, Tags, Package, Receipt, Heart, PlusCircle } from "lucide-react";
+import { Briefcase, ExternalLink, FolderKanban, Inbox, LayoutDashboard, LogOut, Menu, UserRound, Wrench, X, Tags, Package, Receipt, Heart, PlusCircle, School } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/skills", label: "Skill & Tools", icon: Wrench },
   { href: "/admin/experiences", label: "Pengalaman", icon: Briefcase },
   { href: "/admin/products", label: "Produk & Jasa", icon: Package },
+  { href: "/admin/school-templates", label: "Template Web Sekolah", icon: School },
   { href: "/admin/orders", label: "Pesanan", icon: Receipt },
   { href: "/admin/invitations", label: "Undangan", icon: Heart },
   { href: "/admin/addons", label: "Layanan Tambahan", icon: PlusCircle },

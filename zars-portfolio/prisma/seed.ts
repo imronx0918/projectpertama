@@ -6,6 +6,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { fallbackProfile, starterCategories, starterExperiences, starterProducts, starterProjects, starterSkills } from "../src/lib/fallback";
+import { starterSchoolTemplates } from "../src/lib/school-templates";
 
 const prisma = new PrismaClient();
 
@@ -73,6 +74,18 @@ async function seedProducts() {
   console.log(`✔ ${starterProducts.length} produk contoh (nonaktif)`);
 }
 
+/** Upsert per slug tanpa menimpa: harga/fitur yang sudah diubah dari /admin tetap aman saat seed diulang. */
+async function seedSchoolTemplates() {
+  let created = 0;
+  for (const { features, highlights, ...t } of starterSchoolTemplates) {
+    const exists = await prisma.schoolTemplate.findUnique({ where: { slug: t.slug }, select: { id: true } });
+    if (exists) continue;
+    await prisma.schoolTemplate.create({ data: { ...t, features: JSON.stringify(features), highlights: JSON.stringify(highlights) } });
+    created++;
+  }
+  console.log(created ? `✔ ${created} template website sekolah` : "• Template website sekolah sudah ada, dilewati");
+}
+
 async function seedWelcomeMessage() {
   if ((await prisma.message.count()) > 0) return;
   await prisma.message.create({
@@ -92,6 +105,7 @@ async function main() {
   await seedSkills();
   await seedExperiences();
   await seedProducts();
+  await seedSchoolTemplates();
   await seedWelcomeMessage();
 }
 
