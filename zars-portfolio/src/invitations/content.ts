@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Perks } from "./pricing";
 
 const t = (max: number) => z.string().trim().max(max);
 const date = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Tanggal tidak valid");
@@ -78,6 +79,18 @@ export function mergeDraft(prev: InvitationContent, input: InvitationContent): I
     acara: prev.acara.map((a, n) => (n === 0 ? { ...a, tanggal: input.acara[0]?.tanggal ?? a.tanggal } : a)),
     foto: { ...prev.foto, sampul: input.foto.sampul },
     tema: input.tema,
+  };
+}
+
+/** Kosongkan bagian yang tidak termasuk paket (dipakai saat simpan & tampil, jadi tak bisa diakali dari klien). */
+export function applyPerks(c: InvitationContent, p: Perks): InvitationContent {
+  return {
+    ...c,
+    kisah: p.story ? c.kisah : { ...c.kisah, aktif: false, bab: [] },
+    foto: p.gallery ? c.foto : { ...c.foto, galeri: [] },
+    video: p.video ? c.video : { url: "" },
+    live: p.live ? c.live : { aktif: false, url: "", teks: "" },
+    hadiah: p.gift ? c.hadiah : { ...c.hadiah, kado: { penerima: "", telepon: "", alamat: "" } },
   };
 }
 

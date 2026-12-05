@@ -76,6 +76,7 @@ export default async function EditInvitationPage({ params, searchParams }: Props
       state={inv.state}
       initial={inv.content}
       activeUntil={inv.activeUntil?.toISOString() ?? null}
+      perks={inv.perks}
     />
   );
 }

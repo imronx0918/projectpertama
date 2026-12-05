@@ -2,7 +2,8 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { prisma } from "@/lib/prisma";
-import { defaultContent, invitationContentSchema, mergeDraft, parseContent } from "./content";
+import { applyPerks, defaultContent, invitationContentSchema, mergeDraft, parseContent } from "./content";
+import { ALL_PERKS, perksFor, type Perks } from "./pricing";
 import { activeUntil, invitationState } from "./state";
 
 const DAY = 24 * 3600 * 1000;
@@ -33,14 +34,24 @@ export async function createDraft({ productId, slug }: { productId: string; slug
   }
 }
 
-/** Pembayaran lunas terbaru untuk undangan ini: waktu lunas + masa aktif paketnya (null = belum dibayar). */
-export async function paidOf(invitationId: string): Promise<{ paidAt: Date; days: number } | null> {
+/** Pembayaran lunas terbaru untuk undangan ini: waktu lunas, masa aktif & fitur paketnya (null = belum dibayar). */
+export async function paidOf(invitationId: string): Promise<{ paidAt: Date; days: number; perks: Perks } | null> {
   const item = await prisma.orderItem.findFirst({
     where: { invitationId, order: { status: "PAID" } },
     orderBy: { order: { paidAt: "desc" } },
-    select: { activeDays: true, order: { select: { paidAt: true } } },
+    select: { activeDays: true, variant: true, addons: true, order: { select: { paidAt: true } } },
   });
-  return item?.order.paidAt ? { paidAt: item.order.paidAt, days: item.activeDays ?? 365 } : null;
+  if (!item?.order.paidAt) return null;
+  return { paidAt: item.order.paidAt, days: item.activeDays ?? 365, perks: perksFor(item.variant, addonNames(item.addons)) };
+}
+
+function addonNames(json: string): string[] {
+  try {
+    const list = JSON.parse(json) as { name?: unknown }[];
+    return Array.isArray(list) ? list.map((a) => String(a?.name ?? "")) : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function loadInvitation(where: { id: string } | { slug: string }, now = new Date()) {
@@ -48,7 +59,8 @@ export async function loadInvitation(where: { id: string } | { slug: string }, n
   if (!inv) return null;
   const paid = await paidOf(inv.id);
   const paidAt = paid?.paidAt ?? null;
-  return { ...inv, content: parseContent(inv.content), paidAt, activeUntil: activeUntil(paidAt, inv.activeUntilOverride, paid?.days), state: invitationState(inv, paidAt, now, paid?.days) };
+  const perks = paid?.perks ?? ALL_PERKS;
+  return { ...inv, content: applyPerks(parseContent(inv.content), perks), perks, paidAt, activeUntil: activeUntil(paidAt, inv.activeUntilOverride, paid?.days), state: invitationState(inv, paidAt, now, paid?.days) };
 }
 
 export async function findEditable(id: string, token: string) {
@@ -66,7 +78,8 @@ export async function saveContent(id: string, token: string, raw: unknown): Prom
   const parsed = invitationContentSchema.safeParse(raw);
   if (!parsed.success) return "invalid";
   // Draf: server sendiri yang membuang isian berbayar, bukan hanya UI.
-  const content = inv.state === "DRAFT" ? mergeDraft(inv.content, parsed.data) : parsed.data;
+  // Aktif: bagian di luar paket (mis. galeri di Hemat) dibuang server.
+  const content = inv.state === "DRAFT" ? mergeDraft(inv.content, parsed.data) : applyPerks(parsed.data, inv.perks);
   await prisma.invitation.update({ where: { id }, data: { content: JSON.stringify(content) } });
   return "ok";
 }

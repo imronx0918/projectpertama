@@ -65,6 +65,18 @@ export const TIER_INFO: Record<Tier, TierInfo> = {
   },
 };
 
+/** Bagian undangan yang hanya ada di paket tertentu (lihat daftar fitur di TIER_INFO). */
+export type Perks = { story: boolean; gallery: boolean; video: boolean; live: boolean; gift: boolean };
+export const ALL_PERKS: Perks = { story: true, gallery: true, video: true, live: true, gift: true };
+
+/** Hemat: tanpa Love Story, galeri, video, live streaming & alamat kado fisik; add-on galeri membuka galeri + video. */
+export function perksFor(tier: string | null, addonNames: string[] = []): Perks {
+  if (tier !== "HEMAT") return ALL_PERKS;
+  // shortcut: add-on dikenali dari namanya ("Galeri"); ganti ke kolom fitur di Addon bila add-on makin banyak.
+  const extraGallery = addonNames.some((n) => /galeri/i.test(n));
+  return { story: false, gallery: extraGallery, video: extraGallery, live: false, gift: false };
+}
+
 type PricedProduct = { price: number; priceHemat: number | null; customPrice: number | null };
 export type AddonDTO = { id: string; name: string; price: number; forever: boolean };
 

@@ -75,3 +75,27 @@ test("buyerSchema menolak email & WhatsApp tidak valid", () => {
   assert.equal(co.buyerSchema.safeParse({ ...buyer, email: "bukan-email" }).success, false);
   assert.equal(co.buyerSchema.safeParse({ ...buyer, whatsapp: "abc" }).success, false);
 });
+
+test("paket Hemat lunas → galeri, Love Story, video, live & alamat kado dibuang server; Terima Beres tetap utuh", async () => {
+  const photo = (id: string) => `/uploads/inv/${id}/foto-galeri1.jpg`;
+  const tryFull = async (slug: string, tier: "HEMAT" | "STANDAR", addonIds: string[] = []) => {
+    const d = (await svc.createDraft({ productId, slug })) as { id: string; token: string };
+    const a = (await co.createInvitationOrder({ id: d.id, token: d.token, tier, addonIds, buyer, lang: "id", manual: true })) as { order: { id: string } };
+    await prisma.order.update({ where: { id: a.order.id }, data: { status: "PAID", paidAt: new Date() } });
+    const inv = (await svc.findEditable(d.id, d.token))!;
+    const c = structuredClone(inv.content);
+    c.foto.galeri = [photo(d.id)];
+    c.kisah = { aktif: true, judul: "Kisah", bab: [{ tahun: "2020", judul: "Bertemu", isi: "Di kampus." }] };
+    c.video = { url: "https://youtu.be/abcdefghijk" };
+    c.live = { aktif: true, url: "https://youtube.com/live/x", teks: "" };
+    c.hadiah.kado = { penerima: "Ani", telepon: "0812", alamat: "Jl. Mawar" };
+    assert.equal(await svc.saveContent(d.id, d.token, c), "ok");
+    return (await svc.findEditable(d.id, d.token))!.content;
+  };
+
+  const hemat = await tryFull("hemat-dibatasi", "HEMAT");
+  assert.deepEqual([hemat.foto.galeri.length, hemat.kisah.aktif, hemat.kisah.bab.length, hemat.video.url, hemat.live.aktif, hemat.hadiah.kado.alamat], [0, false, 0, "", false, ""]);
+
+  const standar = await tryFull("standar-utuh", "STANDAR");
+  assert.deepEqual([standar.foto.galeri.length, standar.kisah.aktif, standar.video.url !== "", standar.live.aktif, standar.hadiah.kado.alamat], [1, true, true, true, "Jl. Mawar"]);
+});

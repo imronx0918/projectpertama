@@ -7,6 +7,7 @@ import type { InvitationContent } from "@/invitations/content";
 import type { InvitationState } from "@/invitations/state";
 import { TEMPLATES } from "@/invitations/templates";
 import type { TemplateKey } from "@/invitations/template-keys";
+import type { Perks } from "@/invitations/pricing";
 import { PhotoInput } from "./PhotoInput";
 
 type Props = {
@@ -17,13 +18,15 @@ type Props = {
   state: InvitationState;
   initial: InvitationContent;
   activeUntil: string | null;
+  /** Bagian yang termasuk paket yang dibayar. */
+  perks: Perks;
   /** Kartu bayar (draf) atau alat bagikan/buku tamu (aktif). */
   aside?: ReactNode;
 };
 
 type Save = "idle" | "saving" | "saved" | "error";
 
-export function Editor({ id, token, slug, templateKey, state, initial, activeUntil, aside }: Props) {
+export function Editor({ id, token, slug, templateKey, state, initial, activeUntil, perks, aside }: Props) {
   const [c, setC] = useState(initial);
   const [save, setSave] = useState<Save>("idle");
   const [showPreview, setShowPreview] = useState(false);
@@ -175,7 +178,7 @@ export function Editor({ id, token, slug, templateKey, state, initial, activeUnt
               <p>Kisah, ayat, acara lengkap, galeri, musik, tanda kasih, dan buku tamu terbuka setelah undangan dibayar.</p>
             </div>
           ) : (
-            <FullSections c={c} up={up} ctx={ctx} />
+            <FullSections c={c} up={up} ctx={ctx} perks={perks} />
           )}
         </div>
 
@@ -194,7 +197,10 @@ export function Editor({ id, token, slug, templateKey, state, initial, activeUnt
 
 type Up = (fn: (d: InvitationContent) => void) => void;
 
-function FullSections({ c, up, ctx }: { c: InvitationContent; up: Up; ctx: { id: string; token: string } }) {
+const PERK_LABELS: [keyof Perks, string][] = [["story", "Love Story"], ["gallery", "Galeri foto"], ["video", "Video"], ["live", "Live streaming"], ["gift", "Alamat kirim kado"]];
+
+function FullSections({ c, up, ctx, perks }: { c: InvitationContent; up: Up; ctx: { id: string; token: string }; perks: Perks }) {
+  const locked = PERK_LABELS.filter(([k]) => !perks[k]).map(([, l]) => l);
   return (
     <>
       <Card title="Salam & ayat">
@@ -209,49 +215,53 @@ function FullSections({ c, up, ctx }: { c: InvitationContent; up: Up; ctx: { id:
         )}
       </Card>
 
-      <Card title="Kisah">
-        <Toggle label="Tampilkan kisah" checked={c.kisah.aktif} onChange={(v) => up((d) => void (d.kisah.aktif = v))} />
-        {c.kisah.aktif && (
-          <>
-            <Text label="Judul bagian" value={c.kisah.judul} max={40} onChange={(v) => up((d) => void (d.kisah.judul = v))} />
-            {c.kisah.bab.map((b, i) => (
-              <div key={i} className="space-y-3 rounded-lg border border-slate-200 p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold">Bab {i + 1}</p>
-                  <button type="button" className="text-slate-400 hover:text-red-600" aria-label={`Hapus bab ${i + 1}`} onClick={() => up((d) => void d.kisah.bab.splice(i, 1))}>
-                    <Trash2 size={15} />
-                  </button>
+      {perks.story && (
+        <Card title="Kisah">
+          <Toggle label="Tampilkan kisah" checked={c.kisah.aktif} onChange={(v) => up((d) => void (d.kisah.aktif = v))} />
+          {c.kisah.aktif && (
+            <>
+              <Text label="Judul bagian" value={c.kisah.judul} max={40} onChange={(v) => up((d) => void (d.kisah.judul = v))} />
+              {c.kisah.bab.map((b, i) => (
+                <div key={i} className="space-y-3 rounded-lg border border-slate-200 p-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-semibold">Bab {i + 1}</p>
+                    <button type="button" className="text-slate-400 hover:text-red-600" aria-label={`Hapus bab ${i + 1}`} onClick={() => up((d) => void d.kisah.bab.splice(i, 1))}>
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
+                    <Text label="Tahun" value={b.tahun} max={20} onChange={(v) => up((d) => void (d.kisah.bab[i].tahun = v))} />
+                    <Text label="Judul" value={b.judul} max={80} onChange={(v) => up((d) => void (d.kisah.bab[i].judul = v))} />
+                  </div>
+                  <Text label="Cerita" value={b.isi} max={1200} multiline onChange={(v) => up((d) => void (d.kisah.bab[i].isi = v))} />
                 </div>
-                <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
-                  <Text label="Tahun" value={b.tahun} max={20} onChange={(v) => up((d) => void (d.kisah.bab[i].tahun = v))} />
-                  <Text label="Judul" value={b.judul} max={80} onChange={(v) => up((d) => void (d.kisah.bab[i].judul = v))} />
-                </div>
-                <Text label="Cerita" value={b.isi} max={1200} multiline onChange={(v) => up((d) => void (d.kisah.bab[i].isi = v))} />
+              ))}
+              {c.kisah.bab.length < 8 && (
+                <button type="button" className="admin-btn-secondary" onClick={() => up((d) => void d.kisah.bab.push({ tahun: "", judul: "", isi: "" }))}>
+                  <Plus size={14} /> Tambah bab
+                </button>
+              )}
+            </>
+          )}
+        </Card>
+      )}
+
+      {perks.gallery && (
+        <Card title="Galeri (maks. 15 foto)">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {c.foto.galeri.map((src, i) => (
+              <div key={src} className="relative">
+                <img src={src} alt={`Foto galeri ${i + 1}`} className="aspect-square w-full rounded-lg object-cover" />
+                <button type="button" aria-label={`Hapus foto ${i + 1}`} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-red-600" onClick={() => up((d) => void d.foto.galeri.splice(i, 1))}>
+                  <Trash2 size={13} />
+                </button>
               </div>
             ))}
-            {c.kisah.bab.length < 8 && (
-              <button type="button" className="admin-btn-secondary" onClick={() => up((d) => void d.kisah.bab.push({ tahun: "", judul: "", isi: "" }))}>
-                <Plus size={14} /> Tambah bab
-              </button>
-            )}
-          </>
-        )}
-      </Card>
-
-      <Card title="Galeri (maks. 15 foto)">
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {c.foto.galeri.map((src, i) => (
-            <div key={src} className="relative">
-              <img src={src} alt={`Foto galeri ${i + 1}`} className="aspect-square w-full rounded-lg object-cover" />
-              <button type="button" aria-label={`Hapus foto ${i + 1}`} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-red-600" onClick={() => up((d) => void d.foto.galeri.splice(i, 1))}>
-                <Trash2 size={13} />
-              </button>
-            </div>
-          ))}
-        </div>
-        {c.foto.galeri.length < 15 && <PhotoInput ctx={ctx} label="Tambah foto" value="" onChange={(v) => v && up((d) => void d.foto.galeri.push(v))} />}
-        <p className="text-xs text-slate-500">Tiga foto pertama tampil di bagian hitung mundur.</p>
-      </Card>
+          </div>
+          {c.foto.galeri.length < 15 && <PhotoInput ctx={ctx} label="Tambah foto" value="" onChange={(v) => v && up((d) => void d.foto.galeri.push(v))} />}
+          <p className="text-xs text-slate-500">Tiga foto pertama tampil di bagian hitung mundur.</p>
+        </Card>
+      )}
 
       <Card title="Musik">
         <PhotoInput ctx={ctx} kind="music" label="Lagu (MP3, maks. 8 MB)" value={c.musik.file} onChange={(v) => up((d) => void (d.musik.file = v))} />
@@ -262,30 +272,38 @@ function FullSections({ c, up, ctx }: { c: InvitationContent; up: Up; ctx: { id:
         <p className="text-xs text-slate-500">Pastikan Anda berhak memakai lagu yang diunggah.</p>
       </Card>
 
-      <Card title="Video & live streaming">
-        <Text
-          label="Video YouTube (opsional)"
-          type="url"
-          value={c.video.url}
-          max={300}
-          hint="Tempel tautan video YouTube, mis. https://youtu.be/xxxx — tampil setelah galeri."
-          onChange={(v) => up((d) => void (d.video.url = v.trim()))}
-        />
-        <Toggle label="Tampilkan live streaming" checked={c.live.aktif} onChange={(v) => up((d) => void (d.live.aktif = v))} />
-        {c.live.aktif && (
-          <>
+      {(perks.video || perks.live) && (
+        <Card title="Video & live streaming">
+          {perks.video && (
             <Text
-              label="Tautan siaran"
+              label="Video YouTube (opsional)"
               type="url"
-              value={c.live.url}
-              max={500}
-              hint="YouTube Live, Instagram, Zoom, atau lainnya — diawali https://"
-              onChange={(v) => up((d) => void (d.live.url = v.trim()))}
+              value={c.video.url}
+              max={300}
+              hint="Tempel tautan video YouTube, mis. https://youtu.be/xxxx — tampil setelah galeri."
+              onChange={(v) => up((d) => void (d.video.url = v.trim()))}
             />
-            <Text label="Kalimat (opsional)" value={c.live.teks} max={200} multiline onChange={(v) => up((d) => void (d.live.teks = v))} />
-          </>
-        )}
-      </Card>
+          )}
+          {perks.live && (
+            <>
+              <Toggle label="Tampilkan live streaming" checked={c.live.aktif} onChange={(v) => up((d) => void (d.live.aktif = v))} />
+              {c.live.aktif && (
+                <>
+                  <Text
+                    label="Tautan siaran"
+                    type="url"
+                    value={c.live.url}
+                    max={500}
+                    hint="YouTube Live, Instagram, Zoom, atau lainnya — diawali https://"
+                    onChange={(v) => up((d) => void (d.live.url = v.trim()))}
+                  />
+                  <Text label="Kalimat (opsional)" value={c.live.teks} max={200} multiline onChange={(v) => up((d) => void (d.live.teks = v))} />
+                </>
+              )}
+            </>
+          )}
+        </Card>
+      )}
 
       <Card title="Tanda kasih">
         <Toggle label="Tampilkan tanda kasih" checked={c.hadiah.aktif} onChange={(v) => up((d) => void (d.hadiah.aktif = v))} />
@@ -311,15 +329,26 @@ function FullSections({ c, up, ctx }: { c: InvitationContent; up: Up; ctx: { id:
                 <Plus size={14} /> Tambah rekening
               </button>
             )}
-            <p className="pt-2 text-sm font-semibold">Alamat kirim kado (opsional)</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Text label="Penerima" value={c.hadiah.kado.penerima} max={60} onChange={(v) => up((d) => void (d.hadiah.kado.penerima = v))} />
-              <Text label="Telepon" value={c.hadiah.kado.telepon} max={20} onChange={(v) => up((d) => void (d.hadiah.kado.telepon = v))} />
-            </div>
-            <Text label="Alamat" value={c.hadiah.kado.alamat} max={300} multiline onChange={(v) => up((d) => void (d.hadiah.kado.alamat = v))} />
+            {perks.gift && (
+              <>
+                <p className="pt-2 text-sm font-semibold">Alamat kirim kado (opsional)</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Text label="Penerima" value={c.hadiah.kado.penerima} max={60} onChange={(v) => up((d) => void (d.hadiah.kado.penerima = v))} />
+                  <Text label="Telepon" value={c.hadiah.kado.telepon} max={20} onChange={(v) => up((d) => void (d.hadiah.kado.telepon = v))} />
+                </div>
+                <Text label="Alamat" value={c.hadiah.kado.alamat} max={300} multiline onChange={(v) => up((d) => void (d.hadiah.kado.alamat = v))} />
+              </>
+            )}
           </>
         )}
       </Card>
+
+      {locked.length > 0 && (
+        <div className="admin-card flex items-start gap-3 p-5 text-sm text-slate-600">
+          <Lock size={18} className="mt-0.5 shrink-0 text-slate-400" />
+          <p>{locked.join(", ")} tidak termasuk Paket Hemat. Tersedia di Paket Terima Beres; galeri & video juga bisa ditambah lewat layanan tambahan galeri.</p>
+        </div>
+      )}
 
       <Card title="Penutup">
         <Text label="Kalimat penutup" value={c.teks.penutup} max={500} multiline onChange={(v) => up((d) => void (d.teks.penutup = v))} />
