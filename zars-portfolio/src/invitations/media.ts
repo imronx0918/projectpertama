@@ -2,16 +2,18 @@ import { readdirSync, statSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import type { InvitationState } from "./state";
 
-export const MAX_PHOTOS = 19; // galeri 15 + sampul + pria + wanita + 1 cadangan
+const OTHER_PHOTOS = 4; // sampul + pria + wanita + 1 cadangan
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const MAX_MUSIC_BYTES = 8 * 1024 * 1024;
 
 /** Boleh unggah? `replace` = berkas sejenis yang lama dihapus dulu (sampul draf, musik). */
-export function mediaPlan(state: InvitationState, existing: { photos: number; music: number }, kind: "photo" | "music"): { error: string } | { replace: boolean } {
+/** galleryMax = batas galeri paket (lihat perksFor); kuota foto = galeri + foto lain. */
+export function mediaPlan(state: InvitationState, existing: { photos: number; music: number }, kind: "photo" | "music", galleryMax: number): { error: string } | { replace: boolean } {
   if (state === "DRAFT") return kind === "photo" ? { replace: true } : { error: "Musik bisa diunggah setelah undangan dibayar." };
   if (state !== "ACTIVE") return { error: "Undangan tidak aktif." };
   if (kind === "music") return { replace: true };
-  return existing.photos >= MAX_PHOTOS ? { error: `Maksimal ${MAX_PHOTOS} foto. Hapus foto yang tidak dipakai dulu.` } : { replace: false };
+  const max = galleryMax + OTHER_PHOTOS;
+  return existing.photos >= max ? { error: `Maksimal ${max} foto untuk paket ini. Hapus foto yang tidak dipakai dulu.` } : { replace: false };
 }
 
 /**

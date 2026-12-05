@@ -17,13 +17,16 @@ test("isMp3: ID3 & frame sync; teks biasa & JPG bukan mp3; detectFileType tak be
 });
 
 test("mediaPlan: draf hanya 1 foto (mengganti), tanpa musik; aktif ≤ 19 foto, musik mengganti", () => {
-  assert.deepEqual(mediaPlan("DRAFT", { photos: 1, music: 0 }, "photo"), { replace: true });
-  assert.ok("error" in mediaPlan("DRAFT", { photos: 0, music: 0 }, "music"));
-  assert.ok("error" in mediaPlan("ACTIVE", { photos: 19, music: 0 }, "photo"));
-  assert.deepEqual(mediaPlan("ACTIVE", { photos: 18, music: 0 }, "photo"), { replace: false });
-  assert.deepEqual(mediaPlan("ACTIVE", { photos: 3, music: 0 }, "photo"), { replace: false });
-  assert.deepEqual(mediaPlan("ACTIVE", { photos: 3, music: 1 }, "music"), { replace: true });
-  assert.ok("error" in mediaPlan("EXPIRED", { photos: 0, music: 0 }, "photo"));
+  assert.deepEqual(mediaPlan("DRAFT", { photos: 1, music: 0 }, "photo", 15), { replace: true });
+  assert.ok("error" in mediaPlan("DRAFT", { photos: 0, music: 0 }, "music", 15));
+  assert.ok("error" in mediaPlan("ACTIVE", { photos: 19, music: 0 }, "photo", 15));
+  assert.deepEqual(mediaPlan("ACTIVE", { photos: 18, music: 0 }, "photo", 15), { replace: false });
+  assert.deepEqual(mediaPlan("ACTIVE", { photos: 19, music: 0 }, "photo", 30), { replace: false }); // add-on galeri
+  assert.ok("error" in mediaPlan("ACTIVE", { photos: 34, music: 0 }, "photo", 30));
+  assert.ok("error" in mediaPlan("ACTIVE", { photos: 4, music: 0 }, "photo", 0)); // Hemat: hanya sampul & foto mempelai
+  assert.deepEqual(mediaPlan("ACTIVE", { photos: 3, music: 0 }, "photo", 15), { replace: false });
+  assert.deepEqual(mediaPlan("ACTIVE", { photos: 3, music: 1 }, "music", 15), { replace: true });
+  assert.ok("error" in mediaPlan("EXPIRED", { photos: 0, music: 0 }, "photo", 15));
 });
 
 test("pruneOrphans: hapus berkas tak terpakai yang lebih tua dari 1 jam saja", () => {

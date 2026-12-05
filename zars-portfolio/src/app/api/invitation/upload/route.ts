@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   const dir = invDir(inv.id);
   pruneOrphans(dir, JSON.stringify(inv.content), new Date());
   const before = countMedia(dir);
-  const plan = mediaPlan(inv.state, before, kind);
+  const plan = mediaPlan(inv.state, before, kind, inv.perks.gallery);
   if ("error" in plan) return fail(plan.error, 400);
   if (plan.replace) {
     const same = before.files.filter((f) => (kind === "music" ? f.endsWith(".mp3") : /\.(jpg|png|webp)$/.test(f)));

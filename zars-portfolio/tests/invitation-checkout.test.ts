@@ -78,13 +78,13 @@ test("buyerSchema menolak email & WhatsApp tidak valid", () => {
 
 test("paket Hemat lunas → galeri, Love Story, video, live & alamat kado dibuang server; Terima Beres tetap utuh", async () => {
   const photo = (id: string) => `/uploads/inv/${id}/foto-galeri1.jpg`;
-  const tryFull = async (slug: string, tier: "HEMAT" | "STANDAR", addonIds: string[] = []) => {
+  const tryFull = async (slug: string, tier: "HEMAT" | "STANDAR", addonIds: string[] = [], photos = 1) => {
     const d = (await svc.createDraft({ productId, slug })) as { id: string; token: string };
     const a = (await co.createInvitationOrder({ id: d.id, token: d.token, tier, addonIds, buyer, lang: "id", manual: true })) as { order: { id: string } };
     await prisma.order.update({ where: { id: a.order.id }, data: { status: "PAID", paidAt: new Date() } });
     const inv = (await svc.findEditable(d.id, d.token))!;
     const c = structuredClone(inv.content);
-    c.foto.galeri = [photo(d.id)];
+    c.foto.galeri = Array(photos).fill(photo(d.id));
     c.kisah = { aktif: true, judul: "Kisah", bab: [{ tahun: "2020", judul: "Bertemu", isi: "Di kampus." }] };
     c.video = { url: "https://youtu.be/abcdefghijk" };
     c.live = { aktif: true, url: "https://youtube.com/live/x", teks: "" };
@@ -98,4 +98,11 @@ test("paket Hemat lunas → galeri, Love Story, video, live & alamat kado dibuan
 
   const standar = await tryFull("standar-utuh", "STANDAR");
   assert.deepEqual([standar.foto.galeri.length, standar.kisah.aktif, standar.video.url !== "", standar.live.aktif, standar.hadiah.kado.alamat], [1, true, true, true, "Jl. Mawar"]);
+
+  // Galeri melebihi batas paket dipotong; add-on galeri menaikkan batas ke 30.
+  assert.equal((await tryFull("standar-25", "STANDAR", [], 25)).foto.galeri.length, 15);
+  await prisma.addon.create({ data: { id: "galeri", name: "Tambah Galeri Foto (>15 foto) / Video", price: 20000 } });
+  assert.equal((await tryFull("standar-galeri", "STANDAR", ["galeri"], 25)).foto.galeri.length, 25);
+  const hematGaleri = await tryFull("hemat-galeri", "HEMAT", ["galeri"], 25);
+  assert.deepEqual([hematGaleri.foto.galeri.length, hematGaleri.video.url !== "", hematGaleri.kisah.aktif], [25, true, false]);
 });

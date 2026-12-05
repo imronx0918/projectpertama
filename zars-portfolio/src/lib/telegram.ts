@@ -22,13 +22,23 @@ export function notifyAdmin(text: string): Promise<void> {
 
 export const adminUrl = (path: string) => `${base()}/admin${path}`;
 
-export function newOrderText(o: { code: string; total: number; buyerName: string; buyerWhatsapp: string; paymentMethod: string }, titles: string[]) {
+/** items: judul + snapshot add-on (JSON) tiap item; add-on ditulis agar pekerjaan manual (Kilat, domain) tak terlewat. */
+export function newOrderText(o: { code: string; total: number; buyerName: string; buyerWhatsapp: string; paymentMethod: string }, items: { title: string; addons?: string }[]) {
   return [
     `🛒 Pesanan baru ${o.code}`,
-    ...titles.map((t) => `• ${t}`),
+    ...items.flatMap((i) => [`• ${i.title}`, ...addonList(i.addons).map((a) => `   + ${a.name} (${formatRupiah(a.price)})`)]),
     `Total: ${formatRupiah(o.total)}`,
     `Pembeli: ${o.buyerName} (${o.buyerWhatsapp})`,
     o.paymentMethod === "MANUAL" ? "Bayar: transfer manual — cek mutasi lalu tandai lunas." : "Bayar: Midtrans (menunggu pembayaran).",
     adminUrl("/orders"),
   ].join("\n");
+}
+
+function addonList(json?: string): { name: string; price: number }[] {
+  try {
+    const list = JSON.parse(json || "[]") as { name?: unknown; price?: unknown }[];
+    return Array.isArray(list) ? list.map((a) => ({ name: String(a?.name ?? ""), price: Number(a?.price ?? 0) })) : [];
+  } catch {
+    return [];
+  }
 }

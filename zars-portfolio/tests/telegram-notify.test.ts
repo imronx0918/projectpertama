@@ -29,8 +29,9 @@ test("notifyAdmin: kirim ke chat yang benar dan menelan galat jaringan", async (
 });
 
 test("newOrderText: transfer manual memberi instruksi cek mutasi", () => {
-  const t = newOrderText({ code: "ZRS-1", total: 75000, buyerName: "Budi", buyerWhatsapp: "0812", paymentMethod: "MANUAL" }, ["Undangan Klasik — Hemat"]);
+  const t = newOrderText({ code: "ZRS-1", total: 75000, buyerName: "Budi", buyerWhatsapp: "0812", paymentMethod: "MANUAL" }, [{ title: "Undangan Klasik — Hemat", addons: JSON.stringify([{ id: "k", name: "Layanan Kilat", price: 35000 }]) }]);
   assert.match(t, /ZRS-1/);
   assert.match(t, /Rp75\.000/);
   assert.match(t, /tandai lunas/);
+  assert.match(t, /\+ Layanan Kilat \(Rp35\.000\)/);
 });

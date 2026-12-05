@@ -15,7 +15,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const { status = "" } = await searchParams;
   const where = FILTERS.includes(status as (typeof FILTERS)[number]) && status ? { status } : {};
   const [orders, paid] = await Promise.all([
-    prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, take: 200, include: { items: { select: { type: true, workStatus: true } } } }),
+    prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, take: 200, include: { items: { select: { type: true, workStatus: true, addons: true } } } }),
     prisma.order.aggregate({ where: { status: "PAID" }, _sum: { total: true }, _count: true }),
   ]);
   const keyOk = Boolean(process.env.MIDTRANS_SERVER_KEY && process.env.MIDTRANS_CLIENT_KEY);
@@ -62,7 +62,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 <th className="px-4 py-3 font-medium">Pembeli</th>
                 <th className="px-4 py-3 font-medium">Total</th>
                 <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Jasa</th>
+                <th className="px-4 py-3 font-medium">Jasa / tambahan</th>
                 <th className="px-4 py-3 font-medium">Tanggal</th>
               </tr>
             </thead>
@@ -86,7 +86,14 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                       <span className={cn("rounded px-2 py-0.5 text-xs font-medium", STATUS_CLS[o.status])}>{STATUS_LABEL[o.status] ?? o.status}</span>
                       {o.paymentMethod === "MANUAL" && <span className="ml-1 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">Manual</span>}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">{services.length ? (o.status === "PAID" && open ? `${open} belum selesai` : `${services.length} jasa`) : "—"}</td>
+                    <td className="px-4 py-3 text-xs text-slate-600">
+                      {services.length ? (o.status === "PAID" && open ? `${open} belum selesai` : `${services.length} jasa`) : addonNames(o.items).length ? "" : "—"}
+                      {addonNames(o.items).map((n) => (
+                        <span key={n} className="mr-1 mt-1 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-amber-800">
+                          + {n}
+                        </span>
+                      ))}
+                    </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{formatDateID(o.createdAt, true)}</td>
                   </tr>
                 );
@@ -97,4 +104,15 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       )}
     </>
   );
+}
+
+/** Nama add-on dari snapshot item (JSON); add-on manual seperti Kilat & domain harus terlihat di daftar. */
+function addonNames(items: { addons: string }[]): string[] {
+  return items.flatMap((i) => {
+    try {
+      return (JSON.parse(i.addons || "[]") as { name?: string }[]).map((a) => String(a.name ?? ""));
+    } catch {
+      return [];
+    }
+  });
 }

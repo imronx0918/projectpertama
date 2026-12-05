@@ -29,7 +29,7 @@ export async function createOrderRecord({ items, buyer, lang, manual }: { items:
           items: { create: items.map((i) => ({ ...i, workStatus: i.workStatus !== undefined ? i.workStatus : i.type === "SERVICE" ? "WAITING_BRIEF" : null })) },
         },
       });
-      void notifyAdmin(newOrderText(order, items.map((i) => i.title)));
+      void notifyAdmin(newOrderText(order, items));
       return order;
     } catch (error) {
       last = error; // kode bentrok (unik) — coba kode lain

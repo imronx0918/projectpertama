@@ -246,8 +246,8 @@ function FullSections({ c, up, ctx, perks }: { c: InvitationContent; up: Up; ctx
         </Card>
       )}
 
-      {perks.gallery && (
-        <Card title="Galeri (maks. 15 foto)">
+      {perks.gallery > 0 && (
+        <Card title={`Galeri (maks. ${perks.gallery} foto)`}>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {c.foto.galeri.map((src, i) => (
               <div key={src} className="relative">
@@ -258,7 +258,7 @@ function FullSections({ c, up, ctx, perks }: { c: InvitationContent; up: Up; ctx
               </div>
             ))}
           </div>
-          {c.foto.galeri.length < 15 && <PhotoInput ctx={ctx} label="Tambah foto" value="" onChange={(v) => v && up((d) => void d.foto.galeri.push(v))} />}
+          {c.foto.galeri.length < perks.gallery && <PhotoInput ctx={ctx} label="Tambah foto" value="" onChange={(v) => v && up((d) => void d.foto.galeri.push(v))} />}
           <p className="text-xs text-slate-500">Tiga foto pertama tampil di bagian hitung mundur.</p>
         </Card>
       )}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Perks } from "./pricing";
+import { GALLERY_EXTRA, type Perks } from "./pricing";
 
 const t = (max: number) => z.string().trim().max(max);
 const date = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Tanggal tidak valid");
@@ -29,7 +29,7 @@ export const invitationContentSchema = z.object({
     kado: z.object({ penerima: t(60), telepon: t(20), alamat: t(300) }),
   }),
   musik: z.object({ file: media("mp3"), judul: t(80), artis: t(80) }),
-  foto: z.object({ sampul: photo, pria: photo, wanita: photo, galeri: z.array(photo.refine((v) => v !== "")).max(15) }),
+  foto: z.object({ sampul: photo, pria: photo, wanita: photo, galeri: z.array(photo.refine((v) => v !== "")).max(GALLERY_EXTRA) }),
   tema: z.object({ utama: color, latar: color, tinta: color }),
   // Ditambahkan belakangan: bawaan agar konten lama tetap terbaca.
   video: z.object({ url: youtube }).default({ url: "" }),
@@ -87,7 +87,7 @@ export function applyPerks(c: InvitationContent, p: Perks): InvitationContent {
   return {
     ...c,
     kisah: p.story ? c.kisah : { ...c.kisah, aktif: false, bab: [] },
-    foto: p.gallery ? c.foto : { ...c.foto, galeri: [] },
+    foto: { ...c.foto, galeri: c.foto.galeri.slice(0, p.gallery) },
     video: p.video ? c.video : { url: "" },
     live: p.live ? c.live : { aktif: false, url: "", teks: "" },
     hadiah: p.gift ? c.hadiah : { ...c.hadiah, kado: { penerima: "", telepon: "", alamat: "" } },
