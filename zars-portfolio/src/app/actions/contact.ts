@@ -6,6 +6,7 @@ import { getLang } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { formToObject, messageSchema, type ActionState } from "@/lib/validators";
+import { adminUrl, notifyAdmin } from "@/lib/telegram";
 import { z } from "zod";
 
 export async function sendMessage(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -28,6 +29,7 @@ export async function sendMessage(_prev: ActionState, formData: FormData): Promi
 
   try {
     await prisma.message.create({ data: parsed.data });
+    void notifyAdmin(`✉️ Pesan kontak dari ${parsed.data.name} (${parsed.data.email})${parsed.data.subject ? `\n${parsed.data.subject}` : ""}\n\n${parsed.data.body.slice(0, 500)}\n${adminUrl("/messages")}`);
     revalidatePath("/admin", "layout");
     return { ok: true, message: t.sent, ts: Date.now() };
   } catch (error) {

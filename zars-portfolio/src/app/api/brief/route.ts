@@ -7,6 +7,7 @@ import { dict, isLang } from "@/lib/i18n";
 import { verifyOrderAccess } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { adminUrl, notifyAdmin } from "@/lib/telegram";
 import { STORAGE_ROOT } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -52,5 +53,6 @@ export async function POST(req: Request) {
     data: { brief, briefFiles: JSON.stringify(saved.map((s) => s.name)), briefAt: new Date(), workStatus: "IN_PROGRESS" },
   });
   if (count === 0) return bad(409, t.briefDone);
+  void notifyAdmin(`📝 Brief masuk: ${order.code} — ${item.title}${saved.length ? ` (${saved.length} lampiran)` : ""}\nSiap dikerjakan.\n${adminUrl("/orders")}`);
   return NextResponse.json({ ok: true, message: t.briefSent });
 }

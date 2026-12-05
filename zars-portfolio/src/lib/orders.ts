@@ -1,5 +1,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { getStatus, mapMidtransStatus, midtransServerKey, verifySignature, type StatusResponse } from "./midtrans";
+import { formatRupiah } from "./i18n";
+import { adminUrl, notifyAdmin } from "./telegram";
 import { prisma } from "./prisma";
 
 export class NotifyError extends Error {
@@ -42,10 +44,11 @@ async function pullStatus(order: { id: string; code: string; total: number; paym
   const status = mapMidtransStatus({ transaction_status: st.transaction_status, fraud_status: st.fraud_status });
 
   // where status != PAID: dua notifikasi bersamaan tak bisa menimpa paidAt.
-  await prisma.order.updateMany({
+  const { count } = await prisma.order.updateMany({
     where: { id: order.id, status: { not: "PAID" } },
     data: { status, paymentType: st.payment_type ?? order.paymentType, ...(status === "PAID" ? { paidAt: new Date() } : {}) },
   });
+  if (count && status === "PAID") void notifyAdmin(`✅ Lunas via Midtrans: ${order.code} (${formatRupiah(order.total)}, ${st.payment_type ?? "-"})\n${adminUrl("/orders")}`);
   return "ok" as const;
 }
 

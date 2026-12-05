@@ -7,6 +7,7 @@ import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { adminUrl, notifyAdmin } from "@/lib/telegram";
 import { formToObject, type ActionState } from "@/lib/validators";
 
 /** Simpan permintaan custom ke Pesan admin (subjek "[Custom] …"); penawaran dibalas manual. */
@@ -31,6 +32,7 @@ export async function sendCustomRequest(_prev: ActionState, formData: FormData):
       data: { name: parsed.data.name, email: parsed.data.email, subject: `[Custom] ${kindLabel}`, body: customRequestText(parsed.data, kindLabel) },
     });
     revalidatePath("/admin", "layout");
+    void notifyAdmin(`✨ Permintaan custom: ${kindLabel}\n\n${customRequestText(parsed.data, kindLabel).slice(0, 1500)}\n${adminUrl("/messages")}`);
     return { ok: true, message: dict[lang].custom.sent, ts: Date.now() };
   } catch (error) {
     console.error("[custom-request]", error);

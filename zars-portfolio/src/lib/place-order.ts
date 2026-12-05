@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createSnap } from "./midtrans";
 import { newOrderCode, type DraftItem } from "./order-utils";
 import { newAccessToken } from "./orders";
+import { newOrderText, notifyAdmin } from "./telegram";
 import { prisma } from "./prisma";
 
 /** Data pembeli; pesan galat = kunci dict[lang].cart. */
@@ -21,13 +22,15 @@ export async function createOrderRecord({ items, buyer, lang, manual }: { items:
   let last: unknown;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      return await prisma.order.create({
+      const order = await prisma.order.create({
         data: {
           code: newOrderCode(new Date()), total, buyerName: buyer.name, buyerEmail: buyer.email, buyerWhatsapp: buyer.whatsapp, lang, accessToken,
           paymentMethod: manual ? "MANUAL" : "MIDTRANS",
           items: { create: items.map((i) => ({ ...i, workStatus: i.workStatus !== undefined ? i.workStatus : i.type === "SERVICE" ? "WAITING_BRIEF" : null })) },
         },
       });
+      void notifyAdmin(newOrderText(order, items.map((i) => i.title)));
+      return order;
     } catch (error) {
       last = error; // kode bentrok (unik) — coba kode lain
     }
