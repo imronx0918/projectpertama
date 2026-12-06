@@ -61,7 +61,7 @@ export function Services({ lang, products, schoolTemplates }: { lang: Lang; prod
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-auto flex items-end justify-between gap-3 pt-6">
+                  <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-6">
                     <p className="text-sm text-slate-400">
                       {price ? (
                         <>
