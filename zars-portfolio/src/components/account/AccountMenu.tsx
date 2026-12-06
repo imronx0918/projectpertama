@@ -60,7 +60,7 @@ export function AccountMenu({ account, t, loginLabel }: { account: AccountInfo |
         {account.picture ? <img src={account.picture} alt="" referrerPolicy="no-referrer" className="h-7 w-7 rounded-full" /> : <UserRound size={17} />}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-2xl border border-slate-700/60 bg-ink p-2 text-crisp shadow-[0_16px_48px_-12px_rgba(0,0,0,0.7)]">
+        <div className="fixed inset-x-4 top-[4.75rem] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[21rem] border border-slate-700/60 bg-ink p-2 text-crisp shadow-[0_16px_48px_-12px_rgba(0,0,0,0.7)]">
           <div className="flex items-center gap-3 px-3 pb-3 pt-2">
             {account.picture ? <img src={account.picture} alt="" referrerPolicy="no-referrer" className="h-10 w-10 rounded-full" /> : <UserRound size={28} className="text-accent2" />}
             <div className="min-w-0">
