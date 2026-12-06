@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formToObject, skillSchema, type ActionState } from "@/lib/validators";
-import { categoryMatches } from "./categories";
+import { categoryMatches } from "@/lib/category-match";
 import { revalidateContent } from "./revalidate";
 
 export async function saveSkill(_prev: ActionState, formData: FormData): Promise<ActionState> {

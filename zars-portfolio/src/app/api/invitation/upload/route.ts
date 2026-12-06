@@ -3,6 +3,7 @@ import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { isMp3 } from "@/lib/file-type";
+import { formDataLimited } from "@/lib/form-limit";
 import { rateLimit } from "@/lib/rate-limit";
 import { detectImageType } from "@/lib/uploads";
 import { countMedia, MAX_MUSIC_BYTES, MAX_PHOTO_BYTES, mediaPlan, pruneOrphans } from "@/invitations/media";
@@ -14,12 +15,9 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 
 /** POST multipart { id, token, kind: photo|music, file } → { url }. Hanya pemegang token edit. */
 export async function POST(req: Request) {
-  let form: FormData;
-  try {
-    form = await req.formData();
-  } catch {
-    return fail("Body harus multipart/form-data", 400);
-  }
+  const form = await formDataLimited(req, Math.max(MAX_MUSIC_BYTES, MAX_PHOTO_BYTES) + 1024 * 1024);
+  if (form === "too_large") return fail(`Ukuran maksimal ${MAX_MUSIC_BYTES / 1024 / 1024} MB`, 413);
+  if (!form) return fail("Body harus multipart/form-data", 400);
   const id = String(form.get("id") ?? "");
   const kind = form.get("kind") === "music" ? "music" : "photo";
   const file = form.get("file");

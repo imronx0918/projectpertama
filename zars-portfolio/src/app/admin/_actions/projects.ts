@@ -8,7 +8,7 @@ import { deleteUploadedFile } from "@/lib/uploads";
 import { parseJsonList } from "@/lib/json-list";
 import { parseTags } from "@/lib/utils";
 import { formToObject, projectSchema, type ActionState } from "@/lib/validators";
-import { categoryMatches } from "./categories";
+import { categoryMatches } from "@/lib/category-match";
 import { revalidateContent } from "./revalidate";
 
 /** Create (tanpa id) atau update (dengan id) proyek. */

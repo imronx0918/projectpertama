@@ -6,6 +6,7 @@ import { detectFileType } from "@/lib/file-type";
 import { dict, isLang } from "@/lib/i18n";
 import { verifyOrderAccess } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
+import { formDataLimited } from "@/lib/form-limit";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { adminUrl, notifyAdmin } from "@/lib/telegram";
 import { STORAGE_ROOT } from "@/lib/storage";
@@ -17,13 +18,15 @@ const BRIEF_TYPES = new Set(["jpg", "png", "webp", "pdf"]);
 
 /** Kirim brief untuk item jasa (pesanan PAID, sekali saja). Lewat route, bukan Server Action, karena lampiran >1 MB. */
 export async function POST(req: Request) {
-  const form = await req.formData().catch(() => null);
+  // Batas laju & ukuran dicek SEBELUM body dibaca (3 lampiran @10 MB + teks brief).
+  if (!rateLimit(`brief:${await getClientIp()}`, 10, 10 * 60 * 1000).ok) return NextResponse.json({ ok: false, message: dict.id.order.tooMany }, { status: 429 });
+  const read = await formDataLimited(req, 3 * MAX_BYTES + 1024 * 1024);
+  const form = read instanceof FormData ? read : null;
   const lang = isLang(form?.get("lang")) ? (form!.get("lang") as "id" | "en") : "id";
   const t = dict[lang].order;
   const bad = (status: number, message: string) => NextResponse.json({ ok: false, message }, { status });
+  if (read === "too_large") return bad(413, t.briefFilesBad);
   if (!form) return bad(400, dict[lang].common.error);
-
-  if (!rateLimit(`brief:${await getClientIp()}`, 10, 10 * 60 * 1000).ok) return bad(429, t.tooMany);
 
   const order = await verifyOrderAccess(String(form.get("code") ?? ""), String(form.get("t") ?? ""));
   const item = order?.items.find((i) => i.id === form.get("itemId"));

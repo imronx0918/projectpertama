@@ -48,6 +48,3 @@ export async function deleteCategory(id: string): Promise<ActionState> {
 }
 
 /** Pastikan kategori ada dan jenisnya cocok (dipakai aksi proyek & skill). */
-export async function categoryMatches(id: string, kind: "PROJECT" | "SKILL") {
-  return (await prisma.category.count({ where: { id, kind } })) > 0;
-}

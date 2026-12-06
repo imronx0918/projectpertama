@@ -8,6 +8,8 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
  */
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  // Di balik Cloudflare Tunnel req.url = http://localhost:3000 → pengalihan harus memakai alamat publik.
+  const base = process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin;
   const session = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
 
   if (pathname.startsWith("/api/")) {
@@ -15,11 +17,11 @@ export async function middleware(req: NextRequest) {
   }
 
   if (pathname === "/admin/login") {
-    return session ? NextResponse.redirect(new URL("/admin", req.url)) : NextResponse.next();
+    return session ? NextResponse.redirect(new URL("/admin", base)) : NextResponse.next();
   }
 
   if (!session) {
-    const loginUrl = new URL("/admin/login", req.url);
+    const loginUrl = new URL("/admin/login", base);
     loginUrl.searchParams.set("from", pathname + search);
     const res = NextResponse.redirect(loginUrl);
     if (req.cookies.has(SESSION_COOKIE)) res.cookies.delete(SESSION_COOKIE); // token kedaluwarsa/rusak
