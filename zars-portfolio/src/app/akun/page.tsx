@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { AccountButtons } from "@/components/account/AccountButtons";
+import { AccountGuide } from "@/components/account/AccountMenu";
 import { GoogleButton } from "@/components/account/GoogleButton";
 import { getCustomer } from "@/lib/customer";
 import { customerOrders } from "@/lib/customer-data";
@@ -32,6 +33,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <>
               <p className="mt-3 text-sm text-slate-400">{t.loginHint}</p>
               <GoogleButton next="/akun" label={t.google} className="mt-6 w-full" />
+              <AccountGuide t={t} className="mt-6" />
             </>
           ) : (
             <p className="mt-3 text-sm text-slate-400">{t.notReady}</p>

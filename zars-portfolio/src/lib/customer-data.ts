@@ -18,8 +18,8 @@ export async function claimOrder(orderId: string, customerId: string) {
   return r.count === 1;
 }
 
-export function customerOrders(customerId: string) {
-  return prisma.order.findMany({ where: { customerId }, orderBy: { createdAt: "desc" }, include: { items: { select: { id: true, title: true, type: true } } } });
+export function customerOrders(customerId: string, take?: number) {
+  return prisma.order.findMany({ where: { customerId }, orderBy: { createdAt: "desc" }, take, include: { items: { select: { id: true, title: true, type: true } } } });
 }
 
 export async function deleteCustomer(id: string) {

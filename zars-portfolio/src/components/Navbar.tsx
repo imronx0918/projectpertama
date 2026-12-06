@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AccountMenu, type AccountInfo } from "@/components/account/AccountMenu";
 import { CartButton } from "@/components/CartButton";
 import { LangToggle } from "@/components/LangToggle";
 import { Logo } from "@/components/ui/Logo";
@@ -13,7 +14,7 @@ import type { Dict, Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** account: objek = sudah masuk; null = belum masuk (login tersedia); undefined = login Google belum diaktifkan. */
-export function Navbar({ lang, t, current, account }: { lang: Lang; t: Dict["nav"]; current?: string; account?: { name: string; picture: string | null } | null }) {
+export function Navbar({ lang, t, tAccount, current, account }: { lang: Lang; t: Dict["nav"]; tAccount: Dict["account"]; current?: string; account?: AccountInfo | null }) {
   const onHome = usePathname() === "/";
   const [active, setActive] = useState<string>(current ?? (onHome ? "home" : ""));
   const [scrolled, setScrolled] = useState(false);
@@ -87,11 +88,7 @@ export function Navbar({ lang, t, current, account }: { lang: Lang; t: Dict["nav
             <LangToggle lang={lang} label={t.lang} />
           </div>
           <CartButton label={t.cart} />
-          {account !== undefined && (
-            <Link href="/akun" aria-label={account ? t.account : t.login} title={account ? account.name : t.login} className="grid h-9 min-w-9 place-items-center overflow-hidden rounded-lg border border-slate-700/70 px-2 text-xs text-slate-300 hover:text-crisp">
-              {account?.picture ? <img src={account.picture} alt="" referrerPolicy="no-referrer" className="h-7 w-7 rounded-full" /> : account ? <UserRound size={17} /> : <span className="inline-flex items-center gap-1.5"><UserRound size={16} /><span className="hidden sm:inline">{t.login}</span></span>}
-            </Link>
-          )}
+          {account !== undefined && <AccountMenu account={account} t={tAccount} loginLabel={t.login} />}
           <Link href="/#contact" className="btn-primary hidden px-4 py-2 xl:inline-flex">
             {t.hire}
             <ArrowUpRight size={15} />
