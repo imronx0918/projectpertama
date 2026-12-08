@@ -7,6 +7,7 @@ import { customerOrders } from "@/lib/customer-data";
 import { getProfile } from "@/lib/data";
 import { googleEnabled } from "@/lib/google-oauth";
 import { dict, formatRupiah, type Lang } from "@/lib/i18n";
+import { ipaymuEnabled } from "@/lib/ipaymu";
 import { getLang } from "@/lib/locale";
 import { orderUrlOf } from "@/lib/place-order";
 import type { ProfileDTO } from "@/lib/types";
@@ -25,7 +26,7 @@ export async function SiteShell({ children, current, profile }: { children: Reac
     <div style={accentVars} className="relative flex min-h-screen flex-col">
       <Navbar lang={lang} t={t.nav} current={current} tAccount={t.account} account={account} />
       <main className="flex-1">{children}</main>
-      <Footer profile={p} t={t} />
+      <Footer profile={p} t={t} onlinePay={ipaymuEnabled()} />
     </div>
   );
 }

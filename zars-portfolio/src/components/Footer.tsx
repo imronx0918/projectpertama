@@ -7,7 +7,7 @@ import type { Dict } from "@/lib/i18n";
 import type { ProfileDTO } from "@/lib/types";
 import { whatsappLink } from "@/lib/utils";
 
-export function Footer({ profile, t }: { profile: ProfileDTO; t: Pick<Dict, "nav" | "footer"> }) {
+export function Footer({ profile, t, onlinePay }: { profile: ProfileDTO; t: Pick<Dict, "nav" | "footer">; onlinePay: boolean }) {
   return (
     <footer className="relative border-t border-white/10 bg-zbg">
       <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-zred to-zorange" />
@@ -36,7 +36,7 @@ export function Footer({ profile, t }: { profile: ProfileDTO; t: Pick<Dict, "nav
             )}
           </ul>
           <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} {profile.displayName}. {t.footer.rights} {t.footer.built}
+            © {new Date().getFullYear()} zars.my.id · {profile.displayName}. {t.footer.rights} {t.footer.built}
           </p>
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-slate-500 md:justify-start">
             {(
@@ -51,6 +51,14 @@ export function Footer({ profile, t }: { profile: ProfileDTO; t: Pick<Dict, "nav
               <Link key={href} href={href} className="hover:text-white">
                 {label}
               </Link>
+            ))}
+          </p>
+          <p className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-400 md:justify-start">
+            <span className="text-slate-500">{t.footer.payWith}</span>
+            {(onlinePay ? t.footer.payOnline : t.footer.payManual).map((m) => (
+              <span key={m} className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5">
+                {m}
+              </span>
             ))}
           </p>
         </div>

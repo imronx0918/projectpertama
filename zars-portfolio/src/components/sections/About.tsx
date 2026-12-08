@@ -1,4 +1,4 @@
-import { Briefcase, FolderOpen, Layers, Mail, MapPin, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, FolderOpen, Layers, Mail, MapPin, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
@@ -20,7 +20,7 @@ function StatCard({ icon: Icon, value, suffix, label, delay }: { icon: LucideIco
   );
 }
 
-export function About({ profile, lang, projectCount, fieldCount }: { profile: ProfileDTO; lang: Lang; projectCount: number; fieldCount: number }) {
+export function About({ profile, lang, projectCount, fieldCount, full = false }: { profile: ProfileDTO; lang: Lang; projectCount: number; fieldCount: number; full?: boolean }) {
   const t = dict[lang].about;
   return (
     <section id="about" className="relative bg-ink/40 py-24 sm:py-32">
@@ -65,7 +65,14 @@ export function About({ profile, lang, projectCount, fieldCount }: { profile: Pr
                     </li>
                   )}
                 </ul>
-                <SocialLinks profile={profile} />
+                <div className="flex flex-col items-end gap-3">
+                  <SocialLinks profile={profile} />
+                  {!full && (
+                    <Link href="/tentang" className="inline-flex items-center gap-1 text-xs font-medium text-accent2 hover:underline">
+                      {t.more} <ArrowRight size={13} />
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           </Reveal>

@@ -46,7 +46,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <ArrowLeft size={15} /> {t.back}
         </Link>
         <div className="mt-8 grid gap-10 md:grid-cols-2">
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink">
+          <div className="self-start overflow-hidden rounded-2xl border border-white/10 bg-ink md:sticky md:top-24">
             {product.thumbnail ? (
               <img src={product.thumbnail} alt={title} className="aspect-[4/3] w-full object-cover" />
             ) : (

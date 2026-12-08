@@ -22,13 +22,13 @@ const PROYEK = [
     slug: "zars-my-id",
     title: "zars.my.id — Portofolio & Toko Kreatif",
     titleEn: "zars.my.id — Portfolio & Creative Shop",
-    summary: "Situs pribadi dwibahasa dengan adegan 3D, portofolio lintas bidang, dan toko produk digital serta jasa yang terhubung ke Midtrans.",
-    summaryEn: "A bilingual personal site with a 3D hero, a cross-discipline portfolio, and a shop for digital products and services powered by Midtrans.",
+    summary: "Situs pribadi dwibahasa dengan adegan 3D, portofolio lintas bidang, dan toko produk digital serta jasa yang terhubung ke iPaymu.",
+    summaryEn: "A bilingual personal site with a 3D hero, a cross-discipline portfolio, and a shop for digital products and services powered by iPaymu.",
     description:
-      "Situs ini saya rancang dan bangun sendiri, dari desain hingga server. Pengunjung bisa melihat karya saya di bidang web, desain grafis, video, dan Office dalam bahasa Indonesia maupun Inggris.\n\nDi bagian toko, pembeli memasukkan produk ke keranjang lalu membayar lewat Midtrans (QRIS, e-wallet, atau transfer bank). Produk digital bisa langsung diunduh setelah pembayaran, sedangkan pembeli jasa mengisi brief beserta lampirannya dari halaman pesanan.\n\nSemua konten, produk, dan pesanan dikelola dari panel admin. Situs berjalan di server Linux milik sendiri di belakang Cloudflare.",
+      "Situs ini saya rancang dan bangun sendiri, dari desain hingga server. Pengunjung bisa melihat karya saya di bidang web, desain grafis, video, dan Office dalam bahasa Indonesia maupun Inggris.\n\nDi bagian toko, pembeli memasukkan produk ke keranjang lalu membayar lewat iPaymu (QRIS, e-wallet, atau transfer bank). Produk digital bisa langsung diunduh setelah pembayaran, sedangkan pembeli jasa mengisi brief beserta lampirannya dari halaman pesanan.\n\nSemua konten, produk, dan pesanan dikelola dari panel admin. Situs berjalan di server Linux milik sendiri di belakang Cloudflare.",
     descriptionEn:
-      "I designed and built this site myself, from the visual design to the server. Visitors can browse my work in web development, graphic design, video, and Office in either Indonesian or English.\n\nIn the shop, buyers add items to a cart and pay through Midtrans (QRIS, e-wallets, or bank transfer). Digital products can be downloaded right after payment, while service buyers submit a brief with attachments from their order page.\n\nAll content, products, and orders are managed from an admin panel. The site runs on my own Linux server behind Cloudflare.",
-    techStack: "Next.js,React Three Fiber,Tailwind CSS,Prisma,Midtrans,Cloudflare",
+      "I designed and built this site myself, from the visual design to the server. Visitors can browse my work in web development, graphic design, video, and Office in either Indonesian or English.\n\nIn the shop, buyers add items to a cart and pay through iPaymu (QRIS, e-wallets, or bank transfer). Digital products can be downloaded right after payment, while service buyers submit a brief with attachments from their order page.\n\nAll content, products, and orders are managed from an admin panel. The site runs on my own Linux server behind Cloudflare.",
+    techStack: "Next.js,React Three Fiber,Tailwind CSS,Prisma,iPaymu,Cloudflare",
     demoUrl: "https://zars.my.id",
     featured: true,
     sortOrder: 0,

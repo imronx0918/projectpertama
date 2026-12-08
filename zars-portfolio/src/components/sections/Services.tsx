@@ -31,6 +31,9 @@ export function Services({ lang, products, schoolTemplates }: { lang: Lang; prod
     { href: digital.length ? `/shop?k=${inCat("editing").length ? "editing" : "digital"}` : null, price: minPrice(digital) != null ? formatRupiah(minPrice(digital)!) : null },
   ];
 
+  // Kategori tanpa produk & tanpa jalur pesan ("Segera hadir") tidak ditampilkan: etalase hanya berisi yang bisa dibeli.
+  const shown = t.items.map((_, i) => i).filter((i) => cards[i].href);
+
   return (
     <section id="layanan" className="relative py-24 sm:py-28">
       <div className="container">
@@ -42,8 +45,9 @@ export function Services({ lang, products, schoolTemplates }: { lang: Lang; prod
           <p className="mt-4 text-slate-400">{t.subtitle}</p>
         </Reveal>
 
-        <ul className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {t.items.map((item, i) => {
+        <ul className={`mt-12 grid gap-6 md:grid-cols-2 ${shown.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
+          {shown.map((i) => {
+            const item = t.items[i];
             const Icon = ICONS[i];
             const { href, price } = cards[i];
             return (
@@ -67,10 +71,8 @@ export function Services({ lang, products, schoolTemplates }: { lang: Lang; prod
                         <>
                           {t.from} <span className="text-lg font-bold text-crisp">{price}</span>
                         </>
-                      ) : href ? (
-                        t.byQuote
                       ) : (
-                        t.soon
+                        t.byQuote
                       )}
                     </p>
                     {href && (
