@@ -22,11 +22,13 @@ type Props = {
   perks: Perks;
   /** Kartu bayar (draf) atau alat bagikan/buku tamu (aktif). */
   aside?: ReactNode;
+  /** Draf: kartu bayar di bawah isian (isi dulu, bayar setelah cocok) kecuali sudah ada pesanan menunggu bayar. */
+  asideFirst?: boolean;
 };
 
 type Save = "idle" | "saving" | "saved" | "error";
 
-export function Editor({ id, token, slug, templateKey, state, initial, activeUntil, perks, aside }: Props) {
+export function Editor({ id, token, slug, templateKey, state, initial, activeUntil, perks, aside, asideFirst = true }: Props) {
   const [c, setC] = useState(initial);
   const [save, setSave] = useState<Save>("idle");
   const [showPreview, setShowPreview] = useState(false);
@@ -93,7 +95,18 @@ export function Editor({ id, token, slug, templateKey, state, initial, activeUnt
 
       <div className="mx-auto grid max-w-6xl gap-6 p-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className={"space-y-5 " + (showPreview ? "hidden lg:block" : "")}>
-          {aside}
+          {asideFirst ? (
+            aside
+          ) : (
+            <ol className="admin-card flex flex-wrap items-center gap-x-4 gap-y-1 p-4 text-sm text-slate-600">
+              <li><b>1.</b> Isi nama &amp; tanggal</li>
+              <li><b>2.</b> Cek pratinjau</li>
+              <li><b>3.</b> Pilih paket &amp; bayar</li>
+              <li className="ml-auto">
+                <a href="#bayar" className="font-medium text-red-600 hover:underline">Ke pembayaran ↓</a>
+              </li>
+            </ol>
+          )}
 
           <Card title="Mempelai">
             {(["pria", "wanita"] as const).map((k) => (
@@ -180,6 +193,7 @@ export function Editor({ id, token, slug, templateKey, state, initial, activeUnt
           ) : (
             <FullSections c={c} up={up} ctx={ctx} perks={perks} />
           )}
+          {!asideFirst && aside}
         </div>
 
         <div className={showPreview ? "" : "hidden lg:block"}>

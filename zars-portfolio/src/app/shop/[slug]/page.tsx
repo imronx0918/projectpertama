@@ -78,8 +78,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
               {product.type === "INVITATION" ? (
                 <>
                   <p className="mb-4 text-3xl font-bold">
-                    <span className="mr-2 text-sm font-normal text-slate-400">{t.from}</span>
-                    {formatRupiah(minPrice)}
+                    {!tier && <span className="mr-2 text-sm font-normal text-slate-400">{t.from}</span>}
+                    {formatRupiah(tier ? tierPrice(product, tier)! : minPrice)}
                   </p>
                   <StartInvitation productId={product.id} t={t} tier={tier} tierName={tier && TIER_INFO[tier].name[lang]} />
                 </>
@@ -143,8 +143,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
         <div aria-hidden className="h-16 md:hidden" />
       </div>
       <StickyBuy
-        price={formatRupiah(invitation ? minPrice : product.price)}
-        prefix={invitation || product.customPrice != null ? t.from : undefined}
+        price={formatRupiah(invitation ? (tier ? tierPrice(product, tier)! : minPrice) : product.price)}
+        prefix={(invitation && !tier) || product.customPrice != null ? t.from : undefined}
         cta={invitation ? t.tryFree : t.addToCart}
       />
     </SiteShell>

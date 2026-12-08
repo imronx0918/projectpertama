@@ -32,7 +32,8 @@ export function PayCard({ id, token, prices, addons, defaultTier, pendingUrl, ma
   const total = (prices[tier] ?? 0) + addons.filter((a) => picked.includes(a.id)).reduce((n, a) => n + a.price, 0);
   return (
     <form
-      className="admin-card space-y-4 border-red-200 p-5"
+      id="bayar"
+      className="admin-card scroll-mt-24 space-y-4 border-red-200 p-5"
       onSubmit={(e) => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -55,9 +56,9 @@ export function PayCard({ id, token, prices, addons, defaultTier, pendingUrl, ma
         {tiers.map((t) => {
           const info = TIER_INFO[t];
           return (
-            <label key={t} className={cn("relative block cursor-pointer rounded-lg border p-3", tier === t ? "border-red-500 bg-red-50" : "border-slate-200")}>
+            <label key={t} className={cn("block cursor-pointer rounded-lg border p-3", tier === t ? "border-red-500 bg-red-50" : "border-slate-200")}>
               <input type="radio" name="tier" value={t} checked={tier === t} onChange={() => setTier(t)} className="sr-only" />
-              {info.popular && <span className="absolute right-3 top-3 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Paling diminati</span>}
+              {info.popular && <span className="mb-1.5 inline-block rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Paling diminati</span>}
               <span className="block text-sm font-semibold">
                 {info.name.id} · {formatRupiah(prices[t]!)}
               </span>

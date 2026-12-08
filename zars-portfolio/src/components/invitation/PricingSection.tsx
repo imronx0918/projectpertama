@@ -45,7 +45,7 @@ export function PricingSection({ product, addons, selected, lang, t }: Props) {
                   </li>
                 ))}
               </ul>
-              <Link href={`/shop/${product.slug}?paket=${k}#mulai`} scroll={false} className={cn("mt-6 w-full px-5 py-3", on ? "btn-primary" : "btn-ghost")}>
+              <Link href={`/shop/${product.slug}?paket=${k}#mulai`} className={cn("mt-6 w-full px-5 py-3", on ? "btn-primary" : "btn-ghost")}>
                 {selected === k ? `✓ ${t.chosen}` : t.choosePackage}
               </Link>
             </article>

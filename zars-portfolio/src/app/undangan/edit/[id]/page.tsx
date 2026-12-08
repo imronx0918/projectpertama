@@ -37,6 +37,7 @@ export default async function EditInvitationPage({ params, searchParams }: Props
     );
   }
   let aside = null;
+  let asideFirst = true;
   if (inv.state === "DRAFT") {
     const [product, pendingItem, addons] = await Promise.all([
       inv.productId ? prisma.product.findUnique({ where: { id: inv.productId } }) : null,
@@ -44,6 +45,7 @@ export default async function EditInvitationPage({ params, searchParams }: Props
       activeAddons(),
     ]);
     if (product) {
+      asideFirst = !!pendingItem;
       const prices = Object.fromEntries(TIERS.map((t) => [t, tierPrice(product, t)])) as Record<Tier, number | null>;
       aside = (
         <PayCard
@@ -78,6 +80,7 @@ export default async function EditInvitationPage({ params, searchParams }: Props
       initial={inv.content}
       activeUntil={inv.activeUntil?.toISOString() ?? null}
       perks={inv.perks}
+      asideFirst={asideFirst}
     />
   );
 }
