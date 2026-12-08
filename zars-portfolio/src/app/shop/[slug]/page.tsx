@@ -8,6 +8,7 @@ import { StartInvitation } from "@/components/invitation/StartInvitation";
 import { activeAddons } from "@/invitations/addons";
 import { isTier, tierPrice, TIER_INFO, TIERS } from "@/invitations/pricing";
 import { AddToCart } from "@/components/shop/AddToCart";
+import { StickyBuy } from "@/components/shop/StickyBuy";
 import { Stars } from "@/components/shop/Stars";
 import { Gallery } from "@/components/ui/Gallery";
 import { approvedReviews, ratingSummaries } from "@/lib/reviews";
@@ -73,7 +74,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 </li>
               )}
             </ul>
-            <div className="mt-6">
+            <div id="beli" className="mt-6 scroll-mt-28">
               {product.type === "INVITATION" ? (
                 <>
                   <p className="mb-4 text-3xl font-bold">
@@ -138,7 +139,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <Gallery images={product.gallery} title={title} closeLabel={dict[lang].common.close} />
           </section>
         )}
+        {/* Ruang agar bilah beli di HP tidak menutupi akhir halaman. */}
+        <div aria-hidden className="h-16 md:hidden" />
       </div>
+      <StickyBuy
+        price={formatRupiah(invitation ? minPrice : product.price)}
+        prefix={invitation || product.customPrice != null ? t.from : undefined}
+        cta={invitation ? t.tryFree : t.addToCart}
+      />
     </SiteShell>
   );
 }
