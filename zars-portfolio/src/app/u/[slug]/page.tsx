@@ -26,9 +26,13 @@ async function resolve(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await resolve((await params).slug);
   if (!r) return { robots: { index: false } };
+  const [title, description] = [`${pairName(r.content)} — Undangan Pernikahan`, `Undangan pernikahan ${pairName(r.content)}`];
+  const foto = r.content.foto.sampul || r.content.foto.galeri[0];
   return {
-    title: `${pairName(r.content)} — Undangan Pernikahan`,
-    description: `Undangan pernikahan ${pairName(r.content)}`,
+    title,
+    description,
+    // Pratinjau tautan di WhatsApp: foto sampul pasangan, bukan gambar zars.
+    openGraph: { type: "website", siteName: "zars.my.id", url: `/u/${r.slug}`, title, description, images: foto ? [foto] : ["/og.jpg"] },
     robots: r.state === "ACTIVE" ? undefined : { index: false },
   };
 }

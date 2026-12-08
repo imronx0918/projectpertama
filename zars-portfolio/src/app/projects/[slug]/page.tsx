@@ -16,7 +16,9 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [found, lang] = await Promise.all([getProjectBySlug((await params).slug), getLang()]);
   if (!found) return { title: dict[lang].portfolio.empty };
-  return { title: pick(found.project, "title", lang), description: pick(found.project, "summary", lang) };
+  const p = found.project;
+  const [title, description] = [pick(p, "title", lang), pick(p, "summary", lang)];
+  return { title, description, openGraph: { type: "website", siteName: "zars.my.id", url: `/projects/${p.slug}`, title, description, images: p.thumbnail ? [p.thumbnail] : ["/og.jpg"] } };
 }
 
 export default async function ProjectDetailPage({ params }: Props) {

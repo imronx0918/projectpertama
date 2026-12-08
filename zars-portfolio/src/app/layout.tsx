@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: "ZARS — Developer, Desainer Grafis & Video Editor", template: "%s · zars.my.id" },
   description:
     "Portofolio & toko kreatif Zars: website, desain grafis, editing video, dan Office — plus produk digital dan jasa kreatif.",
-  openGraph: { type: "website", url: siteUrl, siteName: "zars.my.id" },
+  openGraph: { type: "website", url: siteUrl, siteName: "zars.my.id", images: [{ url: "/og.jpg", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
 };
 

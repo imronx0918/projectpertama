@@ -23,7 +23,8 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ paket?
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [p, lang] = await Promise.all([getProductBySlug((await params).slug), getLang()]);
   if (!p) return { title: dict[lang].shop.notFound };
-  return { title: pick(p, "title", lang), description: pick(p, "summary", lang) };
+  const [title, description] = [pick(p, "title", lang), pick(p, "summary", lang)];
+  return { title, description, openGraph: { type: "website", siteName: "zars.my.id", url: `/shop/${p.slug}`, title, description, images: p.thumbnail ? [p.thumbnail] : ["/og.jpg"] } };
 }
 
 export default async function ProductPage({ params, searchParams }: Props) {
