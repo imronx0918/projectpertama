@@ -148,6 +148,7 @@ export const profileSchema = z.object({
   bioEn: en(2000),
   avatarUrl: optionalImage,
   location: optionalText(100),
+  address: optionalText(300),
   email: z
     .string()
     .trim()

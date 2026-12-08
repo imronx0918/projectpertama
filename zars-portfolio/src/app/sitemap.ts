@@ -15,6 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/layanan/website-sekolah`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/syarat-ketentuan`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/privasi`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${base}/kebijakan-refund`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${base}/faq`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${base}/kontak`, changeFrequency: "yearly", priority: 0.4 },
     ...products.map((p) => ({ url: `${base}/shop/${p.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
     ...projects.map((p) => ({ url: `${base}/projects/${p.slug}`, changeFrequency: "monthly" as const, priority: 0.6 })),
   ];

@@ -60,7 +60,7 @@ const id = {
       { title: "Tayang", desc: "Website atau undangan online, lengkap dengan panduan pemakaian." },
     ],
   },
-  footer: { terms: "Syarat & Ketentuan", privacy: "Kebijakan Privasi", rights: "Hak cipta dilindungi.", built: "Dibuat dengan sepenuh hati." },
+  footer: { terms: "Syarat & Ketentuan", privacy: "Kebijakan Privasi", faq: "FAQ", contact: "Kontak", refund: "Kebijakan Refund", rights: "Hak cipta dilindungi.", built: "Dibuat dengan sepenuh hati." },
   common: { lang: "Bahasa", close: "Tutup", loading: "Memuat…", error: "Terjadi kesalahan. Coba lagi." },
 };
 
@@ -123,7 +123,7 @@ const en: Dict = {
       { title: "Launch", desc: "Your website or invitation goes live, with a usage guide." },
     ],
   },
-  footer: { terms: "Terms & Conditions", privacy: "Privacy Policy", rights: "All rights reserved.", built: "Crafted with care." },
+  footer: { terms: "Terms & Conditions", privacy: "Privacy Policy", faq: "FAQ", contact: "Contact", refund: "Refund Policy", rights: "All rights reserved.", built: "Crafted with care." },
   common: { lang: "Language", close: "Close", loading: "Loading…", error: "Something went wrong. Please try again." },
 };
 

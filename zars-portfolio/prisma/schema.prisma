@@ -37,6 +37,7 @@ model Profile {
   bioEn             String?
   avatarUrl         String?
   location          String?
+  address           String? // alamat lengkap usaha, tampil di /kontak
   email             String?
   isAvailable       Boolean  @default(true)
   statusText        String   @default("Menerima Proyek")

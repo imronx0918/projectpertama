@@ -53,6 +53,9 @@ export function ProfileForm({ profile }: { profile: ProfileDTO }) {
               <input id="email" name="email" type="email" defaultValue={profile.email ?? ""} className={inputError(e.email)} />
             </Field>
           </div>
+          <Field label="Alamat Lengkap" htmlFor="address" error={e.address} hint="Tampil di halaman Kontak (syarat payment gateway). Lokasi di atas tetap dipakai di hero & footer.">
+            <textarea id="address" name="address" rows={2} defaultValue={profile.address ?? ""} className={inputError(e.address)} />
+          </Field>
         </section>
 
         <section className="admin-card space-y-5 p-6">

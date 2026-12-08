@@ -15,6 +15,7 @@ export const fallbackProfile: ProfileDTO = {
   bioEn: "An Indonesian creator who works across disciplines: coding websites and apps, designing logos and promotional materials, editing social-media videos, and handling data and documents in Microsoft Office. One person, one workflow, consistent results.",
   avatarUrl: null,
   location: "Indonesia",
+  address: null,
   email: "hello@zars.my.id",
   isAvailable: true,
   statusText: "Menerima Proyek",

@@ -47,6 +47,9 @@ export default async function TermsPage() {
         <li>Jasa yang belum mulai dikerjakan dapat dibatalkan dengan pengembalian dana penuh, dikurangi biaya transfer.</li>
         <li>Jasa yang sudah mulai dikerjakan, undangan yang sudah tayang, dan produk digital yang sudah diunduh tidak dapat dikembalikan dananya.</li>
         <li>Bila kami tidak dapat menyelesaikan pekerjaan karena kesalahan kami, dana dikembalikan sesuai bagian pekerjaan yang belum selesai.</li>
+        <li>
+          Cara dan batas waktu pengajuan diatur di <Link href="/kebijakan-refund">Kebijakan Refund</Link>.
+        </li>
       </ul>
 
       <h2>6. Isi yang Anda kirim</h2>

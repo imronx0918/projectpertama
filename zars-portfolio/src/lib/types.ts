@@ -23,6 +23,7 @@ export type ProfileDTO = {
   bioEn: string | null;
   avatarUrl: string | null;
   location: string | null;
+  address: string | null;
   email: string | null;
   isAvailable: boolean;
   statusText: string;
