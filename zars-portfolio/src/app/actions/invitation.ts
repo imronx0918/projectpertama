@@ -12,7 +12,8 @@ import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { verifyOrderAccess } from "@/lib/orders";
 import { getCustomer } from "@/lib/customer";
-import { buyerSchema, orderUrlOf, startSnap } from "@/lib/place-order";
+import { ipaymuEnabled } from "@/lib/ipaymu";
+import { buyerSchema, orderUrlOf, startPayment } from "@/lib/place-order";
 
 let lastSweep = 0;
 
@@ -54,15 +55,15 @@ export async function checkoutInvitation(input: { id: string; token: string; tie
     for (const i of parsed.error.issues) errors[String(i.path[0])] ??= (t as Record<string, string>)[i.message] ?? i.message;
     return { ok: false, message: t.invalid, errors };
   }
-  const manual = !process.env.MIDTRANS_SERVER_KEY;
+  const manual = !ipaymuEnabled();
   if (!isTier(input.tier)) return { ok: false, message: "Pilih paket." };
   const addonIds = Array.isArray(input.addonIds) ? input.addonIds.filter((a): a is string => typeof a === "string").slice(0, 20) : [];
   const r = await createInvitationOrder({ id: input.id, token: input.token, tier: input.tier, addonIds, buyer: parsed.data, lang, manual, customerId: (await getCustomer())?.id });
   if ("error" in r) return { ok: false, message: r.error ?? dict[lang].common.error };
   const orderUrl = orderUrlOf(r.order);
   if (r.existing || manual || !r.items) return { ok: true, url: orderUrl };
-  const snap = await startSnap(r.order, r.items);
-  return snap ? { ok: true, url: snap.redirect_url } : { ok: false, message: dict[lang].common.error };
+  const pay = await startPayment(r.order, r.items);
+  return pay ? { ok: true, url: pay.url } : { ok: false, message: dict[lang].common.error };
 }
 
 /** Dari halaman pesanan (pemegang token pesanan): buat tautan edit baru lalu buka editor. Tautan lama tak berlaku. */

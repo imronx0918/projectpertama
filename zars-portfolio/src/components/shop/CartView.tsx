@@ -3,7 +3,6 @@
 import { Loader2, Lock, ShoppingBag, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Script from "next/script";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { checkout } from "@/app/actions/checkout";
@@ -13,18 +12,11 @@ import { dict, formatRupiah, pick, type Lang } from "@/lib/i18n";
 import type { ProductDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type Snap = { pay: (token: string, opts: { onSuccess?: () => void; onPending?: () => void; onError?: () => void; onClose?: () => void }) => void };
-declare global {
-  interface Window {
-    snap?: Snap;
-  }
-}
-
 const inputCls = "w-full rounded-xl border border-white/10 bg-obsidian/70 px-4 py-3 text-sm text-crisp placeholder:text-slate-600 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/20";
 
 type Line = { key: string; product: ProductDTO; variant: Variant; price: number };
 
-export function CartView({ products, lang, snapUrl, clientKey, manual }: { products: ProductDTO[]; lang: Lang; snapUrl: string; clientKey: string; manual: boolean }) {
+export function CartView({ products, lang, manual }: { products: ProductDTO[]; lang: Lang; manual: boolean }) {
   const t = dict[lang].cart;
   const cart = useCart();
   const router = useRouter();
@@ -54,10 +46,8 @@ export function CartView({ products, lang, snapUrl, clientKey, manual }: { produ
         return;
       }
       cart.clear();
-      const go = () => router.push(r.orderUrl);
-      if (r.manual) return go();
-      if (window.snap) window.snap.pay(r.token, { onSuccess: go, onPending: go, onError: go, onClose: go });
-      else window.location.href = r.redirectUrl; // Snap.js gagal dimuat → halaman pembayaran Midtrans
+      if (r.manual) return router.push(r.orderUrl);
+      window.location.href = r.paymentUrl; // halaman bayar iPaymu; kembali ke halaman pesanan setelahnya
     } catch {
       toast.error(dict[lang].common.error);
     } finally {
@@ -79,7 +69,6 @@ export function CartView({ products, lang, snapUrl, clientKey, manual }: { produ
 
   return (
     <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_400px]">
-      {clientKey && <Script src={snapUrl} data-client-key={clientKey} strategy="afterInteractive" />}
       <div>
         {stale && <p className="mb-4 rounded-xl border border-accent2/40 bg-accent2/10 p-3 text-sm text-accent2">{t.removed}</p>}
         <ul className="divide-y divide-white/10 rounded-2xl border border-white/10">

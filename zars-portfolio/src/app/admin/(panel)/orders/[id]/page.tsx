@@ -84,7 +84,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               <span className="text-lg font-bold">{formatRupiah(order.total)}</span>
             </div>
             <p className="text-xs text-slate-500">
-              Cara bayar: {order.paymentMethod === "MANUAL" ? "Transfer manual" : "Midtrans"}
+              Cara bayar: {order.paymentMethod === "MANUAL" ? "Transfer manual" : "iPaymu"}
               {order.paymentType && ` · ${order.paymentType}`}
             </p>
             <hr className="border-slate-100" />

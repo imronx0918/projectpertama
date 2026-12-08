@@ -8,7 +8,7 @@ export function activeUntil(paidAt: Date | null, override: Date | null, days = 3
   return override ?? new Date(paidAt.getTime() + days * DAY_MS);
 }
 
-/** Status diturunkan dari pembayaran agar kedua jalur lunas (Midtrans & manual) tak perlu kait tambahan. */
+/** Status diturunkan dari pembayaran agar kedua jalur lunas (iPaymu & manual) tak perlu kait tambahan. */
 export function invitationState(inv: { disabled: boolean; activeUntilOverride: Date | null }, paidAt: Date | null, now: Date, days = 365): InvitationState {
   if (inv.disabled) return "DISABLED";
   const until = activeUntil(paidAt, inv.activeUntilOverride, days);

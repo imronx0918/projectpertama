@@ -4,7 +4,7 @@ import { CartView } from "@/components/shop/CartView";
 import { getActiveProducts } from "@/lib/data";
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
-import { snapScriptUrl } from "@/lib/midtrans";
+import { ipaymuEnabled } from "@/lib/ipaymu";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: dict[await getLang()].cart.title, robots: { index: false } };
@@ -16,7 +16,7 @@ export default async function CartPage() {
     <SiteShell>
       <section className="container max-w-5xl pb-24 pt-32">
         <h1 className="section-title">{dict[lang].cart.title}</h1>
-        <CartView products={products} lang={lang} snapUrl={snapScriptUrl()} clientKey={process.env.MIDTRANS_CLIENT_KEY ?? ""} manual={!process.env.MIDTRANS_SERVER_KEY} />
+        <CartView products={products} lang={lang} manual={!ipaymuEnabled()} />
       </section>
     </SiteShell>
   );

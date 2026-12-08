@@ -29,7 +29,7 @@ export function newOrderText(o: { code: string; total: number; buyerName: string
     ...items.flatMap((i) => [`• ${i.title}`, ...addonList(i.addons).map((a) => `   + ${a.name} (${formatRupiah(a.price)})`)]),
     `Total: ${formatRupiah(o.total)}`,
     `Pembeli: ${o.buyerName} (${o.buyerWhatsapp})`,
-    o.paymentMethod === "MANUAL" ? "Bayar: transfer manual — cek mutasi lalu tandai lunas." : "Bayar: Midtrans (menunggu pembayaran).",
+    o.paymentMethod === "MANUAL" ? "Bayar: transfer manual — cek mutasi lalu tandai lunas." : "Bayar: iPaymu (menunggu pembayaran).",
     adminUrl("/orders"),
   ].join("\n");
 }

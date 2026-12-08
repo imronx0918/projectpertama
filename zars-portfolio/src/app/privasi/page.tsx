@@ -46,7 +46,7 @@ export default async function PrivacyPage() {
       <h2>4. Pihak ketiga</h2>
       <ul>
         <li><strong>Cloudflare:</strong> jaringan pengiriman dan pengamanan situs; lalu lintas situs melewati layanan ini.</li>
-        <li><strong>Midtrans:</strong> bila Anda membayar secara daring, data pembayaran diproses oleh Midtrans; kami tidak menyimpan data kartu atau rekening.</li>
+        <li><strong>iPaymu:</strong> bila Anda membayar secara daring, data pembayaran diproses oleh iPaymu; kami tidak menyimpan data kartu atau rekening.</li>
         <li><strong>YouTube (mode privasi) & Google Maps:</strong> dimuat hanya pada undangan atau demo yang memakai video atau peta.</li>
         <li><strong>Google:</strong> bila Anda memilih masuk dengan Google, proses masuk berlangsung di halaman Google. Cadangan harian data situs juga disimpan di Google Drive milik pengelola.</li>
         <li><strong>WhatsApp:</strong> bila Anda menekan tombol WhatsApp, percakapan berlangsung di aplikasi WhatsApp.</li>

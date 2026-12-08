@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { getStatus, mapMidtransStatus, midtransServerKey, verifySignature, type StatusResponse } from "./midtrans";
+import { checkTransaction, mapIpaymuStatus, type IpaymuTransaction } from "./ipaymu";
 import { formatRupiah } from "./i18n";
 import { adminUrl, notifyAdmin } from "./telegram";
 import { prisma } from "./prisma";
@@ -12,43 +12,52 @@ export class NotifyError extends Error {
 
 export const newAccessToken = () => randomBytes(32).toString("hex");
 
-type Deps = { serverKey: () => string; getStatus: (code: string) => Promise<StatusResponse> };
-const defaultDeps: Deps = { serverKey: midtransServerKey, getStatus };
+type Deps = { check: (transactionId: string) => Promise<IpaymuTransaction> };
+const defaultDeps: Deps = { check: checkTransaction };
+const trxIdOf = (v: unknown) => (typeof v === "string" || typeof v === "number") && /^\d{1,20}$/.test(String(v)) ? String(v) : null;
 
 /**
- * Proses notifikasi Midtrans. Signature wajib valid (403 bila tidak); status diambil ulang dari Status API;
- * nominal harus sama dengan Order.total; pesanan yang sudah PAID tidak pernah diubah lagi.
+ * Callback iPaymu. Isinya tidak dipercaya (tanpa cek X-Signature): hanya trx_id & reference_id yang dipakai,
+ * status diambil ulang dari Check Transaction dan harus cocok SessionId + nominal pesanan. PAID tak pernah berubah.
  */
 export async function applyNotification(payload: Record<string, unknown>, deps: Deps = defaultDeps): Promise<"ok" | "ignored"> {
-  if (!verifySignature(payload, deps.serverKey())) throw new NotifyError(403, "Signature tidak valid");
-  const code = String(payload.order_id);
+  const trxId = trxIdOf(payload.trx_id);
+  const code = typeof payload.reference_id === "string" ? payload.reference_id : null;
+  if (!trxId || !code) throw new NotifyError(400, "trx_id / reference_id tidak ada");
   const order = await prisma.order.findUnique({ where: { code } });
   if (!order) return "ignored";
   if (order.status === "PAID") return "ok";
-
-  return pullStatus(order, deps.getStatus);
+  return pullStatus(order, trxId, deps.check);
 }
 
-/** Tarik status dari Midtrans untuk pesanan (tombol "Cek status"); tanpa signature karena sumbernya API resmi. */
-export async function syncOrderStatus(code: string, deps: Pick<Deps, "getStatus"> = defaultDeps): Promise<"ok" | "ignored"> {
+/** Tombol "Cek status" / kembali dari iPaymu. `trxId` dari URL kembali hanya dipakai bila belum ada; tetap diverifikasi. */
+export async function syncOrderStatus(code: string, trxId?: string | null, deps: Deps = defaultDeps): Promise<"ok" | "ignored"> {
   const order = await prisma.order.findUnique({ where: { code } });
   if (!order) return "ignored";
   if (order.status === "PAID") return "ok";
-  return pullStatus(order, deps.getStatus);
+  const id = order.gatewayTrxId ?? trxIdOf(trxId);
+  if (!id) return "ignored";
+  return pullStatus(order, id, deps.check);
 }
 
-async function pullStatus(order: { id: string; code: string; total: number; paymentType: string | null }, get: Deps["getStatus"]) {
-  const st = await get(order.code);
-  if (st.order_id !== order.code || !st.transaction_status) return "ignored";
-  if (Math.round(Number(st.gross_amount)) !== order.total) return "ignored";
-  const status = mapMidtransStatus({ transaction_status: st.transaction_status, fraud_status: st.fraud_status });
+type PullOrder = { id: string; code: string; total: number; paymentType: string | null; paymentSession: string | null };
 
-  // where status != PAID: dua notifikasi bersamaan tak bisa menimpa paidAt.
+async function pullStatus(order: PullOrder, trxId: string, check: Deps["check"]) {
+  const d = await check(trxId);
+  // Transaksi lain (milik pesanan lain / pihak lain) tidak boleh melunasi pesanan ini.
+  if (!order.paymentSession || String(d.SessionId ?? "").toLowerCase() !== order.paymentSession.toLowerCase()) return "ignored";
+  const status = mapIpaymuStatus(Number(d.Status));
+  if (Math.round(Number(d.Amount)) !== order.total) {
+    if (status === "PAID") void notifyAdmin(`⚠️ iPaymu ${order.code}: nominal ${d.Amount} ≠ ${formatRupiah(order.total)}, tidak ditandai lunas — cek manual.\n${adminUrl("/orders")}`);
+    return "ignored";
+  }
+
+  // where status != PAID: dua callback bersamaan tak bisa menimpa paidAt.
   const { count } = await prisma.order.updateMany({
     where: { id: order.id, status: { not: "PAID" } },
-    data: { status, paymentType: st.payment_type ?? order.paymentType, ...(status === "PAID" ? { paidAt: new Date() } : {}) },
+    data: { status, gatewayTrxId: trxId, paymentType: d.TypeDesc ?? order.paymentType, ...(status === "PAID" ? { paidAt: new Date() } : {}) },
   });
-  if (count && status === "PAID") void notifyAdmin(`✅ Lunas via Midtrans: ${order.code} (${formatRupiah(order.total)}, ${st.payment_type ?? "-"})\n${adminUrl("/orders")}`);
+  if (count && status === "PAID") void notifyAdmin(`✅ Lunas via iPaymu: ${order.code} (${formatRupiah(order.total)}, ${d.TypeDesc ?? "-"})\n${adminUrl("/orders")}`);
   return "ok" as const;
 }
 

@@ -15,14 +15,13 @@ import { getProfile } from "@/lib/data";
 import { isTier, orderWaText } from "@/invitations/pricing";
 import { dict, formatRupiah, pick } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
-import { snapScriptUrl } from "@/lib/midtrans";
 import { verifyOrderAccess } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { cn, formatDateID, whatsappLink } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Order", robots: { index: false, follow: false } };
 
-type Props = { params: Promise<{ code: string }>; searchParams: Promise<{ t?: string }> };
+type Props = { params: Promise<{ code: string }>; searchParams: Promise<{ t?: string; trx_id?: string }> };
 
 const STATUS_STYLE: Record<string, string> = {
   PAID: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
@@ -32,7 +31,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default async function OrderPage({ params, searchParams }: Props) {
-  const [{ code }, { t: token = "" }, lang, profile] = await Promise.all([params, searchParams, getLang(), getProfile()]);
+  const [{ code }, { t: token = "", trx_id: trxId }, lang, profile] = await Promise.all([params, searchParams, getLang(), getProfile()]);
   const t = dict[lang].order;
   const order = await verifyOrderAccess(code, token);
 
@@ -125,7 +124,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         )}
 
         {order.status === "PENDING" && order.paymentMethod !== "MANUAL" && (
-          <OrderActions code={order.code} token={token} snapToken={order.midtransToken} snapUrl={snapScriptUrl()} clientKey={process.env.MIDTRANS_CLIENT_KEY ?? ""} t={t} />
+          <OrderActions code={order.code} token={token} paymentUrl={order.paymentUrl} trxId={trxId ?? null} t={t} />
         )}
 
         <section className="mt-10">

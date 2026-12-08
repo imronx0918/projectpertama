@@ -5,14 +5,15 @@ import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { buildOrderItems, parseCartKey } from "@/lib/order-utils";
 import { getCustomer } from "@/lib/customer";
-import { buyerSchema, createOrderRecord, orderUrlOf, startSnap } from "@/lib/place-order";
+import { buyerSchema, createOrderRecord, orderUrlOf, startPayment } from "@/lib/place-order";
 import { prisma } from "@/lib/prisma";
+import { ipaymuEnabled } from "@/lib/ipaymu";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 const schema = buyerSchema.extend({ keys: z.array(z.string().max(48)).min(1).max(30) });
 
 export type CheckoutResult =
-  | { ok: true; manual?: false; token: string; redirectUrl: string; orderUrl: string }
+  | { ok: true; manual?: false; paymentUrl: string; orderUrl: string }
   | { ok: true; manual: true; orderUrl: string }
   | { ok: false; message: string; errors?: Record<string, string>; dropped?: string[] };
 
@@ -30,18 +31,18 @@ export async function checkout(input: { keys: string[]; name: string; email: str
     return { ok: false, message: t.invalid, errors };
   }
   const { keys, name, email, whatsapp } = parsed.data;
-  // Tanpa kunci Midtrans: pesanan transfer manual, dikonfirmasi admin.
-  const manual = !process.env.MIDTRANS_SERVER_KEY;
+  // Tanpa kunci iPaymu: pesanan transfer manual, dikonfirmasi admin.
+  const manual = !ipaymuEnabled();
 
   const products = await prisma.product.findMany({ where: { id: { in: keys.map((k) => parseCartKey(k).productId) } } });
-  const { items, total, dropped } = buildOrderItems(keys, products);
+  const { items, dropped } = buildOrderItems(keys, products);
   // Harga/ketersediaan berubah → jangan tagih jumlah yang belum dilihat pembeli.
   if (dropped.length || !items.length) return { ok: false, message: t.removed, dropped };
 
   const order = await createOrderRecord({ items, buyer: { name, email, whatsapp }, lang, manual, customerId: (await getCustomer())?.id });
   const orderUrl = orderUrlOf(order);
   if (manual) return { ok: true, manual: true, orderUrl };
-  const snap = await startSnap(order, items);
-  if (!snap) return { ok: false, message: dict[lang].common.error };
-  return { ok: true, token: snap.token, redirectUrl: snap.redirect_url, orderUrl };
+  const pay = await startPayment(order, items);
+  if (!pay) return { ok: false, message: dict[lang].common.error };
+  return { ok: true, paymentUrl: pay.url, orderUrl };
 }

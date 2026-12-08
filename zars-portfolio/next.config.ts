@@ -1,22 +1,20 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
-const midtrans = "https://app.midtrans.com https://app.sandbox.midtrans.com https://api.midtrans.com https://api.sandbox.midtrans.com";
-
 // 'unsafe-inline' tetap perlu untuk skrip inline Next.js (tanpa nonce) dan style inline; shortcut: pakai nonce lewat middleware bila ingin CSP lebih ketat.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${midtrans}`,
+  "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "media-src 'self' blob:",
-  `connect-src 'self' ${midtrans}`,
-  `frame-src https://www.youtube-nocookie.com https://maps.google.com https://www.google.com ${midtrans}`,
+  "connect-src 'self'",
+  "frame-src https://www.youtube-nocookie.com https://maps.google.com https://www.google.com",
   "frame-ancestors 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  `form-action 'self' ${midtrans}`,
+  "form-action 'self'",
   "upgrade-insecure-requests",
 ].join("; ");
 
