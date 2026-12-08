@@ -45,7 +45,8 @@ export default async function EditInvitationPage({ params, searchParams }: Props
       activeAddons(),
     ]);
     if (product) {
-      asideFirst = !!pendingItem;
+      // Paket selain Hemat diinput admin setelah lunas, jadi pembeli yang memilihnya langsung diarahkan ke pembayaran.
+      asideFirst = !!pendingItem || (isTier(paket) && paket !== "HEMAT");
       const prices = Object.fromEntries(TIERS.map((t) => [t, tierPrice(product, t)])) as Record<Tier, number | null>;
       aside = (
         <PayCard
