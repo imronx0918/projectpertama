@@ -1,0 +1,189 @@
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource/great-vibes/latin-400.css";
+@import "@fontsource/cormorant-garamond/latin-400.css";
+@import "@fontsource/cormorant-garamond/latin-500.css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
+@import "@fontsource/cormorant-garamond/latin-400-italic.css";
+@import "@fontsource/pinyon-script/latin-400.css";
+@import "@fontsource/playfair-display/latin-400.css";
+@import "@fontsource/playfair-display/latin-600.css";
+@import "@fontsource/playfair-display/latin-400-italic.css";
+@import "@fontsource/alex-brush/latin-400.css";
+@import "@fontsource/cinzel/latin-400.css";
+@import "@fontsource/cinzel/latin-600.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Nilai bawaan (tema blue) — ditimpa oleh variabel tema di elemen pembungkus. */
+:root {
+  --bg-from: 224 242 254;
+  --bg-to: 248 250 252;
+  --surface: 255 255 255;
+  --ink: 30 41 59;
+  --muted: 71 85 105;
+  --accent: 56 189 248;
+  --accent-2: 125 211 252;
+  --accent-soft: 186 230 253;
+  --on-accent: 12 74 110;
+  --shadow: 12 74 110;
+  --highlight: 255 255 255;
+  --wave: 240 249 255;
+  --surface-alpha: 0.48;
+  --font-script: "Great Vibes", cursive;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --card-gradient: linear-gradient(135deg, #e0f2fe, #7dd3fc);
+  --card-text: #0f172a;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply font-sans text-ink antialiased;
+  background: rgb(var(--bg-to));
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.3);
+}
+
+@layer components {
+  /* Gradasi latar tema */
+  .theme-bg {
+    background:
+      radial-gradient(120% 80% at 10% 0%, rgb(var(--bg-from)) 0%, transparent 60%),
+      radial-gradient(90% 70% at 100% 100%, rgb(var(--accent-soft) / 0.25) 0%, transparent 60%),
+      linear-gradient(170deg, rgb(var(--bg-from)) 0%, rgb(var(--bg-to)) 100%);
+  }
+
+  /*
+   * Kaca tactile: blur kuat, garis cahaya tipis kiri-atas,
+   * bayangan berlapis kanan-bawah agar terlihat timbul & empuk.
+   */
+  .glass {
+    position: relative;
+    background: linear-gradient(
+      145deg,
+      rgb(var(--surface) / calc(var(--surface-alpha) + 0.14)) 0%,
+      rgb(var(--surface) / var(--surface-alpha)) 55%,
+      rgb(var(--surface) / calc(var(--surface-alpha) - 0.1)) 100%
+    );
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid rgb(var(--highlight) / 0.14);
+    border-top-color: rgb(var(--highlight) / 0.75);
+    border-left-color: rgb(var(--highlight) / 0.55);
+    box-shadow:
+      inset 1.5px 1.5px 0 rgb(var(--highlight) / 0.55),
+      inset -1px -1px 0 rgb(var(--shadow) / 0.06),
+      2px 3px 6px -1px rgb(var(--shadow) / 0.1),
+      8px 12px 24px -6px rgb(var(--shadow) / 0.16),
+      18px 28px 56px -14px rgb(var(--shadow) / 0.2);
+  }
+
+  .glass-strong {
+    @apply glass;
+    background: linear-gradient(
+      145deg,
+      rgb(var(--surface) / calc(var(--surface-alpha) + 0.32)) 0%,
+      rgb(var(--surface) / calc(var(--surface-alpha) + 0.2)) 100%
+    );
+  }
+
+  /* Squircle: corner-shape (Chrome 139+) dengan fallback radius besar. */
+  .squircle {
+    border-radius: 2rem;
+    corner-shape: squircle;
+  }
+  @supports (corner-shape: squircle) {
+    .squircle {
+      border-radius: 3.25rem;
+    }
+  }
+
+  .squircle-sm {
+    border-radius: 1.25rem;
+    corner-shape: squircle;
+  }
+  @supports (corner-shape: squircle) {
+    .squircle-sm {
+      border-radius: 2rem;
+    }
+  }
+
+  /* Tombol 3D timbul */
+  .btn-tactile {
+    @apply relative inline-flex select-none items-center justify-center gap-2 font-semibold;
+    color: rgb(var(--on-accent));
+    background: linear-gradient(
+      160deg,
+      rgb(var(--accent-2)) 0%,
+      rgb(var(--accent)) 60%,
+      rgb(var(--accent) / 0.9) 100%
+    );
+    border: 1px solid rgb(var(--highlight) / 0.2);
+    border-top-color: rgb(var(--highlight) / 0.85);
+    border-left-color: rgb(var(--highlight) / 0.6);
+    box-shadow:
+      inset 1.5px 2px 0 rgb(var(--highlight) / 0.6),
+      inset -2px -3px 6px rgb(var(--shadow) / 0.18),
+      0 2px 0 rgb(var(--shadow) / 0.12),
+      4px 8px 16px -4px rgb(var(--shadow) / 0.3),
+      10px 18px 36px -10px rgb(var(--accent) / 0.55);
+  }
+
+  .btn-soft {
+    @apply glass relative inline-flex select-none items-center justify-center gap-2 font-semibold text-ink;
+  }
+
+  .text-gradient {
+    background: linear-gradient(120deg, rgb(var(--ink)) 0%, rgb(var(--accent)) 55%, rgb(var(--ink)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .input-glass {
+    @apply w-full rounded-2xl px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-muted/60;
+    background: rgb(var(--surface) / calc(var(--surface-alpha) + 0.18));
+    border: 1px solid rgb(var(--ink) / 0.1);
+    box-shadow: inset 2px 3px 6px rgb(var(--shadow) / 0.08), inset -1px -1px 0 rgb(var(--highlight) / 0.5);
+  }
+  .input-glass:focus {
+    border-color: rgb(var(--accent) / 0.7);
+    box-shadow:
+      inset 2px 3px 6px rgb(var(--shadow) / 0.08),
+      0 0 0 4px rgb(var(--accent) / 0.18);
+  }
+
+  /* Bingkai foto blob yang terus bermorfosis */
+  .blob {
+    @apply animate-morph overflow-hidden;
+    border-radius: 62% 38% 46% 54% / 58% 44% 56% 42%;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Gaya lebih tenang untuk pengguna yang meminta gerakan minimal. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-morph,
+  .animate-shine,
+  .animate-float-slow {
+    animation: none !important;
+  }
+}

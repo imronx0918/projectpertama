@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+# Database SQLite lokal (dibuat ulang dengan `npm run setup`)
+prisma/*.db
+prisma/*.db-journal
+# File hasil upload dari Panel Admin
+public/uploads/**
+!public/uploads/images/
+!public/uploads/audio/
+!public/uploads/**/.gitkeep
+.env*
+!.env.example

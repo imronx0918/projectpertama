@@ -1,0 +1,122 @@
+// Undangan Digital 3D — skema database
+// SQLite lokal: file prisma/dev.db, tanpa konfigurasi database eksternal.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+/// Satu baris saja (id = 1): seluruh konten & pengaturan undangan.
+model Setting {
+  id    Int    @id @default(1)
+  theme String @default("blue") // blue | emerald | adat
+
+  /// Hash scrypt dari PIN admin (format: saltHex:hashHex)
+  pinHash String
+
+  // Mempelai pria
+  groomNickname   String
+  groomFullName   String
+  groomChildOrder String @default("pertama") // "pertama", "kedua", ... → "Putra pertama dari"
+  groomFather     String
+  groomMother     String
+  groomPhoto      String @default("")
+  groomInstagram  String @default("")
+
+  // Mempelai wanita
+  brideNickname   String
+  brideFullName   String
+  brideChildOrder String @default("pertama")
+  brideFather     String
+  brideMother     String
+  bridePhoto      String @default("")
+  brideInstagram  String @default("")
+
+  // Teks undangan
+  openingGreeting String
+  openingText     String
+  quoteText       String
+  quoteSource     String
+  closingText     String
+  hashtag         String @default("")
+
+  // Acara (tanggal YYYY-MM-DD, jam HH:mm; jam selesai kosong = "Selesai")
+  timezone       String @default("WIB") // WIB | WITA | WIT
+  akadDate       String
+  akadStart      String
+  akadEnd        String @default("")
+  akadVenue      String
+  akadAddress    String
+  akadMapsUrl    String @default("")
+  resepsiDate    String
+  resepsiStart   String
+  resepsiEnd     String @default("")
+  resepsiVenue   String
+  resepsiAddress String
+  resepsiMapsUrl String @default("")
+
+  // Musik & lirik (LRC)
+  musicUrl      String  @default("")
+  musicTitle    String  @default("")
+  musicArtist   String  @default("")
+  musicAutoplay Boolean @default(true)
+  lyrics        String  @default("")
+
+  updatedAt DateTime @updatedAt
+}
+
+model Story {
+  id          Int      @id @default(autoincrement())
+  title       String
+  dateLabel   String // contoh: "Maret 2019"
+  description String
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Gift {
+  id            Int      @id @default(autoincrement())
+  type          String   @default("bank") // bank | ewallet
+  provider      String // BCA, Mandiri, DANA, GoPay, ...
+  accountNumber String
+  accountName   String
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+}
+
+model Photo {
+  id        Int      @id @default(autoincrement())
+  url       String
+  caption   String   @default("")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Guest {
+  id        Int      @id @default(autoincrement())
+  name      String
+  category  String   @default("REGULER") // REGULER | VIP | KELUARGA
+  whatsapp  String   @default("")
+  quota     Int      @default(2)
+  createdAt DateTime @default(now())
+  wishes    Wish[]
+}
+
+/// RSVP + ucapan & doa dari tamu.
+model Wish {
+  id         Int      @id @default(autoincrement())
+  name       String
+  attendance String // HADIR | TIDAK_HADIR
+  guestCount Int      @default(1)
+  message    String
+  hidden     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  guestId    Int?
+  guest      Guest?   @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
