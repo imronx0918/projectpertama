@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+<defs><radialGradient id="b" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#BAE6FD"/></radialGradient>
+<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#D4AF37"/><stop offset=".5" stop-color="#FDE68A"/><stop offset="1" stop-color="#B45309"/></linearGradient></defs>
+<rect width="600" height="600" fill="url(#b)"/>
+<path d="M90 140 C190 40 420 70 500 170 C590 290 520 470 380 520 C230 570 70 470 60 330 C55 250 50 190 90 140Z" fill="#E0F2FE" opacity=".8"/>
+<circle cx="250" cy="300" r="105" fill="none" stroke="url(#g)" stroke-width="22"/>
+<circle cx="350" cy="300" r="105" fill="none" stroke="#94A3B8" stroke-width="22" opacity=".9"/>
+<path d="M310 212 A105 105 0 0 1 350 195" stroke="url(#g)" stroke-width="22" fill="none"/><g opacity="0.75"><rect x="432" y="546" width="148" height="34" rx="17" fill="#ffffff" fill-opacity="0.55"/><text x="506" y="568" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#334155" letter-spacing="1">FOTO CONTOH</text></g></svg>
