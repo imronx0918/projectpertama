@@ -20,5 +20,8 @@ export function klasikDemo(): InvitationContent {
   };
   c.teks.keluarga = "Keluarga Besar Bapak Contoh & Ibu Contoh\nKeluarga Besar Bapak Teladan & Ibu Teladan";
   c.hadiah = { ...c.hadiah, aktif: true, rekening: [{ bank: "Bank Contoh", nomor: "1234567890", nama: "Raka Pratama" }], kado: { penerima: "Nadia Lestari", telepon: "0800-0000-0000", alamat: "Jl. Contoh No. 2, Kota Contoh" } };
+  // Foto stok Pexels (lisensi bebas pakai), hanya untuk demo.
+  const f = (n: string) => `/invitations/demo/${n}.jpg`;
+  c.foto = { sampul: f("sampul-klasik"), pria: f("pria"), wanita: f("wanita-klasik"), galeri: [f("g6"), f("g1"), f("g5"), f("g2"), f("g3"), f("g4")] };
   return c;
 }

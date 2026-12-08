@@ -22,5 +22,8 @@ export function zamrudDemo(): InvitationContent {
   };
   c.teks.keluarga = "Keluarga Besar Bapak Contoh & Ibu Contoh\nKeluarga Besar Bapak Teladan & Ibu Teladan";
   c.hadiah = { ...c.hadiah, aktif: true, rekening: [{ bank: "Bank Contoh", nomor: "1234567890", nama: "Muhammad Fikri" }], kado: { penerima: "Salma Nur Azizah", telepon: "0800-0000-0000", alamat: "Jl. Contoh No. 2, Kota Contoh" } };
+  // Foto stok Pexels (lisensi bebas pakai), hanya untuk demo.
+  const f = (n: string) => `/invitations/demo/${n}.jpg`;
+  c.foto = { sampul: f("sampul-zamrud"), pria: f("pria"), wanita: f("wanita-zamrud"), galeri: [f("g7"), f("g8"), f("g9"), f("g10"), f("g11"), f("g6")] };
   return c;
 }

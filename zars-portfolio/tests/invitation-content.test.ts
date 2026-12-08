@@ -75,6 +75,13 @@ test("data demo setiap template lolos skema & warna bawaan valid", async () => {
   const { klasikDemo } = await import("../src/invitations/templates/klasik/demo");
   const { zamrudDemo } = await import("../src/invitations/templates/zamrud/demo");
   const { TEMPLATE_KEYS, TEMPLATE_THEMES } = await import("../src/invitations/template-keys");
-  for (const demo of [klasikDemo, zamrudDemo]) assert.equal(invitationContentSchema.safeParse(demo()).success, true);
+  const { existsSync } = await import("node:fs");
+  for (const demo of [klasikDemo, zamrudDemo]) {
+    const c = demo();
+    // Foto demo = berkas statis di public/invitations/demo (skema sengaja hanya menerima unggahan undangan sendiri).
+    for (const f of [c.foto.sampul, c.foto.pria, c.foto.wanita, ...c.foto.galeri]) assert.ok(/^\/invitations\/demo\/[a-z0-9-]+\.jpg$/.test(f) && existsSync(`public${f}`), f);
+    const tanpaFoto = { ...c, foto: { sampul: "", pria: "", wanita: "", galeri: [] } };
+    assert.equal(invitationContentSchema.safeParse(tanpaFoto).success, true);
+  }
   for (const k of TEMPLATE_KEYS) assert.equal(invitationContentSchema.shape.tema.safeParse(TEMPLATE_THEMES[k]).success, true, k);
 });
