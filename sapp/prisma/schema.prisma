@@ -1,0 +1,178 @@
+// SAPP — Sistem Automasi Perangkat Pembelajaran
+// Skema ini dipakai untuk SQLite (lokal). Untuk MySQL/MariaDB jalankan
+// `npm run db:mysql-schema` → menghasilkan prisma/schema.mysql.prisma dengan
+// provider "mysql" dan anotasi native type yang ditulis sebagai komentar `// @db.*`.
+// Aturan kompatibilitas: hanya tipe String/Int/Boolean/DateTime, tanpa enum native,
+// tanpa Json native, tanpa @default pada kolom TEXT, nama tabel eksplisit (@@map) dengan prefix `sapp_` agar aman
+// digabung ke database aplikasi sekolah yang sudah ada.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Identitas sekolah untuk kop surat & pengesahan (1 baris, id = "default").
+model SchoolConfig {
+  id             String   @id @default("default") // @db.VarChar(64)
+  namaSekolah    String   @default("") // @db.VarChar(191)
+  npsn           String   @default("") // @db.VarChar(32)
+  jenjangUtama   String   @default("") // @db.VarChar(8)
+  alamat         String   @default("") // @db.VarChar(500)
+  kota           String   @default("") // @db.VarChar(120)
+  telepon        String   @default("") // @db.VarChar(64)
+  email          String   @default("") // @db.VarChar(120)
+  website        String   @default("") // @db.VarChar(191)
+  instansiInduk1 String   @default("") // @db.VarChar(191)
+  instansiInduk2 String   @default("") // @db.VarChar(191)
+  logoDataUrl    String?  // @db.MediumText
+  logoKananUrl   String?  // @db.MediumText
+  kepalaSekolah  String   @default("") // @db.VarChar(191)
+  nipKepala      String   @default("") // @db.VarChar(64)
+  kertasDefault  String   @default("A4") // @db.VarChar(8)
+  updatedAt      DateTime @updatedAt
+
+  @@map("sapp_school_config")
+}
+
+/// Profil guru lokal. Saat di-merge, `externalId` diisi id user dari aplikasi utama.
+model TeacherProfile {
+  id         String      @id @default(cuid()) // @db.VarChar(64)
+  externalId String?     @unique // @db.VarChar(64)
+  nama       String // @db.VarChar(191)
+  nip        String      @default("") // @db.VarChar(64)
+  jenisNomor String      @default("NIP") // @db.VarChar(8)
+  email      String      @default("") // @db.VarChar(191)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  perangkat  Perangkat[]
+
+  @@map("sapp_teacher_profile")
+}
+
+/// Referensi mata pelajaran per jenjang (seeder).
+model RefMapel {
+  id          Int    @id @default(autoincrement())
+  jenjang     String // @db.VarChar(8)
+  nama        String // @db.VarChar(191)
+  kelompok    String // @db.VarChar(64)
+  kelasMin    Int
+  kelasMax    Int
+  jpPerMinggu Int
+  mapelKey    String // @db.VarChar(191)
+  urutan      Int    @default(0)
+
+  @@unique([jenjang, nama, kelasMin])
+  @@index([jenjang])
+  @@map("sapp_ref_mapel")
+}
+
+/// Referensi Program/Konsentrasi Keahlian SMK (seeder).
+model RefKonsentrasi {
+  id              Int    @id @default(autoincrement())
+  kode            String @unique // @db.VarChar(32)
+  nama            String // @db.VarChar(191)
+  programKeahlian String // @db.VarChar(191)
+  bidang          String // @db.VarChar(191)
+  urutan          Int    @default(0)
+
+  @@map("sapp_ref_konsentrasi")
+}
+
+/// Ringkasan Capaian Pembelajaran per fase, mapel, elemen (seeder, dapat ditambah admin).
+model RefCapaian {
+  id        Int    @id @default(autoincrement())
+  fase      String // @db.VarChar(4)
+  mapel     String // @db.VarChar(191)
+  mapelKey  String // @db.VarChar(191)
+  elemen    String // @db.VarChar(191)
+  deskripsi String // @db.Text
+  urutan    Int    @default(0)
+
+  @@unique([fase, mapelKey, elemen])
+  @@index([fase, mapelKey])
+  @@map("sapp_ref_capaian")
+}
+
+/// Katalog daftar isi bawaan (tombol "Isi Otomatis dari Referensi Buku Umum").
+model KatalogDaftarIsi {
+  id        Int    @id @default(autoincrement())
+  jenjang   String // @db.VarChar(8)
+  kelas     Int
+  mapelKey  String // @db.VarChar(191)
+  semester  String // @db.VarChar(8)
+  judulBuku String // @db.VarChar(191)
+  daftarIsi String // @db.Text
+
+  @@unique([jenjang, kelas, mapelKey, semester])
+  @@map("sapp_katalog_daftar_isi")
+}
+
+/// Daftar isi yang pernah diisi guru, disimpan otomatis per Jenjang+Kelas+Mapel+Semester.
+model ReferensiDaftarIsi {
+  id        String   @id @default(cuid()) // @db.VarChar(64)
+  kunci     String // @db.VarChar(450)
+  hash      String // @db.VarChar(64)
+  jenjang   String // @db.VarChar(8)
+  kelas     Int
+  mapel     String // @db.VarChar(191)
+  semester  String // @db.VarChar(8)
+  judulBuku String   @default("") // @db.VarChar(191)
+  daftarIsi String // @db.Text
+  dipakai   Int      @default(1)
+  dibuatOleh String  @default("") // @db.VarChar(191)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([kunci, hash])
+  @@index([kunci])
+  @@map("sapp_referensi_daftar_isi")
+}
+
+/// Satu paket perangkat pembelajaran (6 dokumen).
+model Perangkat {
+  id             String             @id @default(cuid()) // @db.VarChar(64)
+  teacherId      String? // @db.VarChar(64)
+  teacher        TeacherProfile?    @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  sekolahRef     String             @default("default") // @db.VarChar(64)
+  namaGuru       String // @db.VarChar(191)
+  nipGuru        String             @default("") // @db.VarChar(64)
+  jenjang        String // @db.VarChar(8)
+  kelas          Int
+  fase           String // @db.VarChar(4)
+  mapel          String // @db.VarChar(191)
+  konsentrasi    String             @default("") // @db.VarChar(191)
+  semester       String // @db.VarChar(8)
+  tahunPelajaran String // @db.VarChar(16)
+  judulBuku      String             @default("") // @db.VarChar(191)
+  daftarIsi      String // @db.Text
+  opsi           String // @db.Text
+  status         String             @default("draft") // @db.VarChar(16)
+  engine         String             @default("template") // @db.VarChar(191)
+  pesanError     String? // @db.Text
+  rancangan      String? // @db.LongText
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  dokumen        PerangkatDokumen[]
+
+  @@index([teacherId])
+  @@index([jenjang, kelas, mapel])
+  @@map("sapp_perangkat")
+}
+
+/// Isi tiap dokumen (atp | prota | promes | modul | kktp | lampiran | asesmen) dalam JSON.
+model PerangkatDokumen {
+  id          String    @id @default(cuid()) // @db.VarChar(64)
+  perangkatId String // @db.VarChar(64)
+  perangkat   Perangkat @relation(fields: [perangkatId], references: [id], onDelete: Cascade)
+  jenis       String // @db.VarChar(16)
+  konten      String // @db.LongText
+  versi       Int       @default(1)
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([perangkatId, jenis])
+  @@map("sapp_perangkat_dokumen")
+}

@@ -1,0 +1,82 @@
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/fraunces";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: 246 243 236;      /* latar kertas hangat */
+  --surface: 255 253 249;
+  --sunken: 238 234 225;
+  --ink: 28 27 24;
+  --muted: 98 94 86;
+  --line: 222 216 204;
+  --accent: 14 99 74;        /* hijau tua (dokumen resmi) */
+  --accent-ink: 255 255 255;
+  --accent-soft: 223 238 230;
+  --ok: 21 128 61;
+  --warn: 180 83 9;
+  --danger: 185 28 28;
+  color-scheme: light;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper text-ink font-sans antialiased; font-size: 15px; line-height: 1.55; }
+  h1, h2, h3 { @apply tracking-tight; }
+  ::selection { background: rgb(var(--accent) / 0.18); }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+}
+
+@layer components {
+  .card { @apply bg-surface border border-line rounded-lg; }
+  .label { @apply block text-[13px] font-semibold text-ink mb-1.5; }
+  .hint { @apply text-xs text-muted; }
+  .input {
+    @apply w-full rounded border border-line bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-muted/70
+           transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-sunken disabled:text-muted;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded px-3.5 py-2 text-sm font-semibold transition-colors duration-150
+           disabled:opacity-50 disabled:pointer-events-none select-none;
+  }
+  .btn-primary { @apply btn bg-accent text-accent-ink hover:bg-accent/90 active:bg-accent/80; }
+  .btn-secondary { @apply btn border border-line bg-surface text-ink hover:bg-sunken; }
+  .btn-ghost { @apply btn text-muted hover:text-ink hover:bg-sunken; }
+  .chip { @apply inline-flex items-center gap-1 rounded border border-line bg-surface px-2.5 py-1 text-[13px] font-medium transition-colors duration-150; }
+  .chip-on { @apply border-accent bg-accent-soft text-accent; }
+  .seg { @apply inline-flex rounded border border-line bg-surface p-0.5; }
+  .seg > button { @apply rounded-[4px] px-3 py-1.5 text-sm font-semibold text-muted transition-colors duration-150 hover:text-ink; }
+  .seg > button[aria-pressed="true"] { @apply bg-accent text-accent-ink; }
+
+  /* Tampilan dokumen (preview & cetak) */
+  .doc { @apply text-[14px] leading-relaxed text-ink; font-family: "Times New Roman", Times, serif; }
+  .doc h2 { @apply text-center text-[17px] font-bold uppercase leading-snug; }
+  .doc h3 { @apply mt-5 mb-2 text-[15px] font-bold; }
+  .doc h4 { @apply mt-3 mb-1 font-bold; }
+  .doc table.t { @apply w-full border-collapse text-[13px]; }
+  .doc table.t th { @apply border border-ink/70 bg-accent-soft px-2 py-1 text-center align-middle font-bold; }
+  .doc table.t td { @apply border border-ink/60 px-2 py-1 align-top; }
+  .doc table.kv td { @apply py-0.5 pr-2 align-top; }
+  .doc ul.b { @apply ml-5 list-disc space-y-0.5; }
+  .doc ol.n { @apply ml-5 list-decimal space-y-0.5; }
+  .doc td.off { background: rgb(var(--sunken)); }
+
+  [data-editable="true"] { @apply rounded-sm outline-none transition-colors duration-150 hover:bg-accent-soft/60 focus:bg-accent-soft focus:ring-1 focus:ring-accent/50 cursor-text; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  body { background: #fff; font-size: 12pt; }
+  .no-print { display: none !important; }
+  .print-page { break-after: page; }
+  .print-page:last-child { break-after: auto; }
+  .doc table.t { font-size: 10pt; }
+  .doc table.t tr, .avoid-break { break-inside: avoid; }
+  .doc table.t thead { display: table-header-group; }
+  [data-editable="true"] { background: transparent !important; }
+}
