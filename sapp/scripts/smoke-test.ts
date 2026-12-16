@@ -1,4 +1,5 @@
 /* Uji asap pipeline lokal (mode template bila API key kosong): npm run smoke */
+import "./load-env";
 import { generatePerangkat } from "../src/lib/generator/pipeline";
 import { getPerangkat } from "../src/lib/repo/perangkat";
 import { buildDocx } from "../src/lib/export/docx-generator";

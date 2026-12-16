@@ -5,6 +5,7 @@
  *   npx tsx scripts/data-transfer.ts export sapp-data.json   # dari DB pada DATABASE_URL saat ini
  *   npx tsx scripts/data-transfer.ts import sapp-data.json   # ke DB pada DATABASE_URL saat ini (upsert, aman diulang)
  */
+import "./load-env";
 import { readFileSync, writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 

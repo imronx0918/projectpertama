@@ -1,4 +1,5 @@
 /* Seeder data referensi SAPP: mapel, konsentrasi SMK, ringkasan CP, katalog daftar isi, profil default. */
+import "../scripts/load-env";
 import { PrismaClient } from "@prisma/client";
 import { MAPEL_SEED } from "../src/lib/kurikulum/data/mapel";
 import { KONSENTRASI_SEED } from "../src/lib/kurikulum/data/konsentrasi";
