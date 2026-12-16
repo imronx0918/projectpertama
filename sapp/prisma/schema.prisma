@@ -33,6 +33,11 @@ model SchoolConfig {
   kepalaSekolah  String   @default("") // @db.VarChar(191)
   nipKepala      String   @default("") // @db.VarChar(64)
   kertasDefault  String   @default("A4") // @db.VarChar(8)
+  /// Ukuran huruf kop surat (pt)
+  kopUkuranInstansi Int   @default(12)
+  kopUkuranSekolah  Int   @default(16)
+  kopUkuranAlamat   Int   @default(10)
+  kopUkuranKontak   Int   @default(9)
   updatedAt      DateTime @updatedAt
 
   @@map("sapp_school_config")

@@ -28,6 +28,11 @@ export interface SchoolConfigData {
   kepalaSekolah: string;
   nipKepala: string;
   kertasDefault: UkuranKertas;
+  /** Ukuran huruf kop (pt): instansi induk, nama sekolah, NPSN & alamat, telepon & email. */
+  kopUkuranInstansi: number;
+  kopUkuranSekolah: number;
+  kopUkuranAlamat: number;
+  kopUkuranKontak: number;
 }
 
 /** Payload JSON untuk sinkronisasi ke aplikasi/server lain. */

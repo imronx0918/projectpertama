@@ -128,6 +128,7 @@ Titik pemanggilan sudah terpasang:
 ```ts
 // src/lib/integration/adapter.ts
 import { headers } from "next/headers";
+import { KOP_UKURAN_DEFAULT } from "@/lib/kop";
 
 type SessionUser = { id: string; name: string; nip?: string; email?: string; school_id: string; role: "guru" | "kepsek" | "admin" };
 
@@ -182,6 +183,7 @@ export async function getSchoolConfig(): Promise<SchoolConfigData> {
     logoDataUrl: await keDataUrl(s.logo_path), // WAJIB data URL PNG/JPG: dipakai docx & pratinjau
     logoKananUrl: null,
     kepalaSekolah: s.kepala_nama, nipKepala: s.kepala_nip ?? "", kertasDefault: "A4",
+    ...KOP_UKURAN_DEFAULT, // ukuran huruf kop (pt): 12 / 16 / 10 / 9; atau ambil dari pengaturan aplikasi utama
   };
 }
 ```

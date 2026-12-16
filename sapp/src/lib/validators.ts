@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { JENIS_DOKUMEN } from "@/lib/types";
 import { isKelasValid, tahunPelajaranBerjalan } from "@/lib/kurikulum/fase";
+import { KOP_UKURAN_MAX, KOP_UKURAN_MIN } from "@/lib/kop";
 
 const t = (max: number) => z.string().trim().max(max);
 
@@ -56,6 +57,8 @@ export const RegenerateSchema = z.object({
   babNo: z.coerce.number().int().optional(),
 });
 
+const ukuranKop = z.coerce.number().int().min(KOP_UKURAN_MIN, `Ukuran huruf kop minimal ${KOP_UKURAN_MIN} pt`).max(KOP_UKURAN_MAX, `Ukuran huruf kop maksimal ${KOP_UKURAN_MAX} pt`).optional();
+
 export const SekolahSchema = z.object({
   namaSekolah: t(191).optional(),
   npsn: t(32).optional(),
@@ -72,6 +75,10 @@ export const SekolahSchema = z.object({
   kepalaSekolah: t(191).optional(),
   nipKepala: t(64).optional(),
   kertasDefault: z.enum(["A4", "F4"]).optional(),
+  kopUkuranInstansi: ukuranKop,
+  kopUkuranSekolah: ukuranKop,
+  kopUkuranAlamat: ukuranKop,
+  kopUkuranKontak: ukuranKop,
 });
 
 export const GuruSchema = z.object({

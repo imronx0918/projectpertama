@@ -8,11 +8,18 @@ import type { SchoolConfigData } from "@/lib/integration/types";
 import { romawi } from "@/lib/kurikulum/fase";
 import { labelKerangkaProfil } from "@/lib/kurikulum/profil";
 import { L, T, useEdit } from "./edit";
+import { KOP_UKURAN_DEFAULT, ptKePx } from "@/lib/kop";
 
 const HURUF = ["A", "B", "C", "D", "E"];
 
 /* ───────────── Kop, identitas, pengesahan ───────────── */
 export function Kop({ s }: { s: SchoolConfigData }) {
+  const px = {
+    instansi: ptKePx(s.kopUkuranInstansi ?? KOP_UKURAN_DEFAULT.kopUkuranInstansi),
+    sekolah: ptKePx(s.kopUkuranSekolah ?? KOP_UKURAN_DEFAULT.kopUkuranSekolah),
+    alamat: ptKePx(s.kopUkuranAlamat ?? KOP_UKURAN_DEFAULT.kopUkuranAlamat),
+    kontak: ptKePx(s.kopUkuranKontak ?? KOP_UKURAN_DEFAULT.kopUkuranKontak),
+  };
   return (
     <div className="mb-4 border-b-[3px] border-double border-ink pb-2">
       <div className="flex items-center gap-3">
@@ -20,13 +27,13 @@ export function Kop({ s }: { s: SchoolConfigData }) {
           {s.logoDataUrl ? <img src={s.logoDataUrl} alt="Logo sekolah" className="max-h-[72px] max-w-[72px] object-contain" /> : null}
         </div>
         <div className="flex-1 text-center leading-tight">
-          {s.instansiInduk1 && <p className="text-[13px] font-bold uppercase">{s.instansiInduk1}</p>}
-          {s.instansiInduk2 && <p className="text-[13px] font-bold uppercase">{s.instansiInduk2}</p>}
-          <p className="text-[19px] font-bold uppercase">{s.namaSekolah || "Nama Sekolah"}</p>
-          {s.npsn && <p className="text-[12px]">NPSN: {s.npsn}</p>}
-          <p className="text-[12px]">{[s.alamat, s.kota].filter(Boolean).join(", ")}</p>
+          {s.instansiInduk1 && <p className="font-bold uppercase" style={{ fontSize: px.instansi }}>{s.instansiInduk1}</p>}
+          {s.instansiInduk2 && <p className="font-bold uppercase" style={{ fontSize: px.instansi }}>{s.instansiInduk2}</p>}
+          <p className="font-bold uppercase" style={{ fontSize: px.sekolah }}>{s.namaSekolah || "Nama Sekolah"}</p>
+          {s.npsn && <p style={{ fontSize: px.alamat }}>NPSN: {s.npsn}</p>}
+          <p style={{ fontSize: px.alamat }}>{[s.alamat, s.kota].filter(Boolean).join(", ")}</p>
           {(s.telepon || s.email || s.website) && (
-            <p className="text-[11px]">{[s.telepon && `Telp. ${s.telepon}`, s.email && `Email: ${s.email}`, s.website].filter(Boolean).join(" · ")}</p>
+            <p style={{ fontSize: px.kontak }}>{[s.telepon && `Telp. ${s.telepon}`, s.email && `Email: ${s.email}`, s.website].filter(Boolean).join(" · ")}</p>
           )}
         </div>
         <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center">

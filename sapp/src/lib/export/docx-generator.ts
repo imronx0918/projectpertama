@@ -15,6 +15,7 @@ import { LABEL_DOKUMEN } from "@/lib/types";
 import { getSchoolConfig, type SchoolConfigData } from "@/lib/integration/adapter";
 import { romawi } from "@/lib/kurikulum/fase";
 import { labelKerangkaProfil } from "@/lib/kurikulum/profil";
+import { KOP_UKURAN_DEFAULT, type KopUkuranKey } from "@/lib/kop";
 
 export type JenisEkspor = JenisDokumen | "paket";
 
@@ -144,16 +145,17 @@ function imageFromDataUrl(dataUrl: string | null, size = 70): ImageRun | null {
 
 function kop(c: Ctx): (Paragraph | Table)[] {
   const s = c.s;
+  const hp = (k: KopUkuranKey) => (s[k] ?? KOP_UKURAN_DEFAULT[k]) * 2; // pt → half-point
   const kiri = imageFromDataUrl(s.logoDataUrl);
   const kanan = imageFromDataUrl(s.logoKananUrl);
   const tengah: Paragraph[] = [
-    ...(s.instansiInduk1 ? [para([run(s.instansiInduk1, { bold: true, size: 24, allCaps: true })], { align: "center", after: 0 })] : []),
-    ...(s.instansiInduk2 ? [para([run(s.instansiInduk2, { bold: true, size: 24, allCaps: true })], { align: "center", after: 0 })] : []),
-    para([run(s.namaSekolah || "NAMA SEKOLAH", { bold: true, size: 32, allCaps: true })], { align: "center", after: 0 }),
-    ...(s.npsn ? [para([run(`NPSN: ${s.npsn}`, { size: 20 })], { align: "center", after: 0 })] : []),
-    para([run([s.alamat, s.kota].filter(Boolean).join(", "), { size: 20 })], { align: "center", after: 0 }),
+    ...(s.instansiInduk1 ? [para([run(s.instansiInduk1, { bold: true, size: hp("kopUkuranInstansi"), allCaps: true })], { align: "center", after: 0 })] : []),
+    ...(s.instansiInduk2 ? [para([run(s.instansiInduk2, { bold: true, size: hp("kopUkuranInstansi"), allCaps: true })], { align: "center", after: 0 })] : []),
+    para([run(s.namaSekolah || "NAMA SEKOLAH", { bold: true, size: hp("kopUkuranSekolah"), allCaps: true })], { align: "center", after: 0 }),
+    ...(s.npsn ? [para([run(`NPSN: ${s.npsn}`, { size: hp("kopUkuranAlamat") })], { align: "center", after: 0 })] : []),
+    para([run([s.alamat, s.kota].filter(Boolean).join(", "), { size: hp("kopUkuranAlamat") })], { align: "center", after: 0 }),
     ...(s.telepon || s.email || s.website
-      ? [para([run([s.telepon && `Telp. ${s.telepon}`, s.email && `Email: ${s.email}`, s.website].filter(Boolean).join(" · "), { size: 18 })], { align: "center", after: 0 })]
+      ? [para([run([s.telepon && `Telp. ${s.telepon}`, s.email && `Email: ${s.email}`, s.website].filter(Boolean).join(" · "), { size: hp("kopUkuranKontak") })], { align: "center", after: 0 })]
       : []),
   ];
   const imgCell = (img: ImageRun | null) =>

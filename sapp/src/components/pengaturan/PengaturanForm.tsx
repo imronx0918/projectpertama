@@ -1,10 +1,11 @@
 "use client";
 import { withBase } from "@/lib/base-path";
 import { useState } from "react";
-import { Check, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Check, ImagePlus, Loader2, Minus, Plus, RotateCcw, Trash2 } from "lucide-react";
 import type { SchoolConfigData } from "@/lib/integration/types";
 import type { JenisNomor } from "@/lib/types";
 import { Kop } from "@/components/docs/views";
+import { KOP_UKURAN_DEFAULT, KOP_UKURAN_MAX, KOP_UKURAN_MIN, klemUkuranKop, type KopUkuranKey } from "@/lib/kop";
 
 type Field = { k: keyof SchoolConfigData; label: string; ph?: string; span?: string; hint?: string };
 const FIELDS: Field[] = [
@@ -19,6 +20,13 @@ const FIELDS: Field[] = [
   { k: "website", label: "Website", ph: "www.sekolah.sch.id", span: "sm:col-span-4" },
   { k: "kepalaSekolah", label: "Nama kepala sekolah (beserta gelar)", ph: "Dr. Nama Kepala, M.Pd.", span: "sm:col-span-8" },
   { k: "nipKepala", label: "NIP kepala sekolah", ph: "1970…", span: "sm:col-span-4" },
+];
+
+const UKURAN_KOP: { k: KopUkuranKey; label: string }[] = [
+  { k: "kopUkuranInstansi", label: "Instansi induk" },
+  { k: "kopUkuranSekolah", label: "Nama sekolah" },
+  { k: "kopUkuranAlamat", label: "NPSN & alamat" },
+  { k: "kopUkuranKontak", label: "Telepon & email" },
 ];
 
 function readImage(file: File): Promise<string> {
@@ -114,6 +122,42 @@ export function PengaturanForm({ sekolah, guru }: { sekolah: SchoolConfigData; g
               {(["A4", "F4"] as const).map((k) => <button key={k} type="button" aria-pressed={s.kertasDefault === k} onClick={() => upd("kertasDefault", k)}>{k === "F4" ? "F4 (21,5 × 33 cm)" : "A4"}</button>)}
             </div>
           </div>
+        </section>
+        <section className="card grid gap-4 p-5 sm:grid-cols-12 sm:p-6" aria-labelledby="judul-ukuran-kop">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-12">
+            <h2 id="judul-ukuran-kop" className="font-display text-xl font-semibold">Ukuran huruf kop</h2>
+            <button type="button" className="btn-ghost px-2 text-sm" onClick={() => setS((x) => ({ ...x, ...KOP_UKURAN_DEFAULT }))}>
+              <RotateCcw className="h-4 w-4" /> Kembalikan bawaan
+            </button>
+          </div>
+          {UKURAN_KOP.map(({ k, label }) => (
+            <div key={k} className="sm:col-span-6">
+              <label className="label" htmlFor={k}>{label}</label>
+              <div className="flex items-center gap-1.5">
+                <button type="button" className="btn-secondary px-2.5" aria-label={`Perkecil huruf ${label}`} disabled={s[k] <= KOP_UKURAN_MIN} onClick={() => upd(k, klemUkuranKop(s[k] - 1))}>
+                  <Minus className="h-4 w-4" />
+                </button>
+                <input
+                  id={k}
+                  type="number"
+                  inputMode="numeric"
+                  min={KOP_UKURAN_MIN}
+                  max={KOP_UKURAN_MAX}
+                  className="input w-16 px-1 text-center tabular-nums"
+                  value={s[k]}
+                  onChange={(e) => { const n = parseInt(e.target.value, 10); if (!Number.isNaN(n)) upd(k, n); }}
+                  onBlur={() => upd(k, klemUkuranKop(s[k]))}
+                />
+                <button type="button" className="btn-secondary px-2.5" aria-label={`Perbesar huruf ${label}`} disabled={s[k] >= KOP_UKURAN_MAX} onClick={() => upd(k, klemUkuranKop(s[k] + 1))}>
+                  <Plus className="h-4 w-4" />
+                </button>
+                <span className="text-sm text-muted">pt</span>
+              </div>
+            </div>
+          ))}
+          <p className="hint sm:col-span-12">
+            Dalam satuan pt seperti di Word ({KOP_UKURAN_MIN}–{KOP_UKURAN_MAX}). Berlaku untuk pratinjau, Cetak PDF, dan file .docx. Bawaan: {KOP_UKURAN_DEFAULT.kopUkuranInstansi} / {KOP_UKURAN_DEFAULT.kopUkuranSekolah} / {KOP_UKURAN_DEFAULT.kopUkuranAlamat} / {KOP_UKURAN_DEFAULT.kopUkuranKontak} pt.
+          </p>
         </section>
         <section className="card grid gap-4 p-5 sm:grid-cols-12 sm:p-6">
           <h2 className="font-display text-xl font-semibold sm:col-span-12">Profil guru (lokal)</h2>

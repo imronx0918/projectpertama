@@ -10,6 +10,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import type { JenisNomor, UkuranKertas } from "@/lib/types";
+import { KOP_UKURAN_DEFAULT } from "@/lib/kop";
 import type { ExternalSyncPayload, SchoolConfigData, TeacherIdentity } from "./types";
 
 export type { ExternalSyncPayload, SchoolConfigData, TeacherIdentity };
@@ -30,6 +31,7 @@ const KOSONG: SchoolConfigData = {
   kepalaSekolah: "",
   nipKepala: "",
   kertasDefault: "A4",
+  ...KOP_UKURAN_DEFAULT,
 };
 
 /* ───────────── Guru ───────────── */
@@ -82,6 +84,10 @@ export async function getSchoolConfig(_req?: Request): Promise<SchoolConfigData>
     kepalaSekolah: s.kepalaSekolah,
     nipKepala: s.nipKepala,
     kertasDefault: (s.kertasDefault as UkuranKertas) === "F4" ? "F4" : "A4",
+    kopUkuranInstansi: s.kopUkuranInstansi,
+    kopUkuranSekolah: s.kopUkuranSekolah,
+    kopUkuranAlamat: s.kopUkuranAlamat,
+    kopUkuranKontak: s.kopUkuranKontak,
   };
 }
 
