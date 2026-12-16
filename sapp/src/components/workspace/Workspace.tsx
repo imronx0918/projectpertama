@@ -37,6 +37,17 @@ export function Workspace({ initial, sekolah, engine }: { initial: PerangkatReco
     if (h && (JENIS_DOKUMEN as readonly string[]).includes(h)) setTab(h);
   }, []);
 
+  // Cegah suntingan hilang bila tab ditutup/dimuat ulang sebelum PATCH (debounce 700 ms) selesai.
+  useEffect(() => {
+    if (save !== "saving") return;
+    const h = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [save]);
+
   const persist = useCallback(
     (jenis: JenisDokumen) => {
       clearTimeout(timers.current[jenis]);

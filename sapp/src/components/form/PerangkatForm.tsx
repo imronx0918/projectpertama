@@ -150,7 +150,7 @@ export function PerangkatForm({
       const q = new URLSearchParams({ jenjang, kelas: String(kelas), mapel, semester, konsentrasi });
       const r = await api<{ sumber: string; judulBuku: string; daftarIsi: string }>(withBase(`/api/v1/daftar-isi/otomatis?${q}`));
       setDaftarIsi(r.daftarIsi);
-      if (r.judulBuku && !judulBuku) setJudulBuku(r.judulBuku);
+      // Judul katalog bukan buku sungguhan → jangan diisikan ke Judul Buku (masuk Daftar Pustaka).
       setOtoInfo(r.sumber === "katalog" ? "Diisi dari katalog referensi umum — silakan sesuaikan dengan buku Anda." : "Katalog belum tersedia untuk kombinasi ini — daftar isi disusun dari elemen CP.");
     } catch (e) {
       setOtoInfo((e as Error).message);
