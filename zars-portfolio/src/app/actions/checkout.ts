@@ -7,7 +7,7 @@ import { buildOrderItems, parseCartKey } from "@/lib/order-utils";
 import { getCustomer } from "@/lib/customer";
 import { buyerSchema, createOrderRecord, orderUrlOf, startPayment } from "@/lib/place-order";
 import { prisma } from "@/lib/prisma";
-import { ipaymuEnabled } from "@/lib/ipaymu";
+import { onlinePayEnabled } from "@/lib/gateway";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 const schema = buyerSchema.extend({ keys: z.array(z.string().max(48)).min(1).max(30) });
@@ -31,8 +31,8 @@ export async function checkout(input: { keys: string[]; name: string; email: str
     return { ok: false, message: t.invalid, errors };
   }
   const { keys, name, email, whatsapp } = parsed.data;
-  // Tanpa kunci iPaymu: pesanan transfer manual, dikonfirmasi admin.
-  const manual = !ipaymuEnabled();
+  // Tanpa kunci DOKU/iPaymu: pesanan transfer manual, dikonfirmasi admin.
+  const manual = !onlinePayEnabled();
 
   const products = await prisma.product.findMany({ where: { id: { in: keys.map((k) => parseCartKey(k).productId) } } });
   const { items, dropped } = buildOrderItems(keys, products);

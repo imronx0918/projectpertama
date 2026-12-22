@@ -12,7 +12,7 @@ import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/locale";
 import { verifyOrderAccess } from "@/lib/orders";
 import { getCustomer } from "@/lib/customer";
-import { ipaymuEnabled } from "@/lib/ipaymu";
+import { onlinePayEnabled } from "@/lib/gateway";
 import { buyerSchema, orderUrlOf, startPayment } from "@/lib/place-order";
 
 let lastSweep = 0;
@@ -55,7 +55,7 @@ export async function checkoutInvitation(input: { id: string; token: string; tie
     for (const i of parsed.error.issues) errors[String(i.path[0])] ??= (t as Record<string, string>)[i.message] ?? i.message;
     return { ok: false, message: t.invalid, errors };
   }
-  const manual = !ipaymuEnabled();
+  const manual = !onlinePayEnabled();
   if (!isTier(input.tier)) return { ok: false, message: "Pilih paket." };
   const addonIds = Array.isArray(input.addonIds) ? input.addonIds.filter((a): a is string => typeof a === "string").slice(0, 20) : [];
   const r = await createInvitationOrder({ id: input.id, token: input.token, tier: input.tier, addonIds, buyer: parsed.data, lang, manual, customerId: (await getCustomer())?.id });

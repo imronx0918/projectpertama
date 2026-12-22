@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "FAQ", description: "Pertanyaan yang 
 const QA: { q: string; a: ReactNode }[] = [
   { q: "Apa saja yang dijual di zars.my.id?", a: "Undangan pernikahan digital, jasa pembuatan website (termasuk website sekolah dan lembaga), desain, jasa pengetikan dan editing dokumen, template editing, serta produk digital." },
   { q: "Bagaimana cara memesan?", a: <>Pilih produk di <Link href="/shop">Toko</Link>, masukkan ke keranjang, isi nama, email, dan nomor WhatsApp, lalu lakukan pembayaran. Setelah memesan Anda mendapat kode pesanan untuk memantau status.</> },
-  { q: "Metode pembayaran apa yang tersedia?", a: "Pembayaran online diproses oleh iPaymu: QRIS, Virtual Account bank, e-wallet, dan gerai ritel. Metode yang aktif ditampilkan di halaman pembayaran. Semua harga dalam Rupiah." },
+  { q: "Metode pembayaran apa yang tersedia?", a: "Pembayaran online diproses oleh penyedia pembayaran resmi, antara lain lewat QRIS dan Virtual Account bank. Metode yang aktif ditampilkan di halaman pembayaran. Semua harga dalam Rupiah." },
   { q: "Kapan pesanan saya diproses?", a: "Setelah pembayaran diterima. Untuk jasa, pengerjaan dimulai setelah pembayaran dan brief (teks, foto, logo, kebutuhan) lengkap. Estimasi waktu di halaman produk dihitung dalam hari kerja sejak brief lengkap." },
   { q: "Bagaimana cara mengecek status pesanan?", a: "Buka tautan pesanan yang dikirim setelah memesan, atau masuk dengan akun Google lalu buka menu Akun untuk melihat semua pesanan Anda." },
   { q: "Apakah undangan digital bisa dicoba dulu?", a: "Bisa. Undangan dapat diisi dan dipratinjau gratis. Draf yang tidak dibayar dihapus otomatis setelah 14 hari." },

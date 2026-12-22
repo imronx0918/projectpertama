@@ -1,8 +1,10 @@
 import { Receipt } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { dokuProduction } from "@/lib/doku";
+import { activeGateway, GATEWAY_LABEL } from "@/lib/gateway";
 import { formatRupiah } from "@/lib/i18n";
-import { ipaymuEnabled, isProduction } from "@/lib/ipaymu";
+import { isProduction } from "@/lib/ipaymu";
 import { STATUS_CLS, STATUS_LABEL } from "@/lib/order-status";
 import { prisma } from "@/lib/prisma";
 import { cn, formatDateID } from "@/lib/utils";
@@ -18,7 +20,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, take: 200, include: { items: { select: { type: true, workStatus: true, addons: true } } } }),
     prisma.order.aggregate({ where: { status: "PAID" }, _sum: { total: true }, _count: true }),
   ]);
-  const keyOk = ipaymuEnabled();
+  const gateway = activeGateway();
+  const live = gateway === "DOKU" ? dokuProduction() : isProduction();
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://zars.my.id").replace(/\/$/, "");
 
   return (
@@ -27,16 +30,16 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
       <section className="admin-card mb-4 grid gap-3 p-4 text-sm sm:grid-cols-3">
         <div>
-          <p className="text-xs text-slate-500">Mode iPaymu</p>
-          <p className="font-medium">{isProduction() ? "Production (uang sungguhan)" : "Sandbox (uji coba)"}</p>
+          <p className="text-xs text-slate-500">Mode pembayaran</p>
+          <p className="font-medium">{!gateway ? "Transfer manual" : live ? "Production (uang sungguhan)" : "Sandbox (uji coba)"}</p>
         </div>
         <div>
-          <p className="text-xs text-slate-500">Kunci API</p>
-          <p className={cn("font-medium", keyOk ? "text-emerald-700" : "text-red-600")}>{keyOk ? "Terpasang" : "Belum diisi di .env — checkout pakai transfer manual"}</p>
+          <p className="text-xs text-slate-500">Penyedia</p>
+          <p className={cn("font-medium", gateway ? "text-emerald-700" : "text-red-600")}>{gateway ? GATEWAY_LABEL[gateway] : "Belum diisi di .env — checkout pakai transfer manual"}</p>
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-slate-500">URL Callback (isi di dasbor iPaymu)</p>
-          <p className="truncate font-mono text-xs">{site}/api/ipaymu/notify</p>
+          <p className="text-xs text-slate-500">URL pemberitahuan (isi di dasbor {gateway === "IPAYMU" ? "iPaymu" : "DOKU"})</p>
+          <p className="truncate font-mono text-xs">{site}/api/{gateway === "IPAYMU" ? "ipaymu" : "doku"}/notify</p>
         </div>
       </section>
 

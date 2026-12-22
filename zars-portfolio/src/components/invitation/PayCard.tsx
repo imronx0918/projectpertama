@@ -110,7 +110,7 @@ export function PayCard({ id, token, prices, addons, defaultTier, pendingUrl, ma
       <button type="submit" disabled={pending} className="admin-btn-primary w-full">
         {pending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {manual ? "Buat pesanan" : "Bayar sekarang"}
       </button>
-      <p className="text-xs text-slate-500">{manual ? "Pembayaran via transfer bank; instruksi & tombol kirim rincian ke WhatsApp admin muncul setelah pesanan dibuat." : "Pembayaran aman diproses iPaymu (QRIS, VA bank, e-wallet)."}{" "}
+      <p className="text-xs text-slate-500">{manual ? "Pembayaran via transfer bank; instruksi & tombol kirim rincian ke WhatsApp admin muncul setelah pesanan dibuat." : "Pembayaran aman diproses penyedia pembayaran resmi (QRIS, VA bank, dan lainnya)."}{" "}
         Dengan memesan, Anda menyetujui{" "}
         <a href="/syarat-ketentuan" target="_blank" className="underline">
           Syarat & Ketentuan

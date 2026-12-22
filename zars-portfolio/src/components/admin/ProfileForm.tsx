@@ -121,7 +121,7 @@ export function ProfileForm({ profile }: { profile: ProfileDTO }) {
             defaultId={profile.paymentInfo}
             defaultEn={profile.paymentInfoEn}
             errors={e}
-            hint="Bank, nomor rekening, atas nama. Tampil di halaman pesanan selama iPaymu belum aktif."
+            hint="Bank, nomor rekening, atas nama. Tampil di halaman pesanan selama pembayaran online belum aktif."
           />
         </section>
 

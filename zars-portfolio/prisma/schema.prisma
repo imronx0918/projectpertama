@@ -175,16 +175,16 @@ model Product {
 
 model Order {
   id            String      @id @default(cuid())
-  code          String      @unique // ZRS-YYMMDD-XXXX = referenceId iPaymu
+  code          String      @unique // ZRS-YYMMDD-XXXX = nomor pesanan di DOKU/iPaymu
   total         Int
   buyerName     String
   buyerEmail    String
   buyerWhatsapp String
   lang          String      @default("id")
   status        String      @default("PENDING") // PENDING | PAID | EXPIRED | FAILED
-  paymentMethod String      @default("IPAYMU") // IPAYMU | MANUAL (transfer, dikonfirmasi admin)
-  paymentUrl     String? // halaman bayar iPaymu (lanjutkan bayar)
-  paymentSession String? // SessionID iPaymu; transaksi harus cocok sebelum dianggap lunas
+  paymentMethod String      @default("IPAYMU") // DOKU | IPAYMU | MANUAL (transfer, dikonfirmasi admin)
+  paymentUrl     String? // halaman bayar penyedia (lanjutkan bayar)
+  paymentSession String? // token DOKU / SessionID iPaymu; untuk iPaymu transaksi harus cocok sebelum dianggap lunas
   gatewayTrxId   String? // trx_id iPaymu (dari callback / URL kembali, sudah diverifikasi)
   paymentType   String?
   paidAt        DateTime?

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { MarkPaidForm } from "@/components/admin/MarkPaidForm";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { WorkStatusForm } from "@/components/admin/WorkStatusForm";
+import { GATEWAY_LABEL } from "@/lib/gateway";
 import { formatRupiah } from "@/lib/i18n";
 import { parseJsonList } from "@/lib/json-list";
 import { STATUS_CLS, STATUS_LABEL, WORK_LABEL } from "@/lib/order-status";
@@ -84,7 +85,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               <span className="text-lg font-bold">{formatRupiah(order.total)}</span>
             </div>
             <p className="text-xs text-slate-500">
-              Cara bayar: {order.paymentMethod === "MANUAL" ? "Transfer manual" : "iPaymu"}
+              Cara bayar: {GATEWAY_LABEL[order.paymentMethod] ?? order.paymentMethod}
               {order.paymentType && ` · ${order.paymentType}`}
             </p>
             <hr className="border-slate-100" />

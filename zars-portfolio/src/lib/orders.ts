@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { checkTransaction, mapIpaymuStatus, type IpaymuTransaction } from "./ipaymu";
+import { checkDoku, mapDokuStatus, type DokuStatus } from "./doku";
+import { checkTransaction, mapIpaymuStatus, type IpaymuTransaction, type OrderStatus } from "./ipaymu";
 import { formatRupiah } from "./i18n";
 import { adminUrl, notifyAdmin } from "./telegram";
 import { prisma } from "./prisma";
@@ -12,8 +13,8 @@ export class NotifyError extends Error {
 
 export const newAccessToken = () => randomBytes(32).toString("hex");
 
-type Deps = { check: (transactionId: string) => Promise<IpaymuTransaction> };
-const defaultDeps: Deps = { check: checkTransaction };
+type Deps = { check: (transactionId: string) => Promise<IpaymuTransaction>; checkDoku?: (code: string) => Promise<DokuStatus | null> };
+const defaultDeps: Deps = { check: checkTransaction, checkDoku };
 const trxIdOf = (v: unknown) => (typeof v === "string" || typeof v === "number") && /^\d{1,20}$/.test(String(v)) ? String(v) : null;
 
 /**
@@ -30,11 +31,22 @@ export async function applyNotification(payload: Record<string, unknown>, deps: 
   return pullStatus(order, trxId, deps.check);
 }
 
-/** Tombol "Cek status" / kembali dari iPaymu. `trxId` dari URL kembali hanya dipakai bila belum ada; tetap diverifikasi. */
+/** Pemberitahuan DOKU: hanya nomor pesanan yang dipakai, sisanya diambil ulang dari Check Status. */
+export async function applyDokuNotification(payload: unknown, deps: Deps = defaultDeps): Promise<"ok" | "ignored"> {
+  const code = (payload as { order?: { invoice_number?: unknown } } | null)?.order?.invoice_number;
+  if (typeof code !== "string" || !code) throw new NotifyError(400, "order.invoice_number tidak ada");
+  const order = await prisma.order.findUnique({ where: { code } });
+  if (!order || order.paymentMethod !== "DOKU") return "ignored";
+  if (order.status === "PAID") return "ok";
+  return pullDoku(order, deps.checkDoku ?? checkDoku);
+}
+
+/** Tombol "Cek status" / kembali dari halaman bayar. `trxId` dari URL kembali hanya dipakai bila belum ada; tetap diverifikasi. */
 export async function syncOrderStatus(code: string, trxId?: string | null, deps: Deps = defaultDeps): Promise<"ok" | "ignored"> {
   const order = await prisma.order.findUnique({ where: { code } });
   if (!order) return "ignored";
   if (order.status === "PAID") return "ok";
+  if (order.paymentMethod === "DOKU") return pullDoku(order, deps.checkDoku ?? checkDoku);
   const id = order.gatewayTrxId ?? trxIdOf(trxId);
   if (!id) return "ignored";
   return pullStatus(order, id, deps.check);
@@ -42,22 +54,32 @@ export async function syncOrderStatus(code: string, trxId?: string | null, deps:
 
 type PullOrder = { id: string; code: string; total: number; paymentType: string | null; paymentSession: string | null };
 
+async function pullDoku(order: PullOrder, check: NonNullable<Deps["checkDoku"]>) {
+  const d = await check(order.code);
+  if (!d || d.order?.invoice_number !== order.code) return "ignored";
+  return settle(order, "DOKU", mapDokuStatus(d), Number(d.order.amount), d.channel?.id);
+}
+
 async function pullStatus(order: PullOrder, trxId: string, check: Deps["check"]) {
   const d = await check(trxId);
   // Transaksi lain (milik pesanan lain / pihak lain) tidak boleh melunasi pesanan ini.
   if (!order.paymentSession || String(d.SessionId ?? "").toLowerCase() !== order.paymentSession.toLowerCase()) return "ignored";
-  const status = mapIpaymuStatus(Number(d.Status));
-  if (Math.round(Number(d.Amount)) !== order.total) {
-    if (status === "PAID") void notifyAdmin(`⚠️ iPaymu ${order.code}: nominal ${d.Amount} ≠ ${formatRupiah(order.total)}, tidak ditandai lunas — cek manual.\n${adminUrl("/orders")}`);
+  return settle(order, "iPaymu", mapIpaymuStatus(Number(d.Status)), Number(d.Amount), d.TypeDesc, trxId);
+}
+
+/** Terapkan status yang sudah diverifikasi ke gerbang; nominal harus sama persis. */
+async function settle(order: PullOrder, via: string, status: OrderStatus, amount: number, type?: string, trxId?: string) {
+  if (Math.round(amount) !== order.total) {
+    if (status === "PAID") void notifyAdmin(`⚠️ ${via} ${order.code}: nominal ${amount} ≠ ${formatRupiah(order.total)}, tidak ditandai lunas — cek manual.\n${adminUrl("/orders")}`);
     return "ignored";
   }
 
   // where status != PAID: dua callback bersamaan tak bisa menimpa paidAt.
   const { count } = await prisma.order.updateMany({
     where: { id: order.id, status: { not: "PAID" } },
-    data: { status, gatewayTrxId: trxId, paymentType: d.TypeDesc ?? order.paymentType, ...(status === "PAID" ? { paidAt: new Date() } : {}) },
+    data: { status, ...(trxId ? { gatewayTrxId: trxId } : {}), paymentType: type ?? order.paymentType, ...(status === "PAID" ? { paidAt: new Date() } : {}) },
   });
-  if (count && status === "PAID") void notifyAdmin(`✅ Lunas via iPaymu: ${order.code} (${formatRupiah(order.total)}, ${d.TypeDesc ?? "-"})\n${adminUrl("/orders")}`);
+  if (count && status === "PAID") void notifyAdmin(`✅ Lunas via ${via}: ${order.code} (${formatRupiah(order.total)}, ${type ?? "-"})\n${adminUrl("/orders")}`);
   return "ok" as const;
 }
 

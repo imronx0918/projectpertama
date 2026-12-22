@@ -6,7 +6,7 @@ import { useEffect, useTransition } from "react";
 import { refreshOrder } from "@/app/actions/order";
 import type { Dict } from "@/lib/i18n";
 
-/** Pesanan PENDING: lanjutkan bayar (halaman iPaymu) & cek status. Saat kembali dari iPaymu, status dicek otomatis sekali. */
+/** Pesanan PENDING: lanjutkan bayar (halaman penyedia) & cek status. Saat kembali dari sana, status dicek otomatis sekali. */
 export function OrderActions({ code, token, paymentUrl, trxId, t }: { code: string; token: string; paymentUrl: string | null; trxId: string | null; t: Dict["order"] }) {
   const router = useRouter();
   const [pending, start] = useTransition();

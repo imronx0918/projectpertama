@@ -47,7 +47,7 @@ export function CartView({ products, lang, manual }: { products: ProductDTO[]; l
       }
       cart.clear();
       if (r.manual) return router.push(r.orderUrl);
-      window.location.href = r.paymentUrl; // halaman bayar iPaymu; kembali ke halaman pesanan setelahnya
+      window.location.href = r.paymentUrl; // halaman bayar penyedia; kembali ke halaman pesanan setelahnya
     } catch {
       toast.error(dict[lang].common.error);
     } finally {

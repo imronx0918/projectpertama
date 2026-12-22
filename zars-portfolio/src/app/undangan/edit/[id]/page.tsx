@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ipaymuEnabled } from "@/lib/ipaymu";
+import { onlinePayEnabled } from "@/lib/gateway";
 import Link from "next/link";
 import { Editor } from "@/components/invitation/Editor";
 import { PayCard } from "@/components/invitation/PayCard";
@@ -56,7 +56,7 @@ export default async function EditInvitationPage({ params, searchParams }: Props
           addons={addons}
           defaultTier={isTier(paket) && prices[paket] != null ? paket : prices.STANDAR != null ? "STANDAR" : "HEMAT"}
           pendingUrl={pendingItem ? orderUrlOf(pendingItem.order) : null}
-          manual={!ipaymuEnabled()}
+          manual={!onlinePayEnabled()}
         />
       );
     }
