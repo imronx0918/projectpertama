@@ -7,6 +7,7 @@ const DOMAINS: Record<string, string> = {
   "cendekia-modern": "smkcendekia.sch.id",
   "al-mizan-terpadu": "almizan.sch.id",
   "adiluhung-prestise": "adiluhung.sch.id",
+  "cakrawala-falak": "darulfalak.sch.id",
 };
 
 /** Bilah teks tiruan. */
@@ -26,7 +27,7 @@ export function TemplateMockup({ slug, className }: { slug: string; className?: 
           <Lock size={8} className="shrink-0 text-emerald-400" /> {DOMAINS[slug] ?? "sekolah.sch.id"}
         </span>
       </div>
-      <div className="aspect-[16/10]">{slug === "cendekia-modern" ? <Cendekia /> : slug === "al-mizan-terpadu" ? <AlMizan /> : slug === "adiluhung-prestise" ? <Adiluhung /> : <Nusantara />}</div>
+      <div className="aspect-[16/10]">{slug === "cendekia-modern" ? <Cendekia /> : slug === "al-mizan-terpadu" ? <AlMizan /> : slug === "adiluhung-prestise" ? <Adiluhung /> : slug === "cakrawala-falak" ? <Falak /> : <Nusantara />}</div>
     </div>
   );
 }
@@ -55,6 +56,37 @@ function Adiluhung() {
       <div className="flex-1 space-y-1.5 px-[4%] pt-[4%]">
         <Bar w="52%" c="#1B1416" h={4} />
         <Bar w="38%" c="#1B1416" h={4} />
+      </div>
+    </div>
+  );
+}
+
+function Falak() {
+  return (
+    <div className="flex h-full flex-col bg-[#0C2229]">
+      <div className="flex h-[12%] items-center justify-between border-b border-white/15 px-[4%]">
+        <span className="font-serif text-[10px] leading-none text-white">Darul Falak</span>
+        <span className="h-2.5 w-9 border border-[#E0A27A]" />
+      </div>
+      <div className="relative flex-1 overflow-hidden">
+        <svg viewBox="-100 -100 200 200" className="absolute -right-[12%] -top-[18%] w-[68%]" fill="none" stroke="#E0A27A">
+          <circle r="96" strokeWidth="1.5" />
+          <circle r="86" strokeDasharray="1 5" strokeWidth="6" />
+          <circle r="72" stroke="#9DB8B8" strokeWidth="0.6" />
+          <circle cy="-24" r="44" strokeWidth="3" />
+          <path d="M-60-60L60 60" strokeWidth="2.5" />
+          <circle r="5" fill="#E0A27A" />
+        </svg>
+        <p className="absolute bottom-[12%] left-[4%] font-serif text-xl leading-[1.05] text-white">
+          Menghafal Kalam,
+          <br />
+          membaca langit
+        </p>
+      </div>
+      <div className="flex h-[20%] items-center gap-[4%] border-t border-white/15 px-[4%]">
+        <span className="h-4 w-4 rounded-full bg-[#F4EDE3]" />
+        <Bar w="32%" c="#F4EDE3" h={4} />
+        <Bar w="22%" c="#4d6a70" h={3} className="ml-auto" />
       </div>
     </div>
   );

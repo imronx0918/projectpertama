@@ -2,7 +2,7 @@
 // Modul murni (tanpa impor server) agar bisa dipakai server, client, seed, dan tes.
 
 /** Slug yang punya halaman demo di src/components/school-demos. Urutan = urutan bawaan. */
-export const SCHOOL_DEMO_SLUGS = ["nusantara-akademika", "cendekia-modern", "al-mizan-terpadu", "adiluhung-prestise"] as const;
+export const SCHOOL_DEMO_SLUGS = ["nusantara-akademika", "cendekia-modern", "al-mizan-terpadu", "adiluhung-prestise", "cakrawala-falak"] as const;
 export type SchoolDemoSlug = (typeof SCHOOL_DEMO_SLUGS)[number];
 export const isSchoolDemoSlug = (v: string): v is SchoolDemoSlug => (SCHOOL_DEMO_SLUGS as readonly string[]).includes(v);
 
@@ -185,5 +185,28 @@ export const starterSchoolTemplates: StarterTemplate[] = [
     highlights: ["Tata letak editorial, bukan template umum", "Mengutamakan foto asli lembaga Anda", "Nyaman dibuka di HP maupun layar lebar"],
     isActive: true,
     sortOrder: 3,
+  },
+  {
+    name: "Cakrawala Falak",
+    slug: "cakrawala-falak",
+    tagline: "Website bernuansa langit malam untuk pesantren tahfidz dan sekolah Islam berbasis sains.",
+    targetAudience: "Pesantren Tahfidz, Boarding School Islam & Sekolah Sains",
+    themeColor: "#E0A27A",
+    oneTimePrice: 6_500_000,
+    annualPrice: 2_500_000,
+    badge: null,
+    features: [
+      "Halaman pembuka dengan ilustrasi astrolab bergerak",
+      "Tanggal hijriah & fase bulan harian (perkiraan hisab)",
+      "Jadwal kegiatan santri dalam lingkaran 24 jam",
+      "Target hafalan 30 juz per kelas",
+      "Profil pengasuh & pengajar",
+      "Rincian biaya yang terbuka",
+      "Formulir pendaftaran santri baru",
+      "Panel admin untuk operator pesantren",
+    ],
+    highlights: ["Ilustrasi khusus, tampil tanpa perlu foto", "Ringan dibuka di HP", "Cocok untuk pesantren tahfidz & sains"],
+    isActive: true,
+    sortOrder: 4,
   },
 ];

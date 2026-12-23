@@ -32,11 +32,11 @@ test("buildSchoolOrderMessage: memuat template, skema, harga, dan data pemesan",
   assert.match(msg, /Sekolah\/Yayasan: SMK Negeri 9 Sukamaju/);
 });
 
-test("data awal: 4 template, slug cocok dengan demo, harga sesuai brief", () => {
+test("data awal: 5 template, slug cocok dengan demo, harga sesuai brief", () => {
   assert.deepEqual(starterSchoolTemplates.map((t) => t.slug), [...SCHOOL_DEMO_SLUGS]);
   assert.deepEqual(
     starterSchoolTemplates.map((t) => [t.oneTimePrice, t.annualPrice, t.badge]),
-    [[1_500_000, 650_000, null], [2_800_000, 1_100_000, "Paling Diminati"], [4_500_000, 1_750_000, "Paket Lengkap Yayasan"], [7_500_000, 2_900_000, "Prestise"]],
+    [[1_500_000, 650_000, null], [2_800_000, 1_100_000, "Paling Diminati"], [4_500_000, 1_750_000, "Paket Lengkap Yayasan"], [7_500_000, 2_900_000, "Prestise"], [6_500_000, 2_500_000, null]],
   );
   assert.ok(isSchoolDemoSlug("al-mizan-terpadu"));
   assert.ok(!isSchoolDemoSlug("tidak-ada"));

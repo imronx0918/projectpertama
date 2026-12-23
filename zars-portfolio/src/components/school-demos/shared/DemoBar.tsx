@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OrderDialog, type OrderRequest } from "@/components/school-web/OrderDialog";
 import { formatRupiahShort, type SchoolTemplateDTO } from "@/lib/school-templates";
-import { cn } from "@/lib/utils";
 
 /** Bar tipis di atas halaman demo: kembali ke katalog, pindah demo, harga ringkas, dan tombol pesan. */
 export function DemoBar({ templates, current, whatsapp }: { templates: SchoolTemplateDTO[]; current: SchoolTemplateDTO; whatsapp: string | null }) {
@@ -28,26 +27,7 @@ export function DemoBar({ templates, current, whatsapp }: { templates: SchoolTem
         </Link>
         <span className="hidden shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-300 sm:inline">Live demo</span>
 
-        {/* Layar lebar: tombol cepat */}
-        <nav aria-label="Pilih demo template" className="mx-auto hidden items-center gap-1 rounded-lg bg-white/5 p-0.5 xl:flex">
-          {templates.map((t) => (
-            <Link
-              key={t.slug}
-              href={`/demo/sekolah/${t.slug}`}
-              aria-current={t.slug === current.slug ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs transition",
-                t.slug === current.slug ? "bg-white text-gray-900 shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white",
-              )}
-            >
-              <span className="h-2 w-2 rounded-full" style={{ background: t.themeColor }} />
-              {t.name}
-            </Link>
-          ))}
-        </nav>
-
-        {/* HP & tablet: dropdown */}
-        <label className="relative min-w-0 flex-1 xl:hidden">
+        <label className="relative mx-auto min-w-0 max-w-sm flex-1">
           <span className="sr-only">Pilih demo template</span>
           <select
             value={current.slug}
