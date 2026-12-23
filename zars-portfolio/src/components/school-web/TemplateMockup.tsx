@@ -1,10 +1,12 @@
 import { Lock } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const DOMAINS: Record<string, string> = {
   "nusantara-akademika": "smpn1harapanbangsa.sch.id",
   "cendekia-modern": "smkcendekia.sch.id",
   "al-mizan-terpadu": "almizan.sch.id",
+  "adiluhung-prestise": "adiluhung.sch.id",
 };
 
 /** Bilah teks tiruan. */
@@ -24,7 +26,36 @@ export function TemplateMockup({ slug, className }: { slug: string; className?: 
           <Lock size={8} className="shrink-0 text-emerald-400" /> {DOMAINS[slug] ?? "sekolah.sch.id"}
         </span>
       </div>
-      <div className="aspect-[16/10]">{slug === "cendekia-modern" ? <Cendekia /> : slug === "al-mizan-terpadu" ? <AlMizan /> : <Nusantara />}</div>
+      <div className="aspect-[16/10]">{slug === "cendekia-modern" ? <Cendekia /> : slug === "al-mizan-terpadu" ? <AlMizan /> : slug === "adiluhung-prestise" ? <Adiluhung /> : <Nusantara />}</div>
+    </div>
+  );
+}
+
+function Adiluhung() {
+  return (
+    <div className="flex h-full flex-col bg-[#E9E8E4]">
+      <div className="flex h-[12%] items-center justify-between px-[4%]">
+        <span className="font-serif text-[11px] leading-none text-[#1B1416]">Adiluhung</span>
+        <span className="h-2.5 w-10 bg-[#5A1226]" />
+      </div>
+      <div className="relative h-[66%]">
+        <Image src="/school-demos/adiluhung/hero.webp" alt="" fill sizes="400px" className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1B0A0F]/90 to-transparent" />
+        <p className="absolute bottom-[9%] left-[4%] font-serif text-2xl leading-[0.95] text-white">
+          Tempat ilmu
+          <br />
+          <em>berdiam</em>
+        </p>
+        <div className="absolute -bottom-[14%] right-[4%] w-[30%] space-y-1.5 bg-[#5A1226] p-[3%]">
+          <Bar w="80%" c="#fff" h={4} />
+          <Bar w="100%" c="#a86a79" h={2} />
+          <Bar w="100%" c="#a86a79" h={2} />
+        </div>
+      </div>
+      <div className="flex-1 space-y-1.5 px-[4%] pt-[4%]">
+        <Bar w="52%" c="#1B1416" h={4} />
+        <Bar w="38%" c="#1B1416" h={4} />
+      </div>
     </div>
   );
 }

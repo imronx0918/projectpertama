@@ -24,7 +24,7 @@ export function SchoolCatalog({ templates, whatsapp }: { templates: SchoolTempla
             <span className="section-label">
               <span className="h-px w-6 bg-accent" /> Pilihan template
             </span>
-            <h2 className="section-title mt-4">Tiga template, dua cara bayar.</h2>
+            <h2 className="section-title mt-4">{templates.length} template, dua cara bayar.</h2>
             <p className="mt-4 text-slate-400">
               Semua template bisa dicoba langsung lewat Live Demo. Pilih skema yang paling pas dengan anggaran sekolah — harga di setiap kartu ikut berubah.
             </p>
@@ -70,7 +70,7 @@ export function SchoolCatalog({ templates, whatsapp }: { templates: SchoolTempla
         </div>
 
         {templates.length ? (
-          <ul className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <ul className={cn("mt-14 grid gap-6 md:grid-cols-2", templates.length !== 4 && "xl:grid-cols-3")}>
             {templates.map((t) => (
               <li key={t.slug}>
                 <TemplateCard template={t} scheme={scheme} onOrder={() => setOrder({ slug: t.slug, scheme })} />

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SCHOOL_DEMOS } from "@/components/school-demos";
 import { DemoBar } from "@/components/school-demos/shared/DemoBar";
-import { getProfile, getSchoolTemplates } from "@/lib/data";
+import { getSession } from "@/lib/auth";
+import { getProfile, getSchoolTemplates, toSchoolTemplateDTO } from "@/lib/data";
+import { prisma } from "@/lib/prisma";
 import { isSchoolDemoSlug } from "@/lib/school-templates";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -10,7 +12,15 @@ type Props = { params: Promise<{ slug: string }> };
 async function load(slug: string) {
   if (!isSchoolDemoSlug(slug)) return null;
   const templates = await getSchoolTemplates();
-  const current = templates.find((t) => t.slug === slug); // template nonaktif → 404
+  let current = templates.find((t) => t.slug === slug);
+  // Template nonaktif (draf) → 404 untuk umum, tetapi admin yang sedang masuk boleh meninjaunya.
+  if (!current && (await getSession())) {
+    const draft = await prisma.schoolTemplate.findUnique({ where: { slug } });
+    if (draft) {
+      current = toSchoolTemplateDTO(draft);
+      templates.push(current);
+    }
+  }
   return current ? { slug, templates, current } : null;
 }
 

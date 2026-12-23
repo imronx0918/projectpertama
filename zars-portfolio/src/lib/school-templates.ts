@@ -2,7 +2,7 @@
 // Modul murni (tanpa impor server) agar bisa dipakai server, client, seed, dan tes.
 
 /** Slug yang punya halaman demo di src/components/school-demos. Urutan = urutan bawaan. */
-export const SCHOOL_DEMO_SLUGS = ["nusantara-akademika", "cendekia-modern", "al-mizan-terpadu"] as const;
+export const SCHOOL_DEMO_SLUGS = ["nusantara-akademika", "cendekia-modern", "al-mizan-terpadu", "adiluhung-prestise"] as const;
 export type SchoolDemoSlug = (typeof SCHOOL_DEMO_SLUGS)[number];
 export const isSchoolDemoSlug = (v: string): v is SchoolDemoSlug => (SCHOOL_DEMO_SLUGS as readonly string[]).includes(v);
 
@@ -94,7 +94,7 @@ export function buildSchoolOrderMessage(o: SchoolOrderInput) {
 
 type StarterTemplate = Omit<SchoolTemplateDTO, "id"> & { isActive: boolean };
 
-/** Data awal 3 template (seed & fallback saat tabel kosong). Harga/fitur selanjutnya diubah dari /admin. */
+/** Data awal template (seed & fallback saat tabel kosong). Harga/fitur selanjutnya diubah dari /admin. */
 export const starterSchoolTemplates: StarterTemplate[] = [
   {
     name: "Nusantara Akademika",
@@ -162,5 +162,28 @@ export const starterSchoolTemplates: StarterTemplate[] = [
     highlights: ["Satu portal untuk seluruh unit yayasan", "Nuansa religius-modern yang elegan", "Cocok untuk pesantren dengan sekolah formal"],
     isActive: true,
     sortOrder: 2,
+  },
+  {
+    name: "Adiluhung Prestise",
+    slug: "adiluhung-prestise",
+    tagline: "Website bergaya majalah arsitektur untuk lembaga yang ingin tampil berkelas dan dipercaya.",
+    targetAudience: "Sekolah Swasta Unggulan, Boarding School & Yayasan Premium",
+    themeColor: "#5A1226",
+    oneTimePrice: 7_500_000,
+    annualPrice: 2_900_000,
+    badge: "Prestise",
+    features: [
+      "Halaman pembuka dengan foto layar penuh",
+      "Reservasi kunjungan kampus: pilih tanggal & sesi",
+      "Jadwal penerimaan siswa baru",
+      "Profil tiap jenjang & asrama dengan foto",
+      "Data tujuan lulusan yang mudah dibaca",
+      "Galeri kampus geser",
+      "Jurnal: berita, prestasi & cerita sekolah",
+      "Panel admin untuk operator sekolah",
+    ],
+    highlights: ["Tata letak editorial, bukan template umum", "Mengutamakan foto asli lembaga Anda", "Nyaman dibuka di HP maupun layar lebar"],
+    isActive: true,
+    sortOrder: 3,
   },
 ];

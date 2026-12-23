@@ -28,8 +28,8 @@ export function DemoBar({ templates, current, whatsapp }: { templates: SchoolTem
         </Link>
         <span className="hidden shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-300 sm:inline">Live demo</span>
 
-        {/* Desktop: tombol cepat */}
-        <nav aria-label="Pilih demo template" className="mx-auto hidden items-center gap-1 rounded-lg bg-white/5 p-0.5 md:flex">
+        {/* Layar lebar: tombol cepat */}
+        <nav aria-label="Pilih demo template" className="mx-auto hidden items-center gap-1 rounded-lg bg-white/5 p-0.5 xl:flex">
           {templates.map((t) => (
             <Link
               key={t.slug}
@@ -46,8 +46,8 @@ export function DemoBar({ templates, current, whatsapp }: { templates: SchoolTem
           ))}
         </nav>
 
-        {/* HP: dropdown */}
-        <label className="relative min-w-0 flex-1 md:hidden">
+        {/* HP & tablet: dropdown */}
+        <label className="relative min-w-0 flex-1 xl:hidden">
           <span className="sr-only">Pilih demo template</span>
           <select
             value={current.slug}

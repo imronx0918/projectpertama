@@ -8,7 +8,7 @@ import { whatsappLink } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Jasa Pembuatan Website Sekolah",
   description:
-    "Website resmi sekolah & yayasan siap pakai: 3 template dengan live demo, domain .sch.id dibantu, selesai 3–7 hari kerja. Pilih beli putus atau langganan tahunan.",
+    "Website resmi sekolah & yayasan siap pakai dengan live demo, domain .sch.id dibantu, selesai 3–7 hari kerja. Pilih beli putus atau langganan tahunan.",
   alternates: { canonical: "/layanan/website-sekolah" },
 };
 

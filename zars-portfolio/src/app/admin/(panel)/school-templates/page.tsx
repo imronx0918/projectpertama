@@ -93,7 +93,7 @@ export default async function AdminSchoolTemplatesPage() {
           </table>
         </div>
       )}
-      <p className="mt-4 text-xs text-slate-500">Template yang dinonaktifkan hilang dari katalog dan live demo-nya tidak bisa dibuka.</p>
+      <p className="mt-4 text-xs text-slate-500">Template yang dinonaktifkan hilang dari katalog dan live demo-nya hanya bisa dibuka saat Anda masuk sebagai admin.</p>
     </>
   );
 }
