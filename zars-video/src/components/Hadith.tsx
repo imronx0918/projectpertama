@@ -33,7 +33,9 @@ const TERJEMAH: {s: string; at: number; key?: boolean}[] = [
   {s: 'dan waktu luang.”', at: at('hadisWaktuLuang'), key: true},
 ];
 
-const ARCH = {cx: 540, base: 1452, w: 830, h: 1190};
+const ARCH = {cx: 540, base: 1442, w: 830, h: 1180};
+/** Letak teks Arab. Jarak antarbaris harus memberi ruang untuk kasrah di baris atas dan harakat di baris bawahnya. */
+const LETAK = {lentera: 0.76, baris1: 440, baris2: 587, huruf: 78, spasi: 20, kunci: 733, hurufKunci: 100};
 
 const Lattice: React.FC<{t: number}> = ({t}) => {
   const s = 180;
@@ -64,7 +66,7 @@ const Lantern: React.FC<{t: number}> = ({t}) => {
   const voice = useVoice();
   const flick = 0.8 + 0.05 * Math.sin(t * 7.3) + 0.04 * Math.sin(t * 11.9) + 0.3 * voice;
   return (
-    <g transform={`rotate(${sway} 540 264) translate(540,266) scale(0.8) translate(-540,-266)`}>
+    <g transform={`rotate(${sway} 540 264) translate(540,266) scale(${LETAK.lentera}) translate(-540,-266)`}>
       <Glow id="lampglow" cx={540} cy={394} r={250 + 60 * voice} color={C.goldLight} opacity={0.5 * flick} />
       <path d="M540,268 V336" stroke={C.gold} strokeWidth={3} />
       <circle cx={540} cy={340} r={7} fill="none" stroke={C.gold} strokeWidth={4} />
@@ -129,7 +131,7 @@ export const HadithPanel: React.FC<{t: number}> = ({t}) => {
                     const start = (i === 0 ? tS : tL) + d;
                     const q = clamp((t - start) / 0.95);
                     return q > 0 && q < 1 ? (
-                      <circle key={j} cx={k.o.x} cy={k.o.y} r={k.r + q * 92} fill="none" stroke={i === 0 ? '#A8F5D6' : C.goldLight} strokeWidth={5 * (1 - q)} opacity={0.8 * (1 - q)} />
+                      <circle key={j} cx={k.o.x} cy={k.o.y} r={k.r + q * 42} fill="none" stroke={i === 0 ? '#A8F5D6' : C.goldLight} strokeWidth={5 * (1 - q)} opacity={0.8 * (1 - q)} />
                     ) : null;
                   })
                 : null}
@@ -149,8 +151,8 @@ export const HadithPanel: React.FC<{t: number}> = ({t}) => {
             dir="rtl"
             lang="ar"
             style={{
-              position: 'absolute', left: 150, width: 780, top: 448 + li * 134, display: 'flex', direction: 'rtl', justifyContent: 'center',
-              gap: 24, fontFamily: FONT.arab, fontSize: 82, lineHeight: '134px', opacity: rest, whiteSpace: 'nowrap',
+              position: 'absolute', left: 150, width: 780, top: li ? LETAK.baris2 : LETAK.baris1, display: 'flex', direction: 'rtl', justifyContent: 'center',
+              gap: LETAK.spasi, fontFamily: FONT.arab, fontSize: LETAK.huruf, lineHeight: '134px', opacity: rest, whiteSpace: 'nowrap',
             }}
           >
             {line.map((x) => {
@@ -180,8 +182,8 @@ export const HadithPanel: React.FC<{t: number}> = ({t}) => {
             dir="rtl"
             lang="ar"
             style={{
-              position: 'absolute', left: k.o.x - 200, width: 400, top: 728, textAlign: 'center', direction: 'rtl', fontFamily: FONT.arab, fontWeight: 700,
-              fontSize: 102, lineHeight: '148px', whiteSpace: 'nowrap', opacity: k.dimmed * born,
+              position: 'absolute', left: k.o.x - 200, width: 400, top: LETAK.kunci, textAlign: 'center', direction: 'rtl', fontFamily: FONT.arab, fontWeight: 700,
+              fontSize: LETAK.hurufKunci, lineHeight: '148px', whiteSpace: 'nowrap', opacity: k.dimmed * born,
             }}
           >
             <span
@@ -190,7 +192,8 @@ export const HadithPanel: React.FC<{t: number}> = ({t}) => {
                 display: 'inline-block',
                 color: colorMix(k.lit, ['#7FB3A1', i === 0 ? '#C9FBE6' : '#FFE6A6']),
                 opacity: mix(0.42 * rest, 1, k.lit),
-                transform: `scale(${1 + 0.1 * k.mine})`,
+                transform: `scale(${1 + 0.08 * k.mine})`,
+                transformOrigin: '50% 20%', // membesar ke bawah, menjauhi harakat baris di atasnya
                 textShadow: `0 0 ${34 * k.lit}px ${i === 0 ? 'rgba(111,224,180,.65)' : 'rgba(246,207,120,.65)'}`,
               }}
             >

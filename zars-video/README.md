@@ -29,6 +29,8 @@ Semua waktu ada di **`src/timeline.ts`**:
 
 Teks, gambar, dan efek suara membaca dari sumber yang sama, jadi ikut bergeser bersama. Setelah mengubah, jalankan `npm run cek`.
 
+Letak dan ukuran teks Arab ada di `LETAK` (`src/components/Hadith.tsx`). `npm run cek` tidak mengukur jarak harakat antarbaris, jadi kalau bagian ini diubah, perbesar frame-nya dan lihat langsung.
+
 ## Timestamp aktual
 
 Hasil forced alignment dari file audio asli (lihat [Cara timestamp didapat](#cara-timestamp-didapat)). Satuan detik.
