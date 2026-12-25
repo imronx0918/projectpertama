@@ -28,6 +28,8 @@ export const DuniaBeban: React.FC<{ masuk?: [number, number]; keluar?: [number, 
   const t = useT();
   const suara = useSuara();
   const g = terang(t);
+  /** tanah ikut terang bersama langit, sejak batu terakhir dilepas */
+  const gT = prog(t, CUE.lepas[2] - 0.12, CUE.terang + 0.16, E.inOut);
   const k = kamDunia(t);
   const m = masuk ? prog(t, masuk[0], masuk[1], E.lembut) : 1;
   const o = keluar ? prog(t, keluar[0], keluar[1], E.in) : 0;
@@ -45,7 +47,7 @@ export const DuniaBeban: React.FC<{ masuk?: [number, number]; keluar?: [number, 
         {/* tanah & tempat menaruh beban */}
         <svg width={LEBAR} height={TINGGI} style={{ position: 'absolute', inset: 0, overflow: 'visible', opacity: buka }}>
           <defs>
-            <linearGradient id="tanah" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={campur('#0F211C', '#9DB7A2', g)} /><stop offset="0.45" stopColor={campur('#0A1613', '#87A590', g)} /><stop offset="1" stopColor={campur('#070F0D', '#7C9B86', g)} /></linearGradient>
+            <linearGradient id="tanah" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={campur('#0F211C', '#9DB7A2', gT)} /><stop offset="0.45" stopColor={campur('#0A1613', '#87A590', gT)} /><stop offset="1" stopColor={campur('#070F0D', '#7C9B86', gT)} /></linearGradient>
             <radialGradient id="kolam"><stop offset="0" stopColor="#F3D592" stopOpacity="0.5" /><stop offset="0.5" stopColor="#E8C37A" stopOpacity="0.16" /><stop offset="1" stopColor="#E8C37A" stopOpacity="0" /></radialGradient>
           </defs>
           <path d={`M -700 ${bukit(-700)} ${Array.from({ length: 41 }, (_, i) => `L ${-700 + i * 60} ${bukit(-700 + i * 60)}`).join(' ')} L 1760 2700 L -700 2700Z`} fill="url(#tanah)" />
@@ -61,7 +63,7 @@ export const DuniaBeban: React.FC<{ masuk?: [number, number]; keluar?: [number, 
                 <ellipse rx={150 * p} ry={40 * p} fill="url(#kolam)" opacity={(0.55 + 0.35 * denyut) * (1 - 0.35 * dekat) + 0.8 * Math.max(0, kena)} />
                 <ellipse rx={104} ry={21} fill="none" stroke={W.emas} strokeWidth={2.6} pathLength={1} strokeDasharray={`${p} 1`} opacity={0.85} />
                 <ellipse rx={104 + 34 * denyut} ry={21 + 8 * denyut} fill="none" stroke={W.emas} strokeWidth={1.6} opacity={0.34 * (1 - denyut) * p} />
-                <ellipse rx={92 * dekat} ry={15 * dekat} fill="#030807" opacity={0.62 * dekat} />
+                <ellipse rx={92 * dekat} ry={15 * dekat} fill={campur('#030807', '#24423A', gT)} opacity={0.62 * dekat * (1 - 0.45 * gT)} />
               </g>
             );
           })}
