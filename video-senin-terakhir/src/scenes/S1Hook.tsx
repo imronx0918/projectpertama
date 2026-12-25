@@ -3,7 +3,7 @@ import {AbsoluteFill} from 'remotion';
 import {Kartu, TUGAS} from '../components/Kartu';
 import {Kinetik} from '../components/Kinetik';
 import {Riak, Titik} from '../components/Titik';
-import {denyut, gerak, getar, jendela, jepit, kurva, pegas} from '../lib/anim';
+import {campur, denyut, gerak, getar, jendela, jepit, kurva, pegas} from '../lib/anim';
 import {lintas} from '../lib/lintasan';
 import {useDetik} from '../lib/waktu';
 import {alfa} from '../lib/warna';
@@ -135,7 +135,7 @@ export const S1Hook: React.FC = () => {
   const guncang = 9 * getar(t, CUE.niatMuncul + 0.02, 11, 9) + 7 * getar(t, CUE.titikMendarat, 12, 10);
   const tampilTitik = t < CUE.gasPol + 0.47 || t > SAAT.satuHal[0] + 0.1;
 
-  const lurus = pegas(t, SAAT.satuHal[5] + 0.28, 260, 9);
+  const lurus = pegas(t, SAAT.satuHal[5] + 0.28, 260, 14);
   const ketuk = denyut(t, SAAT.satuHal[5] + 0.26, 0.03, 0.12);
   const pn = pegas(t, CUE.niatMuncul - 0.04, 480, 27);
   const redup = gerak(t, SAAT.jujur[0] - 0.23, SAAT.jujur[0] + 0.05, 0, 1, kurva.halus);
@@ -166,11 +166,11 @@ export const S1Hook: React.FC = () => {
         kata={UCAP.ngebut} baris={[2, 1, 3]} y={322} ukuran={80} skalaKuat={2.5} tebal={700} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" masuk="hentak"
         sebelum={UCAP.berhenti} durasiKeluar={0.14}
         tingkah={(tt, at, i) => {
-          if (i !== 2) return {transform: `translateX(${(1 - gerak(tt, at - 0.05, at + 0.22)) * -120}px) skewX(-7deg)`};
+          if (i !== 2) return {transform: `translateX(${(1 - gerak(tt, at - 0.05, at + 0.22)) * (i === 0 || i === 3 ? -44 : -20)}px) skewX(-7deg)`}; // tidak melintasi kata di kirinya
           const m = gerak(tt, at - 0.06, at + 0.26);
           const g = jepit(1 - (tt - at) / 0.9) * 0.6 + 0.4;
           return {
-            transform: `translateX(${(1 - m) * -760 + (tt - at) * 26}px) skewX(-13deg)`, letterSpacing: '-0.05em', marginBottom: 36,
+            transform: `translateX(${(tt - at) * 26}px) scaleX(${campur(0.16, 1, m)}) skewX(${campur(-38, -13, m)}deg)`, transformOrigin: '0% 80%', letterSpacing: '-0.05em', marginBottom: 36,
             textShadow: [1, 2, 3, 4, 5].map((k) => `${-k * 19 * g}px 0 ${alfa('#BFE6D3', 0.2 / k)}`).join(','),
           };
         }}
@@ -182,7 +182,7 @@ export const S1Hook: React.FC = () => {
       {/* satu hal yang perlu dibenerin: katanya miring, lalu diluruskan titik */}
       <Kinetik
         kata={UCAP.satuHal} baris={[3, 2, 2]} y={420} ukuran={116} skalaKuat={1} jarakBaris={1.14} tebal={700} warna={W.krem} warnaAksen={W.emas} warnaKuat={W.emasTerang} keluar={CUE.hening} durasiKeluar={0.36}
-        tingkah={(tt, at, i) => (i === 5 && tt > at - 0.05 ? {transform: `translateY(${(1 - lurus) * 20 - ketuk * 10}px) rotate(${(1 - lurus) * 8.5}deg)`, transformOrigin: '3% 78%'} : undefined)}
+        tingkah={(tt, at, i) => (i === 5 && tt > at - 0.05 ? {transform: `translateY(${(1 - lurus) * 20 - ketuk * 3}px) rotate(${(1 - lurus) * 8.5}deg)`, transformOrigin: '3% 78%'} : undefined)}
       />
 
       {/* NIAT. */}

@@ -195,9 +195,9 @@ export const S4Perspektif: React.FC = () => {
         kata={UCAP.berat} baris={[3, 2]} y={330} ukuran={94} skalaKuat={1.62} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" sebelum={UCAP.ibadah} durasiKeluar={0.28}
         tingkah={(tt, at, i) => {
           if (i !== 4) return undefined;
-          const j = gerak(tt, at - 0.05, at + 0.13, 0, 1, (p) => p * p);
+          const j = gerak(tt, at - 0.05, at + 0.13, 0, 1, (p) => p * p); // hanya bergerak turun, supaya tidak menembus baris di atasnya
           const tekan = denyut(tt, at + 0.13, 0.04, 0.2);
-          return {transform: `translateY(${(1 - j) * -52 + 12 * gerak(tt, at + 0.13, at + 0.6)}px) scale(${1 + tekan * 0.08}, ${1 - tekan * 0.24})`, transformOrigin: '0% 100%'};
+          return {transform: `translateY(${10 * j + 14 * gerak(tt, at + 0.13, at + 0.6)}px) scale(${1 + tekan * 0.08}, ${1 - tekan * 0.24})`, transformOrigin: '0% 100%'};
         }}
       />
       <Kinetik kata={UCAP.ibadah.slice(0, 2)} baris={[2]} y={330} ukuran={86} warna={W.krem} warnaAksen={W.emas} keluar={CUE.fajar - 0.07} durasiKeluar={0.24} />

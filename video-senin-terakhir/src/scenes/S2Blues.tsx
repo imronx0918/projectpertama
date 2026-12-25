@@ -4,7 +4,7 @@ import {Benang} from '../components/Benang';
 import {Kartu, TUGAS} from '../components/Kartu';
 import {Kinetik} from '../components/Kinetik';
 import {Titik} from '../components/Titik';
-import {campur, denyut, gerak, getar, jendela, jepit, kurva, pegas} from '../lib/anim';
+import {campur, gerak, getar, jendela, jepit, kurva, pegas} from '../lib/anim';
 import {riak} from '../lib/acak';
 import {busur, hati, jelma, kusut, lurus, tali, titikDi, type Garis} from '../lib/bentuk';
 import {KEPALA} from '../lib/kepala';
@@ -112,7 +112,7 @@ const Tercecer: React.FC<{t: number; kata: Kata; y: number; keluar: number}> = (
       {teks.split('').map((h, i) => {
         const p = pegas(t, at - 0.05 + i * i * 0.0031, 260, 24);
         return (
-          <span key={i} style={{display: 'inline-block', opacity: jepit(p * 1.6), transform: `translateX(${(1 - p) * -(70 + i * 13)}px) skewX(${(1 - p) * -22}deg)`}}>{h}</span>
+          <span key={i} style={{display: 'inline-block', opacity: jepit(p * 1.6), transform: `translateX(${(1 - p) * -(12 + i * 13)}px) skewX(${(1 - p) * -22}deg)`}}>{h}</span>
         );
       })}
     </div>
@@ -251,7 +251,7 @@ export const S2Blues: React.FC = () => {
 
       <Kinetik
         kata={UCAP.numpuk} baris={[2, 2]} y={330} ukuran={104} skalaKuat={1.18} warna={W.krem} warnaAksen={W.emas} sebelum={UCAP.belumKelar} durasiKeluar={0.2}
-        tingkah={(tt, at, i) => (i === 3 ? {transform: `scaleY(${1 - 0.2 * denyut(tt, at + 0.14, 0.05, 0.16)}) translateY(${(1 - pegas(tt, at - 0.05, 420, 24)) * -90}px)`, transformOrigin: '50% 100%'} : undefined)}
+        tingkah={(tt, at, i) => (i === 3 ? {transform: `scaleY(${campur(0.3, 1, pegas(tt, at - 0.05, 380, 32))})`, transformOrigin: '50% 100%'} : undefined)}
       />
 
       {/* target yang tak kunjung penuh */}
