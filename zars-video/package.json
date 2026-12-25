@@ -1,0 +1,36 @@
+{
+  "name": "zars-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Video vertikal 9:16 (TikTok/Reels) ZARS, dibuat dengan Remotion",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render SabtuTerakhir out/sabtu-terakhir.mp4",
+    "render:tanpa-sfx": "remotion render SabtuTerakhir out/sabtu-terakhir-tanpa-sfx.mp4 --props='{\"sfx\":false}'",
+    "cek": "node scripts/cek.mjs",
+    "sfx": "node scripts/buat-sfx.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "@remotion/media-utils": "4.0.551",
+    "@remotion/noise": "4.0.551",
+    "@remotion/paths": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@fontsource/amiri": "5.3.1",
+    "@fontsource/scheherazade-new": "5.3.1",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}
