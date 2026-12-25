@@ -9,9 +9,9 @@ Motion graphic vertikal 1080×1920, 30 fps, 83,6 detik. Seluruh gerak menempel k
 npm install
 npm run dev          # Remotion Studio (pratinjau & geser waktu)
 npm run render       # out/tiga-beban-2026.mp4
-npm run master       # out/tiga-beban-2026-final.mp4 (volume disetel ke -16 LUFS, butuh ffmpeg)
+npm run master       # out/tiga-beban-2026-final.mp4 (volume -16 LUFS, maksimal 70 MB, butuh ffmpeg)
 npm run render:vo    # versi tanpa ambient & SFX, hanya voice-over
-npm run periksa      # QA: ukur semua teks di setiap frame (zona aman & tumpang tindih)
+npm run periksa      # QA: ukur semua teks di setiap frame (zona aman, tumpang tindih, terpotong)
 ```
 
 ## Mengubah waktu
@@ -39,10 +39,11 @@ src/
   komponen/          Benang (garis emas), DuniaBeban, Kalender, Batu, Pejalan, Teks, Langit, ...
   lib/pose.ts        semua bentuk benang & jadwal perubahannya (MORF)
   lib/dunia.ts       fisika tali & batu
+  lib/angka.ts       jarak antar angka tahun, diukur dari tintanya
 scripts/
   periksa.mjs        QA tata letak otomatis
   lembar-kontak.mjs  cetak banyak detik jadi satu gambar (butuh ImageMagick)
-  master.mjs         mastering volume
+  master.mjs         mastering volume & ukuran berkas
   buat_suara.py      sintesis ambient & SFX
   buat_tekstur.py    batu, kertas, kabut, grain
   buat_logo.py       memecah logo ZARS jadi 4 lapis untuk animasi outro

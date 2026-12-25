@@ -28,7 +28,7 @@ export const JudulBeban: React.FC = () => {
             {label > 0.01 && (
               <div data-teks={`penanda-${j.nomor}`} style={{ position: 'absolute', left: 138, top: 192, display: 'flex', alignItems: 'center', gap: 16, height: 46, opacity: label, transform: `translateX(${(1 - label) * -14}px)` }}>
                 <div style={{ width: 46 * label, height: 2, background: W.emas, opacity: 0.6 }} />
-                <span style={{ fontFamily: F.sans, fontWeight: 600, fontSize: 38, letterSpacing: '-0.01em', color: W.krem, opacity: 0.82, whiteSpace: 'nowrap' }}>{j.label}</span>
+                <span style={{ fontFamily: F.sans, fontWeight: 600, fontSize: 38, letterSpacing: '-0.01em', wordSpacing: '0.1em', color: W.krem, opacity: 0.82, whiteSpace: 'nowrap' }}>{j.label}</span>
               </div>
             )}
           </div>

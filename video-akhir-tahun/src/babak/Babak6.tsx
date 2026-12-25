@@ -4,6 +4,7 @@ import { Batu } from '../komponen/Batu';
 import { Tunas } from '../komponen/DuniaBeban';
 import { Pejalan } from '../komponen/Pejalan';
 import { CUE, DAHULU, K, LEBAR, PILIHAN, TINGGI } from '../timeline';
+import { susunAngka } from '../lib/angka';
 import { acak, acakAntara, E, getar, jendela, jepit, lerp, pegas, prog } from '../lib/gerak';
 import { jalur } from '../lib/kurva';
 import { CAKRAWALA_Y, cakrawala, CX, diFajar, kamFajar, KOMENTAR } from '../lib/pose';
@@ -15,6 +16,7 @@ const isi: React.CSSProperties = { position: 'absolute', inset: 0 };
 const w27 = K.k27.kata.map((k) => k.mulai);
 const w28 = K.k28.kata.map((k) => k.mulai);
 const w29 = K.k29.kata.map((k) => k.mulai);
+const angka27 = susunAngka('2027', 272, 13);
 
 // ───────────────────────── Fajar 2027 ─────────────────────────
 /** Kamera turun ke rumput tempat tiga batu tadi diletakkan. */
@@ -70,11 +72,11 @@ const FajarLatar: React.FC = () => {
       </div>
       {/* 2027 berdiri utuh di cakrawala */}
       <div style={{ ...kedalaman(0.8, t), opacity: angka }}>
-        <div data-teks="tahun-2027" style={{ position: 'absolute', left: CX - 380, width: 760, top: 902, height: 236, display: 'flex', justifyContent: 'center', fontFamily: F.sans, fontWeight: 800, fontSize: 272, lineHeight: '236px', letterSpacing: '-0.05em', fontVariantNumeric: 'tabular-nums' }}>
+        <div data-teks="tahun-2027" style={{ position: 'absolute', left: CX - angka27.lebar / 2, width: angka27.lebar, top: 902, height: 236, fontFamily: F.sans, fontWeight: 800, fontSize: 272, lineHeight: '236px' }}>
           {'2027'.split('').map((c, i) => {
             const a = i < 3 ? w27[5] - 0.02 + i * 0.13 : w27[6];
             const p = pegas(t - a + DAHULU, 1.7, 0.58);
-            return <span key={i} style={{ display: 'inline-block', opacity: prog(t, a - DAHULU, a + 0.16, E.out), transform: `translateY(${(1 - p) * 44}px)`, color: '#1D5141', background: 'linear-gradient(180deg, #2C6B56 20%, #17463A 82%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{c}</span>;
+            return <span key={i} style={{ position: 'absolute', left: angka27.posisi[i], top: 0, opacity: prog(t, a - DAHULU, a + 0.16, E.out), transform: `translateY(${(1 - p) * 44}px)`, color: '#1D5141', background: 'linear-gradient(180deg, #2C6B56 20%, #17463A 82%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{c}</span>;
           })}
         </div>
       </div>
@@ -185,7 +187,7 @@ const TigaPilihan: React.FC = () => {
             {teks > 0.01 && (
               <div style={{ opacity: teks * redup }}>
                 <div data-teks={`pilih-${i}`} style={{ position: 'absolute', left: KOLOM[i] - 60, width: 120, top: 1044, height: 128, display: 'flex', justifyContent: 'center', fontFamily: F.serif, fontSize: 158, lineHeight: '134px', color: W.emasTua, transform: `translateY(${(1 - naik) * 36}px) scale(${1 + 0.12 * s})`, transformOrigin: '50% 80%' }}>{o.nomor}</div>
-                <div data-teks={`label-${i}`} style={{ position: 'absolute', left: KOLOM[i] - 150, width: 300, top: 1186, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: F.sans, fontWeight: 600, fontSize: 37, lineHeight: '46px', letterSpacing: '-0.02em', whiteSpace: 'nowrap', color: W.tinta, transform: `translateY(${(1 - naik) * 24}px)` }}>{o.label.map((l) => <span key={l}>{l}</span>)}</div>
+                <div data-teks={`label-${i}`} style={{ position: 'absolute', left: KOLOM[i] - 150, width: 300, top: 1186, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: F.sans, fontWeight: 600, fontSize: 37, lineHeight: '46px', letterSpacing: '-0.02em', wordSpacing: '0.1em', whiteSpace: 'nowrap', color: W.tinta, transform: `translateY(${(1 - naik) * 24}px)` }}>{o.label.map((l) => <span key={l}>{l}</span>)}</div>
               </div>
             )}
           </React.Fragment>
@@ -224,7 +226,7 @@ const KolomKomentar: React.FC = () => {
         </g>
       </svg>
       <div style={{ position: 'absolute', left: KOMENTAR.x0 + 128, top: KOMENTAR.y0, height: h, display: 'flex', alignItems: 'center', opacity: masuk * (1 - keluar) }}>
-        <div data-teks="komentar" style={{ position: 'relative', fontFamily: F.sans, fontWeight: 700, fontSize: 50, letterSpacing: '-0.025em', lineHeight: '64px', whiteSpace: 'pre', color: '#A9B8AA' }}>
+        <div data-teks="komentar" style={{ position: 'relative', fontFamily: F.sans, fontWeight: 700, fontSize: 50, letterSpacing: '-0.025em', wordSpacing: '0.1em', lineHeight: '64px', whiteSpace: 'pre', color: '#A9B8AA' }}>
           <span style={{ color: W.tinta }}>{penuh.slice(0, aktif)}</span>
           <span style={{ display: 'inline-block', width: 0, height: 50, position: 'relative' }}><span style={{ position: 'absolute', left: 1, top: 9, width: 4.5, height: 50, background: W.emasBenangTerang, opacity: Math.sin(t * 13) > -0.35 ? 1 : 0 }} /></span>
           {penuh.slice(aktif)}

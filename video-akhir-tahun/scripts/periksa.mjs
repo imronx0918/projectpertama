@@ -1,5 +1,5 @@
 // QA tata letak otomatis: membuka SETIAP frame di browser, mengukur kotak semua teks & objek utama,
-// lalu memeriksa (1) zona aman TikTok dan (2) teks yang saling menimpa.   npm run periksa
+// lalu memeriksa (1) zona aman TikTok, (2) teks yang saling menimpa, dan (3) huruf yang terpotong.   npm run periksa
 import { bundle } from '@remotion/bundler';
 import { renderFrames, selectComposition } from '@remotion/renderer';
 import { resolve } from 'node:path';
@@ -35,12 +35,16 @@ const catat = (jenis, siapa, f, ukuran, info) => {
   if (akhir && f - akhir.b <= 3 * LANGKAH) { akhir.b = f; if (ukuran > akhir.ukuran) Object.assign(akhir, { ukuran, info }); } else d.push({ a: f, b: f, ukuran, info });
   masalah.set(k, d);
 };
-const batas = {};
+const batas = {}, sebelum = new Map();
 const frames = [...catatan.keys()].sort((a, b) => a - b);
 for (const f of frames) {
   const kotak = catatan.get(f);
-  for (const [id, x0, y0, x1, y1, o] of kotak) {
+  for (const [id, x0, y0, x1, y1, o, hilang] of kotak) {
     if (o < 0.25) continue;
+    // tertutup sebagian dan tidak bergerak = terpotong; kalau masih berubah berarti efek tulisnya sedang berjalan
+    const lalu = sebelum.get(id);
+    sebelum.set(id, hilang);
+    if (hilang > 1 && hilang < 0.85 * (x1 - x0) && Math.abs(hilang - lalu) < 0.5) catat('TEKS TERPOTONG', id, f, hilang, `${hilang.toFixed(0)}px huruf tertutup`);
     const b = (batas[id] ??= [1e9, 1e9, -1e9, -1e9, f, f]);
     batas[id] = [Math.min(b[0], x0), Math.min(b[1], y0), Math.max(b[2], x1), Math.max(b[3], y1), b[4], f];
     const lewat = Math.max(AMAN.x0 - x0, x1 - AMAN.x1, AMAN.y0 - y0, y1 - AMAN.y1);
@@ -66,5 +70,5 @@ galat.slice(0, 5).forEach((g) => console.log('  galat:', g));
 if (process.env.RINCI) for (const [id, b] of Object.entries(batas)) console.log(id.padEnd(16), `x ${b[0].toFixed(0)}-${b[2].toFixed(0)}  y ${b[1].toFixed(0)}-${b[3].toFixed(0)}  (${(b[4] / FPS).toFixed(2)}-${(b[5] / FPS).toFixed(2)}s)`);
 for (const [k, m] of lintas) console.log(`(lintasan masuk/keluar) ${k.split('|')[1]}  ${(m.a / FPS).toFixed(2)}-${(m.b / FPS).toFixed(2)}s  ${m.info}`);
 for (const [k, d] of masalah) { const [jenis, siapa] = k.split('|'); for (const m of d) console.log(`${jenis}: ${siapa}  ${(m.a / FPS).toFixed(2)}-${(m.b / FPS).toFixed(2)}s  ${m.info}`); }
-if (!masalah.size) console.log('Bersih: semua teks di dalam zona aman, tidak ada yang bertumpuk.');
+if (!masalah.size) console.log('Bersih: semua teks di dalam zona aman, tidak ada yang bertumpuk atau terpotong.');
 process.exit([...masalah.keys()].some((k) => k.startsWith('TEKS')) || galat.length ? 1 : 0);

@@ -42,7 +42,7 @@ export const diCincin = (sudut: number, r = CINCIN.r): Titik => [CINCIN.x + r * 
 export const pCincin: Pose = (u) => diCincin(-Math.PI / 2 + PI2 * u);
 export const pPeluk: Pose = (u) => diCincin(-Math.PI / 2 + PI2 * u, 296);
 
-export const JALAN = dariTitik(lewat([[300, 1590], [560, 1548], [800, 1470], [742, 1362], [468, 1302], [226, 1222], [262, 1118], [498, 1060], [704, 996], [676, 914], [500, 868], [382, 812], [452, 752], [560, 728]]));
+export const JALAN = dariTitik(lewat([[300, 1590], [560, 1548], [800, 1470], [742, 1362], [468, 1302], [226, 1222], [262, 1118], [498, 1060], [704, 996], [676, 914], [500, 868], [382, 812], [452, 752], [560, 728]], 140));
 /** Kamera babak "sejauh ini": mulai dekat pejalan, lalu mundur memperlihatkan seluruh perjalanan. */
 export const kamJalan = (t: number) => {
   const m = prog(t, 24.8, 26.25, E.inOut);
@@ -149,12 +149,20 @@ export const yLantai = (x: number, t: number) => LANTAI + 5 * Math.sin((x + 60) 
 export const pLantai: Pose = (u, t) => { const x = lerp(-60, 1140, u); return [x, yLantai(x, t)]; };
 /** Garis tanah yang tumbuh jadi batang: separuh benang jadi tanah, sisanya naik jadi pohon. */
 export const batang = dariTitik(lewat([[515, LANTAI], [507, 1400], [519, 1300], [511, 1200], [517, 1100], [512, 1000], [516, 900]]));
-export const pBatang: Pose = (u, t) => {
+/** Dorongan kamera pelan di adegan kepingan & pohon (titik tumpu 515, 1100). */
+export const DORONG = { x: 515, y: 1100, s: (t: number) => 1 + 0.05 * prog(t, 51, 55.4, E.lin) };
+/** Bentuk batang di dalam adegan (belum kena kamera). */
+export const batangDunia: Pose = (u, t) => {
   const tumbuh = kunci(t, [[52.4, 0], [CUE.tunas + 0.5, 0.13], [CUE.daunPertama, 0.2], [54.95, 1]], E.lembut);
   if (u < 0.4) { const x = lerp(-60, 515, u / 0.4); return [x, yLantai(x, t)]; }
   const v = (u - 0.4) / 0.6;
   const [x, y] = batang.di(v * tumbuh);
   return [x + 9 * v * Math.sin(t * 1.1 + v * 2), y];
+};
+export const pBatang: Pose = (u, t) => {
+  const [x, y] = batangDunia(u, t);
+  const s = DORONG.s(t);
+  return [DORONG.x + (x - DORONG.x) * s, DORONG.y + (y - DORONG.y) * s];
 };
 
 // ── Babak 5 ──
@@ -174,11 +182,14 @@ const lengkung = (x0: number, x1: number, atas: number, bahu: number, bawah: num
 };
 export const bentukMihrab = (d = 0) => lengkung(MIHRAB.x0 + d, MIHRAB.x1 - d, MIHRAB.atas + d * 1.25, MIHRAB.bahu, MIHRAB.bawah);
 const mihrab = dariTitik(bentukMihrab());
-export const pMihrab: Pose = (u) => mihrab.di(u);
 export const LEMBAR = { x0: CX - 300, y0: 640, x1: CX + 300, y1: 1400 };
 /** mulai dari tengah bawah supaya perubahan mihrab -> halaman -> cincin simetris */
 const lembar = dariTitik([[CX, LEMBAR.y1], [LEMBAR.x0, LEMBAR.y1], [LEMBAR.x0, LEMBAR.y0], [CX, LEMBAR.y0], [LEMBAR.x1, LEMBAR.y0], [LEMBAR.x1, LEMBAR.y1], [CX, LEMBAR.y1]]);
 export const pLembar: Pose = (u) => lembar.di(u);
+/** Bagian benang yang nanti menjadi separuh sisi bawah halaman. */
+const KAKI = (LEMBAR.x1 - LEMBAR.x0) / 2 / lembar.panjang;
+/** Menjelang jadi halaman, bagian itu sudah menunggu di kaki mihrab: sisi bawah memanjang dari kedua kaki, sudutnya tidak terpotong miring. */
+export const pMihrab: Pose = (u, t) => mihrab.di(t < CUE.halaman - 0.5 ? u : jepit((u - KAKI) / (1 - 2 * KAKI)));
 
 export const NAPAS = { x: CX, y: 1030 };
 /** Satu tarikan napas mengikuti ucapan "tarik napas pelan". */

@@ -10,6 +10,15 @@ import { CINCIN, diCincin, diJalan, JEJAK, JEJAK_ULANG, kamJalan, majuPesawat } 
 import { F, W } from '../lib/tema';
 import { useSuara, useT } from '../lib/waktu';
 
+/** Pendar lembut di belakang titik cahaya. */
+const Pendar: React.FC<{ id: string; x: number; y: number; r: number; o: number }> = ({ id, x, y, r, o }) => (
+  <>
+    <radialGradient id={id}><stop offset="0.15" stopColor={W.emasTerang} stopOpacity={0.7} /><stop offset="0.45" stopColor={W.emas} stopOpacity={0.24} /><stop offset="1" stopColor={W.emas} stopOpacity={0} /></radialGradient>
+    <circle cx={x} cy={y} r={r} fill={`url(#${id})`} opacity={o} />
+  </>
+);
+/** Efek tulis kiri ke kanan. Dibuka sampai 12% melewati kotaknya karena goresan font tangan menjorok keluar. */
+const tulis = (p: number) => `inset(-10% ${(100 - 112 * p).toFixed(2)}% -20% -5%)`;
 const RENCANA = ['nabung rutin', 'lulus tahun ini', 'ajak Ibu umrah', "khatam Qur'an"];
 
 /** "rencana yang belum sempat terwujud": catatan yang belum tercentang, lalu terlipat jadi pesawat. */
@@ -26,7 +35,7 @@ const KertasRencana: React.FC = () => {
     <div style={{ opacity: prog(t, CUE.kertas, CUE.kertas + 0.2, E.out), transform: `scale(${lerp(0.55, 1, p)})`, transformOrigin: '515px 1060px' }}>
       <div style={{ position: 'absolute', left: 515 - 215, top: y - 262, width: 430, height: 524, transform: `rotate(${rot}deg)`, opacity: isi > 0.02 ? 1 : 0, borderRadius: 7, background: `url(${staticFile('tekstur/kertas.png')}) center/520px, linear-gradient(168deg, #FBF5E7, #EEE4CD)`, boxShadow: `0 40px 80px rgba(0,0,0,${0.5 * isi}), 0 8px 18px rgba(0,0,0,${0.3 * isi})`, fontFamily: F.tangan, color: '#28463C' }}>
         <div style={{ opacity: isi }}>
-          <div style={{ position: 'absolute', left: 42, top: 34, fontSize: 66, lineHeight: '70px', color: W.tinta, clipPath: `inset(-10% ${100 - 100 * prog(t, 14.3, 14.75, E.lin)}% -20% -5%)` }}>Rencana 2026</div>
+          <div data-teks="rencana-judul" style={{ position: 'absolute', left: 42, top: 34, fontSize: 66, lineHeight: '70px', whiteSpace: 'nowrap', color: W.tinta, clipPath: tulis(prog(t, 14.3, 14.75, E.lin)) }}>Rencana 2026</div>
           <svg width={430} height={524} style={{ position: 'absolute', inset: 0 }}><path d="M44 116 C 130 108 220 122 356 112" stroke={W.emasBenangTerang} strokeWidth={4} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - prog(t, 14.55, 14.9)} /></svg>
           {RENCANA.map((r, i) => {
             const a = 14.62 + i * 0.17;
@@ -34,7 +43,7 @@ const KertasRencana: React.FC = () => {
             return (
               <div key={r} style={{ position: 'absolute', left: 44, top: 148 + i * 84, display: 'flex', alignItems: 'center', gap: 20, height: 66 }}>
                 <div style={{ width: 38, height: 38, borderRadius: 9, border: `4px solid ${W.tintaLembut}`, opacity: prog(t, a, a + 0.12), boxShadow: `0 0 0 ${7 * kosong * redup}px rgba(185,138,56,.35)` }} />
-                <div style={{ fontSize: 53, lineHeight: '66px', whiteSpace: 'nowrap', clipPath: `inset(-10% ${100 - 100 * prog(t, a + 0.05, a + 0.38, E.lin)}% -20% -5%)` }}>{r}</div>
+                <div data-teks={`rencana-${i}`} style={{ fontSize: 53, lineHeight: '66px', whiteSpace: 'nowrap', clipPath: tulis(prog(t, a + 0.05, a + 0.38, E.lin)) }}>{r}</div>
               </div>
             );
           })}
@@ -86,7 +95,7 @@ const Penerbangan: React.FC = () => {
           <line x1={CINCIN.x} y1={CINCIN.y} x2={lerp(CINCIN.x, wx, 0.6)} y2={lerp(CINCIN.y, wy, 0.6)} stroke={W.emas} strokeOpacity={0.95} strokeWidth={9} strokeLinecap="round" />
           <circle cx={CINCIN.x} cy={CINCIN.y} r={14} fill={W.emas} />
           {celah.map(([qx, qy], i) => <circle key={i} cx={qx} cy={qy} r={6.5} fill={W.emasTerang} opacity={belum * (0.35 + 0.65 * Math.max(0, Math.sin(t * 7 - Math.abs(i - 4) * 0.9)))} />)}
-          {[58, 40].map((r, i) => <circle key={r} cx={wx} cy={wy} r={r + 5 * Math.sin(t * 4)} fill={W.emas} opacity={[0.13, 0.22][i]} />)}
+          <Pendar id="mentari" x={wx} y={wy} r={92 + 9 * Math.sin(t * 4)} o={0.75} />
           <circle cx={wx} cy={wy} r={25} fill={W.emasTerang} />
         </g>
       </svg>
@@ -138,7 +147,7 @@ const DuaBelasBulan: React.FC = () => {
           const kena = Math.exp(-(((denyut - s) / 0.07) ** 2));
           return (
             <g key={b}>
-              <circle cx={x} cy={y} r={(24 + 22 * kena) * Math.sqrt(k.s)} fill={W.emas} opacity={0.16 + 0.3 * kena} />
+              <Pendar id={`bln${b}`} x={x} y={y} r={(36 + 34 * kena) * Math.sqrt(k.s)} o={0.42 + 0.5 * kena} />
               <circle cx={x} cy={y} r={(11 + 5 * kena) * Math.sqrt(k.s)} fill={W.emasTerang} />
             </g>
           );

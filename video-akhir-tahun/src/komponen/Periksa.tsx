@@ -13,12 +13,14 @@ const simpanan = new Map<string, Tinta>();
 /** Batas tinta huruf (bukan kotak font) relatif terhadap garis dasar. */
 const tinta = (teks: string, c: CSSStyleDeclaration): Tinta => {
   const font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
-  const k = `${font}|${c.letterSpacing}|${teks}`;
+  const k = `${font}|${c.letterSpacing}|${c.wordSpacing}|${teks}`;
   let v = simpanan.get(k);
   if (!v) {
     const x = kanvas!;
     x.font = font;
-    (x as unknown as { letterSpacing: string }).letterSpacing = c.letterSpacing === 'normal' ? '0px' : c.letterSpacing;
+    const jarak = x as unknown as { letterSpacing: string; wordSpacing: string };
+    jarak.letterSpacing = c.letterSpacing === 'normal' ? '0px' : c.letterSpacing;
+    jarak.wordSpacing = c.wordSpacing;
     x.direction = c.direction as CanvasDirection;
     x.textAlign = 'left';
     const m = x.measureText(teks);
@@ -26,6 +28,23 @@ const tinta = (teks: string, c: CSSStyleDeclaration): Tinta => {
     simpanan.set(k, v);
   }
   return v;
+};
+
+/** Berapa px tinta huruf yang tertutup `clip-path: inset()` induknya atau `overflow: hidden` leluhurnya. */
+const terpotong = (induk: HTMLElement, m: Tinta, r: DOMRect, k: number, akar: Element) => {
+  let px = 0;
+  const klip = getComputedStyle(induk).clipPath.match(/^inset\(([^)]*)\)/);
+  if (klip) {
+    const v = klip[1].split(/\s+/).map((q) => (q.endsWith('%') ? (parseFloat(q) / 100) * induk.offsetWidth : parseFloat(q)));
+    const kanan = v[1] ?? v[0], kiri = v[3] ?? kanan;
+    px = Math.max(m.ka - (induk.offsetWidth - kanan), kiri - m.ki);
+  }
+  for (let e: HTMLElement | null = induk; e && e !== akar; e = e.parentElement) {
+    if (getComputedStyle(e).overflowX !== 'hidden') continue;
+    const b = e.getBoundingClientRect();
+    px = Math.max(px, (r.left + m.ka * k - b.right) / k, (b.left - r.left - m.ki * k) / k);
+  }
+  return Math.max(0, px);
 };
 
 /**
@@ -46,6 +65,7 @@ export const Periksa: React.FC<{ frame: number }> = ({ frame }) => {
     };
     const kotak = [...akar.querySelectorAll<HTMLElement>('[data-teks],[data-fokus]')].flatMap((el) => {
       const ada: [number, number, number, number, number][] = [];
+      let hilang = 0;
       if (el.dataset.fokus) {
         const r = el.getBoundingClientRect(), o = tampak(el);
         if (o >= 0.08) ada.push([r.left, r.top, r.right, r.bottom, o]);
@@ -63,13 +83,14 @@ export const Periksa: React.FC<{ frame: number }> = ({ frame }) => {
           // skala elemen (transform) = tinggi kotak di layar / tinggi kotak font; teks miring kecil cukup didekati
           const k = r.height / (m.fa + m.fd);
           const dasar = r.top + m.fa * k;
+          hilang = Math.max(hilang, terpotong(induk, m, r, k, akar));
           ada.push([Math.max(r.left + m.ki * k, r.left - 30), dasar - m.a * k, Math.min(r.left + m.ka * k, r.right + 30), dasar + m.d * k, o]);
         }
       }
       if (!ada.length) return [];
       const x = (v: number) => +((v - r0.left) / s).toFixed(1), y = (v: number) => +((v - r0.top) / s).toFixed(1);
       const [a, b, c, d, o] = [0, 1, 2, 3, 4].map((i) => ada.map((q) => q[i]));
-      return [[el.dataset.fokus ? `*${el.dataset.fokus}` : el.dataset.teks, x(Math.min(...a)), y(Math.min(...b)), x(Math.max(...c)), y(Math.max(...d)), +Math.max(...o).toFixed(2)]];
+      return [[el.dataset.fokus ? `*${el.dataset.fokus}` : el.dataset.teks, x(Math.min(...a)), y(Math.min(...b)), x(Math.max(...c)), y(Math.max(...d)), +Math.max(...o).toFixed(2), +hilang.toFixed(1)]];
     });
     console.log(`QA|${frame}|${JSON.stringify(kotak)}`);
   });

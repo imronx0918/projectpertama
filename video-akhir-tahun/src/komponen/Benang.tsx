@@ -1,9 +1,9 @@
 import React from 'react';
-import { LEBAR, TINGGI } from '../timeline';
+import { CUE, LEBAR, TINGGI } from '../timeline';
 import type { Titik } from '../lib/dunia';
 import { E, jepit, lerp, prog } from '../lib/gerak';
 import { jalur } from '../lib/kurva';
-import { kelihatan, MORF, potong, tebal, topengJudul } from '../lib/pose';
+import { kamJalan, kelihatan, MORF, potong, tebal, topengJudul } from '../lib/pose';
 import { terang, warnaBenang } from '../lib/tema';
 import { useSuara, useT } from '../lib/waktu';
 
@@ -25,6 +25,11 @@ export const titikBenang = (u: number, t: number): Titik => {
 /** Bidang yang dibatasi benang: dipakai untuk mengisi mihrab, halaman, dan cincin supaya selalu pas dengan garisnya. */
 export const bidangBenang = (t: number, n = 160): Titik[] => Array.from({ length: n + 1 }, (_, i) => titikBenang(i / n, t));
 
+// [lebar, opasitas] pendar dari luar ke dalam; banyak lapis tipis supaya pinggirnya melebur, tidak berjenjang
+const PENDAR: [number, number][] = [[9, 0.06], [7.6, 0.08], [6.3, 0.11], [5.1, 0.15], [4, 0.2], [3.1, 0.27], [2.4, 0.38], [1.8, 0.55]];
+// [panjang, opasitas] kilau berjalan; tiga goresan bertumpuk supaya ujungnya memudar
+const KILAU: [number, number][] = [[0.14, 0.2], [0.095, 0.3], [0.05, 0.55]];
+
 /** Benang emas: satu garis yang mengalir dari kalender 2026 sampai logo. */
 export const Benang: React.FC = () => {
   const t = useT();
@@ -33,7 +38,9 @@ export const Benang: React.FC = () => {
   const [u0, u1] = potong(t);
   if (o < 0.004 || u1 - u0 < 0.0005) return null;
   const pts: Titik[] = [];
-  for (let i = 0; i <= N; i++) pts.push(titikBenang(lerp(u0, u1, i / N), t));
+  // saat kamera dekat ke jalan 12 bulan, titiknya dirapatkan supaya tikungannya tidak bersegi
+  const n = Math.round(N * (t > CUE.jalan && t < CUE.lepas[0] ? kamJalan(t).s : 1));
+  for (let i = 0; i <= n; i++) pts.push(titikBenang(lerp(u0, u1, i / n), t));
   const d = jalur(pts);
   const g = terang(t);
   const w = tebal(t);
@@ -44,11 +51,9 @@ export const Benang: React.FC = () => {
   return (
     <svg width={LEBAR} height={TINGGI} style={{ position: 'absolute', inset: 0, overflow: 'visible', opacity: o, maskImage: topengJudul(t) }}>
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d={d} stroke={c} strokeWidth={w * 7.5} opacity={pijar * 0.36} />
-        <path d={d} stroke={c} strokeWidth={w * 4} opacity={pijar * 0.62} />
-        <path d={d} stroke={c} strokeWidth={w * 2.1} opacity={pijar * 1.25} />
+        {PENDAR.map(([l, a]) => <path key={l} d={d} stroke={c} strokeWidth={w * l} opacity={pijar * a} />)}
         <path d={d} stroke={c} strokeWidth={w} />
-        <path d={d} stroke="#FFF6DC" strokeWidth={w * 0.55} opacity={0.85} pathLength={1} strokeDasharray="0.07 2" strokeDashoffset={-fase} />
+        {KILAU.map(([l, a]) => <path key={l} d={d} stroke="#FFF6DC" strokeWidth={w * 0.55} opacity={a} pathLength={1} strokeDasharray={`${l} 2`} strokeDashoffset={l / 2 - fase} />)}
         <path d={d} stroke="#FFF1CC" strokeWidth={w * 0.3} opacity={0.42 * prog(t, 0, 0.1)} />
       </g>
     </svg>

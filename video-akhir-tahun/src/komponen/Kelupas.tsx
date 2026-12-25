@@ -16,6 +16,8 @@ const klip = (poly: P[], m: P, n: P, sisi: 1 | -1): P[] => {
   return o;
 };
 
+const BAYANG = Array.from({ length: 14 }, (_, i) => 28 - i * 2);
+
 /** Halaman yang sudut kanan bawahnya terkelupas (0..1), memperlihatkan halaman di baliknya. */
 export const Kelupas: React.FC<{
   id: string; w: number; h: number; k: number; depan: React.ReactNode; belakang: React.ReactNode;
@@ -50,8 +52,9 @@ export const Kelupas: React.FC<{
             <stop offset="0" stopColor={balik[0]} /><stop offset="0.13" stopColor={balik[1]} /><stop offset="0.5" stopColor={balik[2]} /><stop offset="0.86" stopColor={balik[1]} /><stop offset="1" stopColor={balik[2]} />
           </linearGradient>
         </defs>
-        {[22, 14, 7].map((s) => (
-          <path key={s} d={jalur(flap, true)} fill="#1A1206" stroke="#1A1206" strokeWidth={s} strokeLinejoin="round" opacity={0.075} transform={`translate(${-s * 0.3} ${s * 0.35})`} />
+        {/* bayangan lembut: banyak lapis tipis, supaya tidak terlihat berjenjang */}
+        {BAYANG.map((s) => (
+          <path key={s} d={jalur(flap, true)} fill="#1A1206" stroke="#1A1206" strokeWidth={s} strokeLinejoin="round" opacity={0.021} transform={`translate(${(-s * 0.3).toFixed(2)} ${(s * 0.35).toFixed(2)})`} />
         ))}
         <path d={jalur(flap, true)} fill={`url(#${id}-f)`} />
       </svg>

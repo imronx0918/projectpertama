@@ -6,7 +6,7 @@ import { HalamanTahun } from '../komponen/Kalender';
 import { KAL, kamDunia, keLayar, taliY } from '../lib/dunia';
 import { acak, acakAntara, E, jepit, jendela, lerp, pegas, prog } from '../lib/gerak';
 import { jalur } from '../lib/kurva';
-import { batang, bola, CHAT, KERIKIL, LANTAI, pBatang, pLantai, pTrampolin, yKerikil } from '../lib/pose';
+import { batang, batangDunia, bola, CHAT, DORONG, KERIKIL, LANTAI, pLantai, pTrampolin, yKerikil } from '../lib/pose';
 import { F, W } from '../lib/tema';
 import { useSuara, useT } from '../lib/waktu';
 
@@ -61,7 +61,7 @@ const PesanMaaf: React.FC = () => {
     <>
       <div style={{ position: 'absolute', left: CHAT.x0, top: CHAT.y0, width: w, height: h, borderRadius: 58, opacity: isi * (1 - keluar), transform: `translate(${-380 * keluar}px, ${-390 * keluar}px) scale(${pop * lerp(1, 0.13, keluar)})`, background: 'linear-gradient(165deg, #4C8A70 0%, #2F6350 100%)', boxShadow: `0 40px 80px rgba(0,0,0,.34), 0 0 ${90 * kirim}px rgba(240,205,130,${0.28 * kirim})` }}>
         <svg width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}><path d={`M${w - 34} ${h - 2} L${w - 4} ${h + 44} L${w - 94} ${h - 1}Z`} fill="#2F6350" /></svg>
-        <div data-teks="pesan" style={{ position: 'absolute', left: 48, top: 36, fontFamily: F.sans, fontWeight: 600, fontSize: 56, lineHeight: '70px', letterSpacing: '-0.025em', color: W.krem, whiteSpace: 'pre' }}>
+        <div data-teks="pesan" style={{ position: 'absolute', left: 48, top: 36, fontFamily: F.sans, fontWeight: 600, fontSize: 56, lineHeight: '70px', letterSpacing: '-0.025em', wordSpacing: '0.1em', color: W.krem, whiteSpace: 'pre' }}>
           {PESAN[0].slice(0, huruf)}{huruf > PESAN[0].length ? `\n${PESAN[1].slice(0, huruf - PESAN[0].length)}` : ''}
           {t < CUE.kirim && <span style={{ display: 'inline-block', width: 5, height: 56, marginLeft: 6, verticalAlign: '-9px', background: W.emasTerang, opacity: Math.sin(t * 16) > -0.3 ? 1 : 0 }} />}
         </div>
@@ -135,7 +135,7 @@ export const PohonJauh: React.FC<{ t: number }> = ({ t }) => (
 const batangTepi = (t: number, p: number, sisi: 1 | -1) =>
   Array.from({ length: 25 }, (_, i) => {
     const v = i / 24;
-    const [x, y] = pBatang(0.4 + 0.6 * v, t);
+    const [x, y] = batangDunia(0.4 + 0.6 * v, t);
     return [x + (sisi * p * (15 + 40 * (1 - v) ** 3.2 - 7 * v)) / 2, y + (i === 0 ? 3 : 0)] as [number, number];
   });
 
@@ -148,7 +148,7 @@ const Kepingan: React.FC = () => {
   const batangP = prog(t, 54.0, 55.0, E.lembut);
   const angin = (x: number) => 5 * Math.sin(t * 1.6 + x / 130);
   return (
-    <div style={{ position: 'absolute', inset: 0, opacity: 1 - keluar, transform: `scale(${1 + 0.05 * prog(t, 51, 55.4, E.lin) - 0.12 * keluar})`, transformOrigin: '515px 1100px', filter: keluar > 0.03 ? `blur(${8 * keluar}px)` : undefined }}>
+    <div style={{ position: 'absolute', inset: 0, opacity: 1 - keluar, transform: `scale(${DORONG.s(t) - 0.12 * keluar})`, transformOrigin: `${DORONG.x}px ${DORONG.y}px`, filter: keluar > 0.03 ? `blur(${8 * keluar}px)` : undefined }}>
       <div style={{ position: 'absolute', left: TAJUK[0] - 620, top: TAJUK[1] - 600, width: 1240, height: 1240, background: 'radial-gradient(circle, rgba(255,232,170,.62) 0%, rgba(250,218,150,.24) 36%, rgba(250,218,150,0) 66%)', opacity: tajuk * (0.92 + 0.2 * suara) }} />
       <svg width={LEBAR} height={TINGGI} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
         <defs>

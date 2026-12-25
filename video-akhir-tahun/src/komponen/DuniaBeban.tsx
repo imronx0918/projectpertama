@@ -68,7 +68,7 @@ export const DuniaBeban: React.FC<{ masuk?: [number, number]; keluar?: [number, 
         </svg>
 
         {/* cahaya 2027 yang bocor dari balik halaman */}
-        <div style={{ position: 'absolute', left: 515 - 520, top: yKal + 120 - 520, width: 1040 + 120, height: 1040 + 160, background: `radial-gradient(circle at 60% 58%, rgba(255,226,150,${(0.62 * jepit(kel * 1.5) * (1 + 0.15 * suara)).toFixed(3)}) 0%, rgba(250,210,130,${(0.2 * jepit(kel * 1.5)).toFixed(3)}) 34%, rgba(240,200,120,0) 62%)` }} />
+        <div style={{ position: 'absolute', left: 691 - 984, top: yKal + 296 - 984, width: 1968, height: 1968, background: `radial-gradient(circle closest-side, rgba(255,226,150,${(0.62 * jepit(kel * 1.5) * (1 + 0.15 * suara)).toFixed(3)}) 0%, rgba(250,210,130,${(0.2 * jepit(kel * 1.5)).toFixed(3)}) 34%, rgba(240,200,120,0) 62%)` }} />
 
         {/* tali tiap batu */}
         <svg width={LEBAR} height={TINGGI} style={{ position: 'absolute', inset: 0, overflow: 'visible', opacity: buka }}>
@@ -78,7 +78,15 @@ export const DuniaBeban: React.FC<{ masuk?: [number, number]; keluar?: [number, 
             if (!s.lepas) {
               const ux = s.x - s.px, uy = s.y - s.py, u = Math.hypot(ux, uy);
               const ex = s.px + (ux / u) * (u - b.r * 0.86), ey = s.py + (uy / u) * (u - b.r * 0.86);
-              return <g key={i} stroke={W.emas} strokeLinecap="round"><line x1={s.px} y1={s.py} x2={ex} y2={ey} strokeWidth={3} /><circle cx={s.px} cy={s.py} r={3.6} fill={W.emasTerang} stroke="none" /><circle cx={ex} cy={ey} r={4.6} fill={W.emasTerang} stroke="none" /></g>;
+              const pangkal = i === 1 ? 1 - jepit(dekat * 1.6) : 1; // batu 2 menggantung di kalender: saat kalender memudar, pangkal talinya ikut
+              return (
+                <g key={i} strokeLinecap="round">
+                  <linearGradient id={`tali${i}`} gradientUnits="userSpaceOnUse" x1={s.px} y1={s.py} x2={ex} y2={ey}><stop offset="0" stopColor={W.emas} stopOpacity={pangkal} /><stop offset="0.75" stopColor={W.emas} /></linearGradient>
+                  <line x1={s.px} y1={s.py} x2={ex} y2={ey} stroke={`url(#tali${i})`} strokeWidth={3} />
+                  <circle cx={s.px} cy={s.py} r={3.6} fill={W.emasTerang} opacity={pangkal} />
+                  <circle cx={ex} cy={ey} r={4.6} fill={W.emasTerang} />
+                </g>
+              );
             }
             // ujung tali yang lepas: melenting naik lalu menggantung ringan
             const q = pegas(dt, 2.4, 0.3);

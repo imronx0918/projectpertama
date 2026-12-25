@@ -1,6 +1,7 @@
 import React from 'react';
 import { staticFile } from 'remotion';
 import { CUE, DAHULU, K } from '../timeline';
+import { susunAngka } from '../lib/angka';
 import { KAL, kelupas, sudutTali, taliY } from '../lib/dunia';
 import { E, getar, lerp, pegas, prog } from '../lib/gerak';
 import { F, W } from '../lib/tema';
@@ -27,21 +28,21 @@ const HalamanHari: React.FC<{ tgl: string; hari: string }> = ({ tgl, hari }) => 
   );
 };
 
-const lebarDigit = 70;
 /** Halaman tahun. Angka 2-0-2-6 muncul satu per satu saat narator menyebutnya. */
 export const HalamanTahun: React.FC<{ tahun: '2026' | '2027'; t: number; polos?: boolean }> = ({ tahun, t, polos }) => {
   const lama = tahun === '2026';
   const tua = lama ? W.tinta : W.emasTua;
+  const { posisi } = susunAngka(tahun, 110, 5.8);
   const m = (a: number) => (polos || !lama ? 1 : prog(t, a - DAHULU, a + 0.2, E.out));
   const selesai = polos ? 1 : prog(t, CUE.selesai - DAHULU, CUE.selesai + 0.5, E.inOut);
   return (
     <div style={{ ...(lama ? kertas(W.kertas) : { position: 'absolute', inset: 0, background: 'linear-gradient(160deg, #FFFDF4 0%, #FFF3D2 55%, #FBDFA0 100%)' }), color: tua, fontFamily: F.sans }}>
       <div style={{ position: 'absolute', left: 26, top: 44, fontFamily: F.serif, fontStyle: 'italic', fontSize: 47, lineHeight: '54px', opacity: m(K.k01.kata[3].mulai), color: lama ? W.tintaLembut : W.emasTua }}>tahun</div>
-      <div style={{ position: 'absolute', left: (KAL.w - lebarDigit * 4) / 2, top: 94, display: 'flex' }}>
+      <div style={{ position: 'absolute', left: 26, top: 94 }}>
         {tahun.split('').map((d, i) => {
           const a = CUE.digit2026[i];
           const p = polos || !lama ? 1 : pegas(t - a + DAHULU, 2.6, 0.5);
-          return <span key={i} style={{ width: lebarDigit, textAlign: 'center', fontSize: 120, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: '124px', opacity: m(a), transform: `translateY(${(1 - p) * 34}px) scale(${lerp(0.82, 1, p)})` }}>{d}</span>;
+          return <span key={i} style={{ position: 'absolute', left: posisi[i], top: 0, fontSize: 110, fontWeight: 800, lineHeight: '124px', opacity: m(a), transform: `translateY(${(1 - p) * 34}px) scale(${lerp(0.82, 1, p)})` }}>{d}</span>;
         })}
       </div>
       {lama && (

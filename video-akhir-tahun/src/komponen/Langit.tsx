@@ -56,12 +56,14 @@ export const Langit: React.FC = () => {
 export const Lapisan: React.FC<{ frame: number }> = ({ frame }) => {
   const t = useT();
   const g = terang(t);
-  const ox = (frame * 197) % 540;
-  const oy = (frame * 311) % 540;
+  // grain ditahan 4 frame & dibuat tipis: cukup mencegah gradasi gelap bergaris, tapi tidak pecah saat dikompres ulang TikTok
+  const urut = Math.floor(frame / 4);
+  const ox = (urut * 197) % 540;
+  const oy = (urut * 311) % 540;
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
       <AbsoluteFill style={{ opacity: lerp(1, 0.16, g), background: 'radial-gradient(120% 78% at 48% 50%, rgba(5,10,9,0) 52%, rgba(5,10,9,0.5) 100%)' }} />
-      <AbsoluteFill style={{ opacity: lerp(0.62, 0.5, g), backgroundImage: `url(${staticFile('tekstur/grain.png')})`, backgroundPosition: `${ox}px ${oy}px` }} />
+      <AbsoluteFill style={{ opacity: lerp(0.3, 0.24, g), backgroundImage: `url(${staticFile('tekstur/grain.png')})`, backgroundPosition: `${ox}px ${oy}px` }} />
     </AbsoluteFill>
   );
 };

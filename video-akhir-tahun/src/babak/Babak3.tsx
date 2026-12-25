@@ -40,7 +40,7 @@ const BalonOmongan: React.FC = () => {
               filter: pergi > 0.04 ? `blur(${7 * pergi}px)` : undefined,
             }}
           >
-            <div data-teks={`omongan-${i}`} style={{ position: 'relative', flex: 'none', padding: '25px 42px 27px', borderRadius: 40, whiteSpace: 'nowrap', background: 'linear-gradient(170deg, #37535B 0%, #24393F 100%)', boxShadow: '0 22px 46px rgba(0,0,0,.42), inset 0 1.5px 0 rgba(255,255,255,.14)', fontFamily: F.sans, fontWeight: 600, fontSize: 45, lineHeight: '52px', letterSpacing: '-0.02em', color: '#D6E2DF' }}>
+            <div data-teks={`omongan-${i}`} style={{ position: 'relative', flex: 'none', padding: '25px 42px 27px', borderRadius: 40, whiteSpace: 'nowrap', background: 'linear-gradient(170deg, #37535B 0%, #24393F 100%)', boxShadow: '0 22px 46px rgba(0,0,0,.42), inset 0 1.5px 0 rgba(255,255,255,.14)', fontFamily: F.sans, fontWeight: 600, fontSize: 45, lineHeight: '52px', letterSpacing: '-0.02em', wordSpacing: '0.1em', color: '#D6E2DF' }}>
               {o.teks}
               <svg width={54} height={40} style={{ position: 'absolute', bottom: -30, [o.kiri ? 'left' : 'right']: 44, overflow: 'visible', transform: o.kiri ? undefined : 'scaleX(-1)' }}><path d="M2 -4 L50 -4 C 32 10 18 26 -6 34 C 4 22 6 8 2 -4Z" fill="#24393F" /></svg>
             </div>
