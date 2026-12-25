@@ -181,9 +181,9 @@ export type TeksLayar = {
 const Y = 262;
 export const TEKS: TeksLayar[] = [
   { id: 'hook', kalimat: K.k01, rentang: [0, 2], tata: 'Tinggal|*hitungan hari,*', keluar: 4.2, y: 214, ukuran: 88, sejakAwal: true },
-  { id: 'berganti', kalimat: K.k02, tata: 'Sebelum kalender|*benar-_benar* berganti…', keluar: 6.6, y: 214, ukuran: 75 },
+  { id: 'berganti', kalimat: K.k02, tata: 'Sebelum kalender|*benar-_benar* berganti…', keluar: 6.6, y: 250, ukuran: 75 },
   { id: 'tiga-beban', kalimat: K.k03, tata: 'ada *tiga beban*|yang sebaiknya kamu|*taruh di sini.*', keluar: 9.9, y: 196, ukuran: 72 },
-  { id: 'jangan', kalimat: K.k04, tata: 'Jangan ikut dibawa|ke #{2027.=5}#', keluar: 12.72, y: 206, ukuran: 80 },
+  { id: 'jangan', kalimat: K.k04, tata: 'Jangan ikut dibawa|ke #{2027.=5}#', keluar: 12.72, y: 254, ukuran: 80 },
 
   { id: 'rencana', kalimat: K.k06, tata: 'rencana yang|*belum sempat*|terwujud.', keluar: 16.76, y: Y, ukuran: 80 },
   { id: 'usaha', kalimat: K.k07, tata: 'Belum berhasil|bukan berarti kamu|*kurang usaha.*', keluar: 19.88, y: Y, ukuran: 80 },
@@ -203,14 +203,14 @@ export const TEKS: TeksLayar[] = [
   { id: 'perubahan', kalimat: K.k20, tata: 'Perubahan besar|biasanya lahir dari|*keberanian kecil*|yang diulang *tiap hari.*', keluar: 55.46, y: Y - 10, ukuran: 68 },
 
   { id: 'tenang', kalimat: K.k21, tata: '*Tenang aja…*', keluar: 56.9, y: 706, ukuran: 134, rata: 'tengah' },
-  { id: 'halaman', kalimat: K.k23, tata: 'Jadi sebelum membuka|*halaman baru,*', keluar: 63.78, y: 250, ukuran: 72, rata: 'tengah' },
+  { id: 'halaman', kalimat: K.k23, tata: 'Jadi sebelum membuka|*halaman baru,*', keluar: 63.78, y: 274, ukuran: 72, rata: 'tengah' },
   { id: 'napas', kalimat: K.k24, tata: 'tarik napas|*pelan…*', keluar: 65.44, y: 250, ukuran: 88, rata: 'tengah' },
   { id: 'ikhlas', kalimat: K.k25, tata: '*ikhlaskan*|yang sudah lewat,', keluar: 67.18, y: 250, ukuran: 84, rata: 'tengah' },
   { id: 'syukur', kalimat: K.k26, tata: 'dan *syukuri*|yang masih ada.', keluar: 69.36, y: 250, ukuran: 86, rata: 'tengah' },
 
-  { id: 'semoga', kalimat: K.k27, rentang: [0, 7], tata: 'Semoga awal pekan besok|dan *tahun baru* nanti', keluar: 72.42, y: 240, ukuran: 64, rata: 'tengah' },
-  { id: 'lapang', kalimat: K.k27, rentang: [8, 12], tata: 'terasa jauh|*lebih lapang*|buatmu.', keluar: 75.06, y: 224, ukuran: 80, rata: 'tengah' },
-  { id: 'tanya', kalimat: K.k28, tata: 'Dari *tiga hal* tadi,|mana yang paling pengen|kamu *lepas?*', keluar: 79.8, y: 240, ukuran: 66, rata: 'tengah' },
+  { id: 'semoga', kalimat: K.k27, rentang: [0, 7], tata: 'Semoga awal pekan besok|dan *tahun baru* nanti', keluar: 72.42, y: 278, ukuran: 64, rata: 'tengah' },
+  { id: 'lapang', kalimat: K.k27, rentang: [8, 12], tata: 'terasa jauh|*lebih lapang*|buatmu.', keluar: 75.06, y: 262, ukuran: 80, rata: 'tengah' },
+  { id: 'tanya', kalimat: K.k28, tata: 'Dari *tiga hal* tadi,|mana yang paling pengen|kamu *lepas?*', keluar: 79.8, y: 274, ukuran: 66, rata: 'tengah' },
 ];
 
 /** Ayat (tidak dibacakan dalam bahasa Arab, jadi arti per kata yang mengikuti narator). Teks Arab utuh per baris, jangan dipecah per huruf. */
@@ -236,6 +236,8 @@ export const PILIHAN = [
   { nomor: '3', label: ['menunda', 'hal kecil'] },
 ];
 export const DOMAIN = 'zars.my.id';
+/** Watermark logo di kanan atas. Alas logonya sebaris dengan penanda babak; judul di bawahnya mulai dari y 250. `pekat` 0 = tanpa watermark. */
+export const WATERMARK = { atas: 185, lebar: 150, pekat: 0.55 };
 
 /** Judul beban (angka 1/2/3) yang lalu mengecil jadi penanda babak. */
 export const JUDUL = [

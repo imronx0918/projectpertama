@@ -15,6 +15,7 @@ import { JudulBeban } from './komponen/JudulBeban';
 import { Langit, Lapisan } from './komponen/Langit';
 import { Periksa, ZonaAman } from './komponen/Periksa';
 import { TeksNarasi } from './komponen/Teks';
+import { Watermark } from './komponen/Watermark';
 import { fontSiap } from './lib/tema';
 import { Waktu } from './lib/waktu';
 import { AMAN, AUDIO, BABAK, EFEK, GESER_VISUAL } from './timeline';
@@ -91,6 +92,7 @@ export const Video: React.FC<PropsVideo> = ({ efekSuara, zonaAman, periksa }) =>
         <Lapisan frame={frame} />
         <JudulBeban />
         <TeksNarasi />
+        <Watermark />
         {zonaAman && <ZonaAman aman={AMAN} />}
         {periksa && <Periksa frame={frame} />}
       </AbsoluteFill>

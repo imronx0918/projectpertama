@@ -25,6 +25,7 @@ Semua angka waktu ada di **`src/timeline.ts`**, dalam detik terhadap awal voice-
 | Perpindahan adegan & aksi visual | `CUE` |
 | Teks layar, ukuran, kapan hilang | `TEKS`, `AYAT`, `JUDUL`, `PILIHAN` |
 | Warna langit sepanjang video | `SUASANA` |
+| Watermark logo: letak, ukuran, kepekatan (0 = tanpa) | `WATERMARK` |
 | Efek suara: detik, berkas, volume | `EFEK` |
 
 Kalau voice-over diganti, isi ulang `K` dengan timestamp baru; adegan lain mengikuti.

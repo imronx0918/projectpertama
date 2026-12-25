@@ -50,7 +50,7 @@ for (const f of frames) {
     const lewat = Math.max(AMAN.x0 - x0, x1 - AMAN.x1, AMAN.y0 - y0, y1 - AMAN.y1);
     if (lewat > 0.5) catat(id[0] === '*' ? 'objek di luar zona aman' : 'TEKS DI LUAR ZONA AMAN', id, f, lewat, `${lewat.toFixed(0)}px [${[x0, y0, x1, y1].map(Math.round)}]`);
   }
-  const teks = kotak.filter((k) => k[0][0] !== '*');
+  const teks = kotak.filter((k) => k[0][0] !== '*' || k[0] === '*watermark'); // watermark juga tidak boleh menimpa teks
   for (let i = 0; i < teks.length; i++) for (let j = i + 1; j < teks.length; j++) {
     const a = teks[i], b = teks[j];
     if (a[0] === b[0]) continue;
