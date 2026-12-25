@@ -8,7 +8,7 @@ import {lintas} from '../lib/lintasan';
 import {useDetik} from '../lib/waktu';
 import {alfa} from '../lib/warna';
 import {FONT, W} from '../theme';
-import {CUE, UCAP} from '../timeline';
+import {CUE, SAAT, UCAP} from '../timeline';
 
 // 52 Senin sepanjang 2026 (5 Jan … 28 Des) = 4 baris x 13 minggu; tersisa satu.
 const KOL = 13;
@@ -51,8 +51,8 @@ const DaftarNgebut: React.FC<{t: number}> = ({t}) => {
   const VMAX = 5600;
   const v = t < CUE.rem ? VMAX * p * p : 0;
   const geser = (VMAX * T * p ** 3) / 3 + 86 * getar(t, CUE.rem, 3.4, 7);
-  const diam = gerak(t, CUE.rem + 0.1, CUE.rem + 0.95, 0, 1, kurva.halus);
-  const o = gerak(t, CUE.gasPol, CUE.gasPol + 0.35) * (1 - gerak(t, 6.35, 6.95, 0, 1, kurva.halus)) * (1 - diam * 0.68);
+  const diam = gerak(t, CUE.rem + 0.06, CUE.rem + 0.62, 0, 1, kurva.halus);
+  const o = gerak(t, CUE.gasPol, CUE.gasPol + 0.35) * (1 - gerak(t, SAAT.satuHal[0] - 0.43, SAAT.satuHal[0] + 0.17, 0, 1, kurva.halus)) * (1 - diam * 0.68);
   if (o < 0.005) return null;
   const pitch = 138;
   const awal = 1500;
@@ -82,7 +82,7 @@ const DaftarNgebut: React.FC<{t: number}> = ({t}) => {
 
 /** Garis-garis laju di tepi layar. */
 const GarisLaju: React.FC<{t: number}> = ({t}) => {
-  const o = jendela(t, 3.1, CUE.rem + 0.02, 0.5, 0.05);
+  const o = jendela(t, CUE.gasPol + 0.38, CUE.rem + 0.02, 0.5, 0.05);
   if (o <= 0) return null;
   return (
     <svg width={1080} height={1920} style={{position: 'absolute', opacity: o * 0.7}}>
@@ -99,16 +99,16 @@ const GarisLaju: React.FC<{t: number}> = ({t}) => {
 
 /** Tombol jeda + cincin napas; dua batangnya menyatu menjadi "satu hal": titik emas. */
 const Jeda: React.FC<{t: number}> = ({t}) => {
-  const m = pegas(t, CUE.rem + 0.06, 300, 20);
-  const satu = gerak(t, 6.5, 6.92, 0, 1, kurva.halus);
-  if (m <= 0 || t > 6.98) return null;
+  const m = pegas(t, CUE.rem + 0.26, 260, 20);
+  const satu = gerak(t, SAAT.satuHal[0] - 0.28, SAAT.satuHal[0] + 0.14, 0, 1, kurva.halus);
+  if (m <= 0 || t > SAAT.satuHal[0] + 0.2) return null;
   const keliling = 2 * Math.PI * 148;
-  const sisa = gerak(t, CUE.rem + 0.25, 6.6, 1, 0, kurva.linear);
+  const sisa = gerak(t, CUE.rem + 0.4, SAAT.satuHal[0] - 0.18, 1, 0, kurva.linear);
   const napas = 1 + 0.035 * Math.sin((t - CUE.rem) * 3.4);
   return (
     <svg width={1080} height={1920} style={{position: 'absolute'}}>
       <g transform={`translate(540 1090) scale(${m * napas})`}>
-        <circle r={148} fill={alfa('#0B2B27', 0.55 * (1 - satu))} stroke={alfa('#CFE6DA', 0.18 * (1 - satu))} strokeWidth={3} />
+        <circle r={148} fill={alfa('#0B2B27', 0.86 * (1 - satu))} stroke={alfa('#CFE6DA', 0.18 * (1 - satu))} strokeWidth={3} />
         <circle r={148} fill="none" stroke={W.emas} strokeWidth={5} strokeLinecap="round" strokeDasharray={`${keliling * sisa} ${keliling}`} transform="rotate(-90)" opacity={(1 - satu) * 0.95} />
         {[-1, 1].map((s) => (
           <rect key={s} x={s * 33 * (1 - satu) - 16 - satu * 6} y={-58 + satu * 36} width={32 + satu * 12} height={116 - satu * 72} rx={16 + satu * 6} fill={satu > 0.02 ? W.emasTerang : W.krem} />
@@ -125,20 +125,20 @@ export const S1Hook: React.FC = () => {
 
   // Titik emas: Senin terakhir → melesat → "satu hal" → meluruskan kata → hening → titik pada "Niat."
   const pos = lintas(t, [
-    [0, AKHIR.x, AKHIR.y], [2.72, AKHIR.x, AKHIR.y], [3.15, AKHIR.x, -160],
-    [6.88, 540, -160], [6.9, 540, 1090], [7.98, 540, 1090], [8.3, 540, 878], [8.62, 540, 1090], [8.9, 540, 1090], [9.42, 540, 640],
-    [9.6, 770, 560], [9.82, TITIK_NIAT.x, TITIK_NIAT.y],
-  ], (p) => (t > 9.6 ? p * p : t > 7.98 && t <= 8.3 ? 1 - (1 - p) ** 2 : t > 8.3 && t < 8.62 ? p * p : t > 2.7 && t < 3.2 ? p * p : kurva.halus(p)));
-  const nyala = gerak(t, 0.45, 1.0);
-  const r = t < 3.2 ? 12 + nyala * 11 + denyut(t, 1.02, 0.06, 0.25) * 9 : t < 9.4 ? 24 : 32;
-  const gepeng = 1 - 0.38 * Math.exp(-Math.max(0, t - 9.82) * 13) * (t >= 9.82 ? 1 : 0);
-  const guncang = 9 * getar(t, 9.5, 11, 9) + 7 * getar(t, 9.82, 12, 10);
-  const tampilTitik = t < 3.2 || t > 6.88;
+    [0, AKHIR.x, AKHIR.y], [CUE.gasPol, AKHIR.x, AKHIR.y], [CUE.gasPol + 0.43, AKHIR.x, -160],
+    [SAAT.satuHal[0] + 0.1, 540, -160], [SAAT.satuHal[0] + 0.12, 540, 1090], [SAAT.satuHal[5] - 0.08, 540, 1090], [SAAT.satuHal[5] + 0.24, 540, 878], [SAAT.satuHal[5] + 0.56, 540, 1090], [CUE.hening + 0.04, 540, 1090], [CUE.niatMuncul - 0.06, 540, 640],
+    [CUE.niatMuncul + 0.12, 770, 560], [CUE.titikMendarat, TITIK_NIAT.x, TITIK_NIAT.y],
+  ], (p) => (t > CUE.niatMuncul + 0.13 ? p * p : t > SAAT.satuHal[5] - 0.08 && t <= SAAT.satuHal[5] + 0.25 ? 1 - (1 - p) ** 2 : t > SAAT.satuHal[5] + 0.25 && t < SAAT.satuHal[5] + 0.56 ? p * p : t > CUE.gasPol - 0.01 && t < CUE.gasPol + 0.47 ? p * p : kurva.halus(p)));
+  const nyala = gerak(t, CUE.gridPadamSelesai - 0.57, CUE.gridPadamSelesai - 0.02);
+  const r = t < CUE.gasPol + 0.47 ? 12 + nyala * 11 + denyut(t, CUE.gridPadamSelesai, 0.06, 0.25) * 9 : t < CUE.niatMuncul - 0.09 ? 24 : 32;
+  const gepeng = 1 - 0.38 * Math.exp(-Math.max(0, t - CUE.titikMendarat) * 13) * (t >= CUE.titikMendarat ? 1 : 0);
+  const guncang = 9 * getar(t, CUE.niatMuncul + 0.02, 11, 9) + 7 * getar(t, CUE.titikMendarat, 12, 10);
+  const tampilTitik = t < CUE.gasPol + 0.47 || t > SAAT.satuHal[0] + 0.1;
 
-  const lurus = pegas(t, 8.34, 260, 9);
-  const ketuk = denyut(t, 8.32, 0.03, 0.12);
+  const lurus = pegas(t, SAAT.satuHal[5] + 0.28, 260, 9);
+  const ketuk = denyut(t, SAAT.satuHal[5] + 0.26, 0.03, 0.12);
   const pn = pegas(t, CUE.niatMuncul - 0.04, 480, 27);
-  const redup = gerak(t, 10.52, 10.8, 0, 1, kurva.halus);
+  const redup = gerak(t, SAAT.jujur[0] - 0.23, SAAT.jujur[0] + 0.05, 0, 1, kurva.halus);
 
   return (
     <AbsoluteFill style={{transform: `translateY(${guncang}px)`}}>
@@ -147,8 +147,8 @@ export const S1Hook: React.FC = () => {
       <DaftarNgebut t={t} />
       <Jeda t={t} />
 
-      {/* 0–2.7 dtk · hook: teks sudah terbaca sejak frame pertama */}
-      <Kinetik kata={UCAP.seninTerakhir} baris={[2, 1, 2]} y={338} ukuran={132} skalaAksen={1.72} tebal={800} warna={W.krem} warnaAksen={W.emas} bayang={0.74} keluar={2.5} durasiKeluar={0.22} />
+      {/* hook: teks sudah terbaca sejak frame pertama */}
+      <Kinetik kata={UCAP.seninTerakhir} baris={[2, 1, 2]} y={338} ukuran={132} skalaAksen={1.72} tebal={800} warna={W.krem} warnaAksen={W.emas} bayang={0.74} sebelum={UCAP.ngebut} durasiKeluar={0.22} />
       {tag > 0 && keluarTag < 1 ? (
         <div style={{position: 'absolute', inset: 0, opacity: (1 - keluarTag) * jepit(tag * 1.4), transform: `translateY(${keluarTag * -260}px)`}}>
           <svg width={1080} height={1920} style={{position: 'absolute'}}>
@@ -161,10 +161,10 @@ export const S1Hook: React.FC = () => {
         </div>
       ) : null}
 
-      {/* 2.8–5.2 dtk · ngebut */}
+      {/* ngebut */}
       <Kinetik
         kata={UCAP.ngebut} baris={[2, 1, 3]} y={322} ukuran={80} skalaKuat={2.5} tebal={700} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" masuk="hentak"
-        keluar={CUE.rem - 0.02} durasiKeluar={0.14}
+        sebelum={UCAP.berhenti} durasiKeluar={0.14}
         tingkah={(tt, at, i) => {
           if (i !== 2) return {transform: `translateX(${(1 - gerak(tt, at - 0.05, at + 0.22)) * -120}px) skewX(-7deg)`};
           const m = gerak(tt, at - 0.06, at + 0.26);
@@ -176,33 +176,33 @@ export const S1Hook: React.FC = () => {
         }}
       />
 
-      {/* 5.3 dtk · rem mendadak */}
-      <Kinetik kata={UCAP.berhenti} baris={[1, 1]} y={432} ukuran={150} jarakBaris={1.02} tebal={800} warna={W.krem} warnaAksen={W.emas} masuk="hentak" keluar={6.5} durasiKeluar={0.24} />
+      {/* rem mendadak */}
+      <Kinetik kata={UCAP.berhenti} baris={[1, 1]} y={432} ukuran={150} jarakBaris={1.02} tebal={800} warna={W.krem} warnaAksen={W.emas} masuk="hentak" sebelum={UCAP.satuHal} durasiKeluar={0.24} />
 
-      {/* 6.8 dtk · satu hal yang perlu dibenerin: katanya miring, lalu diluruskan titik */}
+      {/* satu hal yang perlu dibenerin: katanya miring, lalu diluruskan titik */}
       <Kinetik
         kata={UCAP.satuHal} baris={[3, 2, 2]} y={420} ukuran={116} skalaKuat={1} jarakBaris={1.14} tebal={700} warna={W.krem} warnaAksen={W.emas} warnaKuat={W.emasTerang} keluar={CUE.hening} durasiKeluar={0.36}
         tingkah={(tt, at, i) => (i === 5 && tt > at - 0.05 ? {transform: `translateY(${(1 - lurus) * 20 - ketuk * 10}px) rotate(${(1 - lurus) * 8.5}deg)`, transformOrigin: '3% 78%'} : undefined)}
       />
 
-      {/* 9.5 dtk · NIAT. */}
-      <Riak x={TITIK_NIAT.x} y={TITIK_NIAT.y} p={gerak(t, 9.82, 11.0)} maks={900} tebal={9} />
-      <Riak x={TITIK_NIAT.x} y={TITIK_NIAT.y} p={gerak(t, 9.92, 11.2)} maks={620} tebal={5} />
+      {/* NIAT. */}
+      <Riak x={TITIK_NIAT.x} y={TITIK_NIAT.y} p={gerak(t, CUE.titikMendarat, CUE.titikMendarat + 1.18)} maks={900} tebal={9} />
+      <Riak x={TITIK_NIAT.x} y={TITIK_NIAT.y} p={gerak(t, CUE.titikMendarat + 0.1, CUE.titikMendarat + 1.38)} maks={620} tebal={5} />
       {t > CUE.niatMuncul - 0.05 && redup < 1 ? (
         <div
           data-qa="NIAT"
           style={{
             position: 'absolute', left: 130, top: 672, width: 780, fontFamily: FONT.aksen, fontStyle: 'italic', fontWeight: 560 + 120 * jepit(pn), fontSize: 430, lineHeight: 1, letterSpacing: '-0.045em',
             fontVariationSettings: '"SOFT" 40, "WONK" 1, "opsz" 144', color: W.krem, whiteSpace: 'nowrap',
-            opacity: jepit((t - CUE.niatMuncul + 0.05) / 0.05) * (1 - redup), transform: `scale(${1 + (1 - pn) * 0.32 + (t - 9.5) * 0.014})`, transformOrigin: '50% 62%',
+            opacity: jepit((t - CUE.niatMuncul + 0.05) / 0.05) * (1 - redup), transform: `scale(${1 + (1 - pn) * 0.24 + (t - CUE.niatMuncul - 0.02) * 0.014})`, transformOrigin: '23% 62%',
             filter: redup > 0 ? `blur(${redup * 14}px)` : pn < 0.8 ? `blur(${(0.8 - pn) * 16}px)` : undefined, textShadow: `0 0 90px ${alfa(W.emas, 0.45)}`,
           }}
         >
           Niat
         </div>
       ) : null}
-      {tampilTitik && t < 10.6 ? <Titik x={pos.x} y={pos.y - (t >= 9.8 ? r : 0)} r={r} cahaya={t < 3.2 ? 0.45 + nyala * 0.55 : 1} gepeng={gepeng} /> : null}
-      {t < 2.72 ? <Riak x={AKHIR.x} y={AKHIR.y} p={((t - 1.0) % 0.85) / 0.85} maks={120} tebal={4} /> : null}
+      {tampilTitik && t < SAAT.jujur[0] - 0.16 ? <Titik x={pos.x} y={pos.y - (t >= CUE.titikMendarat - 0.03 ? r : 0)} r={r} cahaya={t < CUE.gasPol + 0.47 ? 0.45 + nyala * 0.55 : 1} gepeng={gepeng} /> : null}
+      {t < CUE.gasPol ? <Riak x={AKHIR.x} y={AKHIR.y} p={((t - CUE.gridPadamSelesai + 0.02) % 0.85) / 0.85} maks={120} tebal={4} /> : null}
     </AbsoluteFill>
   );
 };

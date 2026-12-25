@@ -62,7 +62,7 @@ export const ZonaAman: React.FC = () => {
         const kata = el.dataset.kata !== undefined;
         if (!kata && el.querySelector('[data-kata]')) return;
         const o = opasitas(el);
-        if (o < 0.4) return;
+        if (o < 0.2) return;
         const induk = el.closest('[data-qa]') ?? el;
         let b = blok.indexOf(induk);
         if (b < 0) b = blok.push(induk) - 1;

@@ -11,7 +11,7 @@ import {lintas} from '../lib/lintasan';
 import {energi, useDetik} from '../lib/waktu';
 import {alfa, campurWarna} from '../lib/warna';
 import {FONT, W} from '../theme';
-import {CUE, UCAP} from '../timeline';
+import {CUE, SAAT, UCAP} from '../timeline';
 import {Y_TALI} from './S3Hadis';
 
 /** Orang lain yang "selalu lebih tinggi": tiang-tiang pembanding. */
@@ -20,8 +20,8 @@ const TIANG = [
 ];
 
 const Pembanding: React.FC<{t: number}> = ({t}) => {
-  if (t < CUE.pilar - 0.1 || t > 48.3) return null;
-  const turun = gerak(t, 47.72, 48.05, 0, 1, kurva.masuk);
+  if (t < CUE.pilar - 0.1 || t > CUE.kartuJatuh + 0.26) return null;
+  const turun = gerak(t, CUE.kartuJatuh - 0.33, CUE.kartuJatuh, 0, 1, kurva.masuk);
   return (
     <svg width={1080} height={1920} style={{position: 'absolute'}}>
       <defs>
@@ -44,12 +44,12 @@ const Pembanding: React.FC<{t: number}> = ({t}) => {
 
 /** Lencana pengakuan yang selalu lepas dari jangkauan. */
 const Pengakuan: React.FC<{t: number}> = ({t}) => {
-  const o = jendela(t, 46.5, 47.95, 0.18, 0.22);
+  const o = jendela(t, SAAT.pengakuan[5] - 0.02, CUE.kartuJatuh - 0.1, 0.18, 0.22);
   if (o <= 0) return null;
-  const lompat = gerak(t, 46.86, 47.1) * 74 + gerak(t, 47.28, 47.52) * 96;
-  const n = Math.round(gerak(t, 46.7, 47.7, 3, 128, kurva.lembut));
+  const lompat = gerak(t, CUE.kejar + 0.26, CUE.kejar + 0.5) * 74 + gerak(t, CUE.kejar + 0.68, CUE.kejar + 0.92) * 96;
+  const n = Math.round(gerak(t, CUE.kejar + 0.1, CUE.kejar + 1.1, 3, 128, kurva.lembut));
   return (
-    <div style={{position: 'absolute', left: 130, top: 930 - lompat, opacity: o, transform: `rotate(${-5 + Math.sin(t * 7) * 2}deg) scale(${pegas(t, 46.5, 300, 17)})`, transformOrigin: '30% 100%', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 26px 14px 20px', borderRadius: 40, background: '#E9E4D2', boxShadow: '0 18px 34px rgba(0,8,8,.45)', fontFamily: FONT.sans, fontWeight: 800, fontSize: 40, color: '#26302D', fontVariantNumeric: 'tabular-nums'}}>
+    <div style={{position: 'absolute', left: 130, top: 930 - lompat, opacity: o, transform: `rotate(${-5 + Math.sin(t * 7) * 2}deg) scale(${pegas(t, SAAT.pengakuan[5] - 0.02, 300, 17)})`, transformOrigin: '30% 100%', display: 'flex', alignItems: 'center', gap: 14, padding: '14px 26px 14px 20px', borderRadius: 40, background: '#E9E4D2', boxShadow: '0 18px 34px rgba(0,8,8,.45)', fontFamily: FONT.sans, fontWeight: 800, fontSize: 40, color: '#26302D', fontVariantNumeric: 'tabular-nums'}}>
       <svg width={40} height={38} viewBox="0 0 40 38"><path d="M20 35C8 26 2 19 2 11.5C2 5.8 6.4 2 11.4 2C15 2 18.2 4 20 7.2C21.8 4 25 2 28.6 2C33.6 2 38 5.8 38 11.5C38 19 32 26 20 35Z" fill={W.bata} /></svg>
       {n}
     </div>
@@ -92,51 +92,51 @@ export const S4Perspektif: React.FC = () => {
   const pagi = gerak(t, CUE.fajar - 0.35, CUE.fajar + 0.75, 0, 1, kurva.halus);
 
   // ——— tali/benang ———
-  const lebar = gerak(t, 44.3, 44.95, 0, 1, kurva.halus);
+  const lebar = gerak(t, CUE.redup - 0.12, CUE.redup + 0.53, 0, 1, kurva.halus);
   const x0 = campur(300, -60, lebar);
   const x1 = campur(780, 1140, lebar);
   const hentak = 34 * getar(t, CUE.kartuMendarat, 3.4, 5);
-  const beban = gerak(t, CUE.kartuMendarat, CUE.kartuMendarat + 0.35) * 60 + gerak(t, CUE.melorot, 49.95, 0, 1, kurva.lembut) * 262;
-  const terangkat = gerak(t, CUE.titikMasuk + 0.05, 52.85, 0, 1, kurva.halus);
+  const beban = gerak(t, CUE.kartuMendarat, CUE.kartuMendarat + 0.35) * 60 + gerak(t, CUE.melorot, CUE.melorot + 0.88, 0, 1, kurva.lembut) * 262;
+  const terangkat = gerak(t, CUE.titikMasuk + 0.05, CUE.fajar + 0.8, 0, 1, kurva.halus);
   const injak = BANDUL.reduce((v, b) => v + 26 * getar(t, CUE.bandul[b.ke] + 0.16, 2.6, 4.2), 0);
-  const naikLengkung = -104 * gerak(t, CUE.melengkung, CUE.melengkung + 1.0, 0, 1, kurva.halus) - 12 * gerak(t, 52.6, 57, 0, 1, kurva.halus);
-  const turun = (hentak + beban) * (1 - terangkat) + injak + naikLengkung + 20 * getar(t, 52.6, 1.6, 2.2) * -1;
-  const lepas = gerak(t, 58.86, 59.28, 0, 1, kurva.halus);
+  const naikLengkung = -104 * gerak(t, CUE.melengkung, CUE.melengkung + 1.0, 0, 1, kurva.halus) - 12 * gerak(t, CUE.fajar + 0.55, CUE.melengkung - 0.12, 0, 1, kurva.halus);
+  const turun = (hentak + beban) * (1 - terangkat) + injak + naikLengkung + 20 * getar(t, CUE.fajar + 0.55, 1.6, 2.2) * -1;
+  const lepas = gerak(t, SAAT.panik[0] - 0.33, SAAT.panik[0] + 0.09, 0, 1, kurva.halus);
   const g = tali(x0, x1, Y_TALI, turun, 0.5);
   const tengah = titikDi(g, 0.5);
 
   // ——— kartu kecil yang terasa berat ———
   const jatuh = gerak(t, CUE.kartuJatuh, CUE.kartuMendarat, 0, 1, (p) => p * p);
   const pijar = gerak(t, CUE.titikMasuk, CUE.titikMasuk + 0.6);
-  const kartuPergi = gerak(t, 52.75, 53.2, 0, 1, kurva.masuk);
+  const kartuPergi = gerak(t, SAAT.lelahmu[0] - 0.43, SAAT.lelahmu[0] + 0.02, 0, 1, kurva.masuk);
   const kartuAda = t > CUE.kartuJatuh - 0.02 && kartuPergi < 1;
   const melayang = terangkat * 46;
   const ky = campur(640, tengah[1] - 100, jatuh) - melayang;
   const remas = denyut(t, CUE.kartuMendarat, 0.04, 0.12);
 
   // ——— titik emas ———
-  const takut = gerak(t, 45.45, 46.2, 0, 1, kurva.halus);
+  const takut = gerak(t, CUE.pilar - 0.1, CUE.pilar + 0.65, 0, 1, kurva.halus);
   const xMula = TIANG[0].x;
   const pos = lintas(t, [
-    [44.3, TITIK_NUN.x, TITIK_NUN.y], [44.98, xMula, Y_TALI - 26, 150],
-    [46.82, xMula, Y_TALI - 26], [47.12, xMula + 4, Y_TALI - 26, 165], [47.26, xMula + 4, Y_TALI - 26], [47.6, xMula + 10, Y_TALI - 26, 205],
-    [47.8, xMula + 10, Y_TALI - 26], [48.1, 70, 760, 60], [48.12, 540, 420], [CUE.titikTurun, 540, 566], [CUE.titikMasuk, 540 - 126, ky + 48],
-  ], (p) => (t > CUE.titikTurun ? kurva.halus(p) : kurva.halus(p)));
-  const titikAda = t < 48.1 ? jepit((t - 44.3) / 0.14) * (1 - gerak(t, 47.86, 48.08)) : jendela(t, CUE.titikTurun, CUE.titikMasuk + 0.12, 0.3, 0.12);
-  const rTitik = t < 48.1 ? campur(24, 19, takut) : campur(30, 20, gerak(t, 50.9, CUE.titikMasuk));
+    [CUE.redup - 0.12, TITIK_NUN.x, TITIK_NUN.y], [CUE.redup + 0.56, xMula, Y_TALI - 26, 150],
+    [CUE.kejar + 0.22, xMula, Y_TALI - 26], [CUE.kejar + 0.52, xMula + 4, Y_TALI - 26, 165], [CUE.kejar + 0.66, xMula + 4, Y_TALI - 26], [CUE.kejar + 1, xMula + 10, Y_TALI - 26, 205],
+    [CUE.kartuJatuh - 0.25, xMula + 10, Y_TALI - 26], [CUE.kartuJatuh + 0.05, 70, 760, 60], [CUE.kartuJatuh + 0.07, 540, 420], [CUE.titikTurun, 540, 566], [CUE.titikMasuk, 540 - 126, ky + 48],
+  ], kurva.halus);
+  const titikAda = t < CUE.kartuJatuh + 0.04 ? jepit((t - CUE.redup + 0.12) / 0.14) * (1 - gerak(t, CUE.kartuJatuh - 0.19, CUE.kartuJatuh + 0.03)) : jendela(t, CUE.titikTurun, CUE.titikMasuk + 0.12, 0.3, 0.12);
+  const rTitik = t < CUE.kartuJatuh + 0.04 ? campur(24, 19, takut) : campur(30, 20, gerak(t, CUE.titikTurun + 0.55, CUE.titikMasuk));
 
-  const goyang = 10 * getar(t, CUE.kartuMendarat, 9, 9) + 5 * getar(t, 49.42, 7, 6);
-  const warnaTali = campurWarna(campurWarna(campurWarna(W.emasTua, W.emas, 0.45), '#A9B4AC', gerak(t, 44.9, 45.6)), W.emasTua, pagi);
+  const goyang = 10 * getar(t, CUE.kartuMendarat, 9, 9) + 5 * getar(t, SAAT.berat[4] + 0.02, 7, 6);
+  const warnaTali = campurWarna(campurWarna(campurWarna(W.emasTua, W.emas, 0.45), '#A9B4AC', gerak(t, CUE.redup + 0.48, CUE.redup + 1.18)), W.emasTua, pagi);
   const mekar = gerak(t, CUE.mekar - 0.05, CUE.mekar + 0.7);
 
   return (
     <AbsoluteFill style={{transform: `translateY(${goyang}px)`}}>
       {/* gelombang cahaya pagi menyebar dari kartu saat niat masuk */}
-      {t > CUE.titikMasuk && t < 53.6 ? (
+      {t > CUE.titikMasuk && t < SAAT.lelahmu[0] + 0.41 ? (
         <AbsoluteFill
           style={{
-            opacity: jendela(t, CUE.titikMasuk, 53.0, 0.25, 0.85),
-            background: `radial-gradient(circle at 540px ${ky + 50}px, rgba(255,248,230,.98) 0px, rgba(255,240,208,.9) ${gerak(t, CUE.titikMasuk, 52.7, 40, 900, kurva.halus)}px, rgba(255,234,190,0) ${gerak(t, CUE.titikMasuk, 52.7, 150, 1750, kurva.halus)}px)`,
+            opacity: jendela(t, CUE.titikMasuk, SAAT.lelahmu[0] - 0.18, 0.25, 0.85),
+            background: `radial-gradient(circle at 540px ${ky + 50}px, rgba(255,248,230,.98) 0px, rgba(255,240,208,.9) ${gerak(t, CUE.titikMasuk, CUE.fajar + 0.65, 40, 900, kurva.halus)}px, rgba(255,234,190,0) ${gerak(t, CUE.titikMasuk, CUE.fajar + 0.65, 150, 1750, kurva.halus)}px)`,
           }}
         />
       ) : null}
@@ -153,7 +153,7 @@ export const S4Perspektif: React.FC = () => {
       ) : null}
 
       {/* bandul yang duduk di benang */}
-      {t > 53 ? (
+      {t > SAAT.lelahmu[0] - 0.17 ? (
         <svg width={1080} height={1920} style={{position: 'absolute', overflow: 'visible', opacity: 1 - lepas}}>
           <defs>
             <radialGradient id="cakram" cx="0.4" cy="0.32"><stop offset="0" stopColor="#FFFEF8" /><stop offset="0.7" stopColor="#FFF4DA" /><stop offset="1" stopColor="#F9DFA5" /></radialGradient>
@@ -186,13 +186,13 @@ export const S4Perspektif: React.FC = () => {
       ) : null}
 
       {BANDUL.map((b) => { const q = titikDi(g, b.u); return <Riak key={b.k} x={q[0]} y={q[1] - 112} p={gerak(t, CUE.mekar, CUE.mekar + 1.0)} maks={250} warna={W.emasTua} tebal={5} />; })}
-      <Titik x={pos.x} y={pos.y} r={rTitik} cahaya={t < 48.1 ? campur(1, 0.55, takut) : 1} o={titikAda} gepeng={1 - 0.2 * (denyut(t, 47.12, 0.03, 0.08) + denyut(t, 47.6, 0.03, 0.08))} />
+      <Titik x={pos.x} y={pos.y} r={rTitik} cahaya={t < CUE.kartuJatuh + 0.04 ? campur(1, 0.55, takut) : 1} o={titikAda} gepeng={1 - 0.2 * (denyut(t, CUE.kejar + 0.52, 0.03, 0.08) + denyut(t, CUE.kejar + 1, 0.03, 0.08))} />
 
       {/* teks */}
-      <Kinetik kata={UCAP.pengakuan.slice(0, 5)} baris={[3, 2]} y={330} ukuran={86} skalaKuat={1.0} jarakBaris={1.14} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" keluar={46.36} durasiKeluar={0.2} />
-      <Kinetik kata={UCAP.pengakuan.slice(5)} baris={[2, 1]} y={330} ukuran={94} skalaKuat={1.24} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" keluar={47.8} durasiKeluar={0.22} />
+      <Kinetik kata={UCAP.pengakuan.slice(0, 5)} baris={[3, 2]} y={330} ukuran={86} skalaKuat={1.0} jarakBaris={1.14} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" sebelum={UCAP.pengakuan.slice(5)} durasiKeluar={0.2} />
+      <Kinetik kata={UCAP.pengakuan.slice(5)} baris={[2, 1]} y={330} ukuran={94} skalaKuat={1.24} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" sebelum={UCAP.berat} durasiKeluar={0.22} />
       <Kinetik
-        kata={UCAP.berat} baris={[3, 2]} y={330} ukuran={94} skalaKuat={1.62} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" keluar={50.02} durasiKeluar={0.28}
+        kata={UCAP.berat} baris={[3, 2]} y={330} ukuran={94} skalaKuat={1.62} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFFFFF" sebelum={UCAP.ibadah} durasiKeluar={0.28}
         tingkah={(tt, at, i) => {
           if (i !== 4) return undefined;
           const j = gerak(tt, at - 0.05, at + 0.13, 0, 1, (p) => p * p);
@@ -200,21 +200,21 @@ export const S4Perspektif: React.FC = () => {
           return {transform: `translateY(${(1 - j) * -52 + 12 * gerak(tt, at + 0.13, at + 0.6)}px) scale(${1 + tekan * 0.08}, ${1 - tekan * 0.24})`, transformOrigin: '0% 100%'};
         }}
       />
-      <Kinetik kata={UCAP.ibadah.slice(0, 2)} baris={[2]} y={330} ukuran={86} warna={W.krem} warnaAksen={W.emas} keluar={51.98} durasiKeluar={0.24} />
+      <Kinetik kata={UCAP.ibadah.slice(0, 2)} baris={[2]} y={330} ukuran={86} warna={W.krem} warnaAksen={W.emas} keluar={CUE.fajar - 0.07} durasiKeluar={0.24} />
       <IbadahTeks t={t} />
-      <Kinetik kata={UCAP.lelahmu} baris={[2, 3, 2]} y={330} ukuran={80} skalaKuat={1} jarakBaris={1.16} warna={W.emerald} warnaAksen={W.emasTua} warnaKuat={W.emeraldPekat} keluar={56.82} durasiKeluar={0.24} />
-      <Kinetik kata={UCAP.bernilai} baris={[2, 1]} y={330} ukuran={104} skalaAksen={2.0} warna={W.emerald} warnaAksen={W.emasTua} keluar={58.8} durasiKeluar={0.26} />
+      <Kinetik kata={UCAP.lelahmu} baris={[2, 3, 2]} y={330} ukuran={80} skalaKuat={1} jarakBaris={1.16} warna={W.emerald} warnaAksen={W.emasTua} warnaKuat={W.emeraldPekat} sebelum={UCAP.bernilai} durasiKeluar={0.24} />
+      <Kinetik kata={UCAP.bernilai} baris={[2, 1]} y={330} ukuran={104} skalaAksen={2.0} warna={W.emerald} warnaAksen={W.emasTua} sebelum={UCAP.panik} durasiKeluar={0.26} />
     </AbsoluteFill>
   );
 };
 
 /** "diniatkan sebagai ibadah..." berganti warna dari krem ke emerald ketika langit berubah menjadi pagi. */
 const IbadahTeks: React.FC<{t: number}> = ({t}) => {
-  const pagi = gerak(t, 51.96, 52.12, 0, 1, kurva.halus);
+  const pagi = gerak(t, CUE.fajar - 0.09, CUE.fajar + 0.07, 0, 1, kurva.halus);
   return (
     <Kinetik
       kata={UCAP.ibadah.slice(2)} baris={[2, 1]} y={430} ukuran={86} skalaAksen={2.3} jarakBaris={1.12} warna={campurWarna(W.krem, W.emerald, pagi)} warnaAksen={campurWarna(W.emasTerang, W.emasTua, pagi)}
-      keluar={52.92} durasiKeluar={0.24} bayanganTeks={`0 0 ${campur(26, 40, pagi)}px ${pagi < 0.5 ? alfa('#06211E', 0.75) : alfa('#FFF8E4', 0.8)}`}
+      sebelum={UCAP.lelahmu} durasiKeluar={0.24} bayanganTeks={`0 0 ${campur(26, 40, pagi)}px ${pagi < 0.5 ? alfa('#06211E', 0.75) : alfa('#FFF8E4', 0.8)}`}
     />
   );
 };

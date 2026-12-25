@@ -5,6 +5,7 @@ import {jepit, kunci} from '../lib/anim';
 import {energi, useDetik, waktuDunia} from '../lib/waktu';
 import {alfa, campurWarna} from '../lib/warna';
 import {suasanaPada, type Suasana} from '../suasana';
+import {CUE, SAAT} from '../timeline';
 import {Palem} from './Palem';
 
 const LAPIS = [
@@ -148,7 +149,7 @@ export const Atmosfer: React.FC<{matahariX?: number}> = ({matahariX = 540}) => {
   const e = energi(t);
   const garis = useMemo(() => LAPIS.map(punggung), []);
   // dorongan kamera sangat pelan supaya latar tidak pernah diam
-  const zoom = kunci(t, [[0, 1.0], [5.2, 1.05], [9.4, 1.05], [10.6, 1.1], [20, 1.02], [24, 1.0], [36, 1.0], [52, 1.02], [59, 1.07], [69, 1.0], [80, 1.06]]);
+  const zoom = kunci(t, [[0, 1.0], [CUE.rem - 0.04, 1.05], [CUE.niatMuncul - 0.08, 1.05], [SAAT.jujur[0] - 0.15, 1.1], [CUE.cakrawalaRedup + 0.5, 1.02], [CUE.benangKencang + 0.13, 1.0], [CUE.keluarGerbang + 0.7, 1.0], [CUE.fajar - 0.05, 1.02], [SAAT.panik[0] - 0.19, 1.07], [CUE.jalan - 0.2, 1.0], [CUE.outro + 0.05, 1.06]]);
   const ufuk = s.ufukY;
   return (
     <AbsoluteFill style={{backgroundColor: s.atas, overflow: 'hidden'}}>

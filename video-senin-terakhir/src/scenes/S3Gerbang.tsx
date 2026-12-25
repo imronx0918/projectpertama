@@ -11,7 +11,7 @@ import {lintas} from '../lib/lintasan';
 import {energi, useDetik} from '../lib/waktu';
 import {alfa} from '../lib/warna';
 import {FONT, W} from '../theme';
-import {CUE, UCAP} from '../timeline';
+import {CUE, SAAT, UCAP} from '../timeline';
 
 const CX = 540;
 const DASAR = 1450;
@@ -68,7 +68,7 @@ const Bintang: React.FC<{t: number; o?: number}> = ({t, o = 1}) => (
 
 /** Dunia 1 — kelahiran: cahaya terbit di ufuk padang & bukit. Hanya simbol, tanpa penggambaran sosok. */
 const DuniaLahir: React.FC<{t: number}> = ({t}) => {
-  const lahir = gerak(t, 28.5, 30.1);
+  const lahir = gerak(t, SAAT.dilahirkan[5] - 0.43, CUE.gerbang2 + 0.38);
   const e = energi(t);
   return (
     <g>
@@ -84,7 +84,7 @@ const DuniaLahir: React.FC<{t: number}> = ({t}) => {
       </g>
       <circle cx={540} cy={1290} r={330 + e * 20} fill="url(#w1sun)" opacity={0.55 + 0.45 * lahir} />
       {[0, 1, 2, 3, 4, 5].map((i) => {
-        const p = gerak(t, 28.75 + i * 0.09, 29.9 + i * 0.09);
+        const p = gerak(t, SAAT.dilahirkan[5] - 0.18 + i * 0.09, SAAT.dilahirkan[5] + 0.97 + i * 0.09);
         return <circle key={i} cx={540} cy={1290} r={(96 + i * 54) * p} fill="none" stroke={W.emasTerang} strokeWidth={2.6 - i * 0.28} opacity={(0.85 - i * 0.12) * p} />;
       })}
       <path d="M200 1290C260 1240 300 1262 350 1228C392 1202 430 1262 480 1276C540 1292 590 1276 640 1254C690 1232 730 1196 780 1226C820 1250 850 1240 880 1256V1500H200Z" fill="#15594A" />
@@ -99,8 +99,8 @@ const DuniaLahir: React.FC<{t: number}> = ({t}) => {
 
 /** Dunia 2 — wahyu: seberkas cahaya turun ke puncak bukit. */
 const DuniaWahyu: React.FC<{t: number}> = ({t}) => {
-  const turun = gerak(t, 30.0, 30.75, 0, 1, kurva.halus);
-  const kena = gerak(t, 30.5, 31.3);
+  const turun = gerak(t, SAAT.wahyu[0] + 0.01, SAAT.wahyu[1] + 0.36, 0, 1, kurva.halus);
+  const kena = gerak(t, SAAT.wahyu[1] + 0.11, CUE.gerbang3);
   const yb = campur(640, 1150, turun);
   return (
     <g>
@@ -114,7 +114,7 @@ const DuniaWahyu: React.FC<{t: number}> = ({t}) => {
       <path d="M456 1120C480 1074 500 1046 536 1040C566 1036 580 1066 604 1112" fill="none" stroke={W.emasTerang} strokeWidth={4} strokeLinecap="round" opacity={kena} />
       <path d="M200 1400C330 1352 430 1392 540 1380C670 1366 780 1396 880 1370V1500H200Z" fill="#052620" />
       {new Array(18).fill(0).map((_, i) => {
-        const f = ((t - 29.6) * (0.55 + (i % 5) * 0.07) + i * 0.137) % 1;
+        const f = ((t - CUE.gerbang2 + 0.12) * (0.55 + (i % 5) * 0.07) + i * 0.137) % 1;
         const y = campur(650, 1035, f);
         if (y > yb) return null;
         const x = 540 + Math.sin(i * 2.4) * (12 + 78 * f);
@@ -127,9 +127,9 @@ const DuniaWahyu: React.FC<{t: number}> = ({t}) => {
 
 /** Posisi lembar catatan ke-i yang naik menuju cahaya. */
 const posLembar = (t: number, i: number) => {
-  const mulai = 29.75 + i * 0.44;
+  const mulai = CUE.gerbang3 - 1.55 + i * 0.44;
   const f = jepit((t - mulai) / 3.7);
-  const rapi = gerak(t, 33.85, 34.7, 0, 1, kurva.halus);
+  const rapi = gerak(t, SAAT.amal[7] - 0.06, SAAT.amal[7] + 0.79, 0, 1, kurva.halus);
   const sisi = i % 2 ? 1 : -1;
   const x0 = 540 + sisi * (118 + 46 * Math.sin(i * 1.7));
   const kolom = 540 + sisi * 104 * (1 - f * 0.62);
@@ -145,7 +145,7 @@ const posLembar = (t: number, i: number) => {
 
 /** Dunia 3 — catatan amal terangkat menuju cahaya. */
 const DuniaAmal: React.FC<{t: number}> = ({t}) => {
-  const hadap = gerak(t, 33.8, 35.0);
+  const hadap = gerak(t, SAAT.amal[7] - 0.11, SAAT.amal[7] + 1.09);
   return (
     <g>
       <rect x={200} y={600} width={680} height={900} fill="url(#w3)" />
@@ -227,15 +227,15 @@ export const S3Gerbang: React.FC = () => {
   const napas = (dari: number) => 1 + Math.max(0, t - dari) * 0.016;
   const e = energi(t);
 
-  const ruang3 = (s: number, o = 1) => <Ruang t={t} k={2} skala={s * napas(32) * lewat(q4)} o={o} dalam={1 + q4 * 0.5} tanpaDunia={jepit(q4 * 1.7)} />;
+  const ruang3 = (s: number, o = 1) => <Ruang t={t} k={2} skala={s * napas(CUE.gerbang3 + 0.7) * lewat(q4)} o={o} dalam={1 + q4 * 0.5} tanpaDunia={jepit(q4 * 1.7)} />;
   const ruang2 = (s: number, o = 1) => (
-    <Ruang t={t} k={1} skala={s * napas(30.4) * lewat(q3)} o={o} dalam={1 + q3 * 0.8}>{q3 > 0 ? ruang3(datang(q3) / lewat(q3) / napas(30.4), jepit(q3 * 3)) : null}</Ruang>
+    <Ruang t={t} k={1} skala={s * napas(CUE.gerbang2 + 0.68) * lewat(q3)} o={o} dalam={1 + q3 * 0.8}>{q3 > 0 ? ruang3(datang(q3) / lewat(q3) / napas(CUE.gerbang2 + 0.68), jepit(q3 * 3)) : null}</Ruang>
   );
 
   const pos = lintas(t, [
-    [27.95, 540, 940], [29.72, 540, 940], [30.0, 540, 770], [30.1, 540, 770], [30.78, 540, 1046], [31.3, 540, 1046], [31.95, 540, 1180], [32.4, 540, 1180], [34.9, 540, 742], [35.3, 540, 742], [36.1, 540, 700],
+    [CUE.gerbang1 + 0.6, 540, 940], [CUE.gerbang2, 540, 940], [SAAT.wahyu[0] + 0.01, 540, 770], [CUE.gerbang2 + 0.38, 540, 770], [SAAT.wahyu[1] + 0.39, 540, 1046], [CUE.gerbang3, 540, 1046], [CUE.gerbang3 + 0.65, 540, 1180], [CUE.gerbang3 + 1.1, 540, 1180], [CUE.keluarGerbang - 0.4, 540, 742], [CUE.keluarGerbang, 540, 742], [CUE.keluarGerbang + 0.8, 540, 700],
   ]);
-  const r = kunci(t, [[27.9, 27], [28.5, 21], [28.95, 30], [29.7, 22], [30.75, 24], [31.3, 20], [34.9, 26], [36, 20]]);
+  const r = kunci(t, [[CUE.gerbang1 + 0.55, 27], [SAAT.dilahirkan[5] - 0.43, 21], [SAAT.dilahirkan[5] + 0.02, 30], [CUE.gerbang2 - 0.02, 22], [SAAT.wahyu[1] + 0.36, 24], [CUE.gerbang3, 20], [CUE.keluarGerbang - 0.4, 26], [CUE.keluarGerbang + 0.7, 20]]);
 
   return (
     <AbsoluteFill>
@@ -244,33 +244,33 @@ export const S3Gerbang: React.FC = () => {
         <Gradasi />
         {q3 < 1 ? (
           q2 < 1 ? (
-            <Ruang t={t} k={0} skala={campur(1.1, 1, masuk) * napas(28) * lewat(q2)} dalam={1 + q2 * 0.8}>
-              {q2 > 0 ? ruang2(datang(q2) / lewat(q2) / napas(28), jepit(q2 * 3)) : null}
+            <Ruang t={t} k={0} skala={campur(1.1, 1, masuk) * napas(CUE.gerbang1 + 0.65) * lewat(q2)} dalam={1 + q2 * 0.8}>
+              {q2 > 0 ? ruang2(datang(q2) / lewat(q2) / napas(CUE.gerbang1 + 0.65), jepit(q2 * 3)) : null}
             </Ruang>
           ) : ruang2(1)
         ) : ruang3(1)}
       </svg>
       <AbsoluteFill style={{opacity: masuk * (1 - q4), background: 'linear-gradient(to bottom, rgba(3,26,22,.86) 0px, rgba(3,26,22,.62) 470px, rgba(3,26,22,0) 700px)'}} />
 
-      <Riak x={540} y={940} p={gerak(t, 28.93, 30.2)} maks={360} tebal={5} />
-      <Riak x={540} y={1046} p={gerak(t, 30.74, 31.8)} maks={330} tebal={6} />
-      {t > 28.6 && t < 29.85 ? (
-        <svg width={1080} height={1920} style={{position: 'absolute', opacity: jendela(t, 28.7, 29.85, 0.3, 0.2)}}>
+      <Riak x={540} y={940} p={gerak(t, SAAT.dilahirkan[5], SAAT.dilahirkan[5] + 1.27)} maks={360} tebal={5} />
+      <Riak x={540} y={1046} p={gerak(t, SAAT.wahyu[1] + 0.35, SAAT.wahyu[1] + 1.41)} maks={330} tebal={6} />
+      {t > SAAT.dilahirkan[5] - 0.32 && t < CUE.gerbang2 + 0.13 ? (
+        <svg width={1080} height={1920} style={{position: 'absolute', opacity: jendela(t, SAAT.dilahirkan[5] - 0.23, CUE.gerbang2 + 0.13, 0.3, 0.2)}}>
           {[0, 1].map((i) => {
-            const L = (i ? 92 : 128) * (0.8 + e * 0.35) * gerak(t, 28.7, 29.2);
+            const L = (i ? 92 : 128) * (0.8 + e * 0.35) * gerak(t, SAAT.dilahirkan[5] - 0.23, SAAT.dilahirkan[5] + 0.27);
             return <path key={i} d={i ? `M${540 - L} 940Q540 936 ${540 + L} 940Q540 944 ${540 - L} 940Z` : `M540 ${940 - L}Q536 940 540 ${940 + L}Q544 940 540 ${940 - L}Z`} fill="#FFF1C9" />;
           })}
         </svg>
       ) : null}
-      <Titik x={pos.x} y={pos.y} r={r + denyut(t, 28.93, 0.08, 0.4) * 8} o={jendela(t, 27.95, 36.05, 0.1, 0.3) * (t < 28.0 ? 1 : 1)} />
+      <Titik x={pos.x} y={pos.y} r={r + denyut(t, SAAT.dilahirkan[5], 0.08, 0.4) * 8} o={t >= CUE.gerbang1 + 0.6 && t < CUE.keluarGerbang + 0.75 ? 1 : 0} />
 
-      <Kinetik kata={UCAP.dilahirkan} baris={[3, 2, 1]} y={296} ukuran={86} skalaKuat={1.06} skalaAksen={1.34} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} keluar={29.66} durasiKeluar={0.24} />
-      <Rujukan t={t} teks="HR. Muslim" a={28.45} b={29.85} />
-      <Kinetik kata={UCAP.wahyu} baris={[1, 1]} y={326} ukuran={108} skalaAksen={1.3} jarakBaris={1.18} warna={W.krem} warnaAksen={W.emas} keluar={31.24} durasiKeluar={0.2} />
-      <Rujukan t={t} teks="HR. Muslim" a={30.3} b={31.42} />
-      <Kinetik kata={UCAP.amal.slice(0, 4)} baris={[2, 2]} y={330} ukuran={110} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} keluar={32.68} durasiKeluar={0.2} />
-      <Kinetik kata={UCAP.amal.slice(4)} baris={[3, 1, 2]} y={292} ukuran={80} skalaAksen={1.34} jarakBaris={1.2} rapat={0.94} warna={W.krem} warnaAksen={W.emas} warnaKuat={W.krem} keluar={35.32} durasiKeluar={0.28} />
-      <Rujukan t={t} teks="HR. At-Tirmidzi" a={32.9} b={35.5} />
+      <Kinetik kata={UCAP.dilahirkan} baris={[3, 2, 1]} y={296} ukuran={86} skalaKuat={1.06} skalaAksen={1.34} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} sebelum={UCAP.wahyu} durasiKeluar={0.24} />
+      <Rujukan t={t} teks="HR. Muslim" a={SAAT.dilahirkan[3] + 0.06} b={CUE.gerbang2 + 0.13} />
+      <Kinetik kata={UCAP.wahyu} baris={[1, 1]} y={326} ukuran={108} skalaAksen={1.3} jarakBaris={1.18} warna={W.krem} warnaAksen={W.emas} sebelum={UCAP.amal} durasiKeluar={0.2} />
+      <Rujukan t={t} teks="HR. Muslim" a={SAAT.wahyu[1] - 0.09} b={CUE.gerbang3 + 0.12} />
+      <Kinetik kata={UCAP.amal.slice(0, 4)} baris={[2, 2]} y={330} ukuran={110} jarakBaris={1.1} warna={W.krem} warnaAksen={W.emas} sebelum={UCAP.amal.slice(4)} durasiKeluar={0.2} />
+      <Kinetik kata={UCAP.amal.slice(4)} baris={[3, 1, 2]} y={292} ukuran={80} skalaAksen={1.34} jarakBaris={1.2} rapat={0.94} warna={W.krem} warnaAksen={W.emas} warnaKuat={W.krem} keluar={CUE.keluarGerbang + 0.02} durasiKeluar={0.28} />
+      <Rujukan t={t} teks="HR. At-Tirmidzi" a={SAAT.amal[4] - 0.01} b={CUE.keluarGerbang + 0.2} />
     </AbsoluteFill>
   );
 };

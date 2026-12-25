@@ -12,7 +12,7 @@ import {lintas} from '../lib/lintasan';
 import {useDetik} from '../lib/waktu';
 import {alfa, campurWarna} from '../lib/warna';
 import {FONT, W} from '../theme';
-import {BABAK, CUE, UCAP, type Kata} from '../timeline';
+import {BABAK, CUE, SAAT, UCAP, type Kata} from '../timeline';
 import {TITIK_NIAT} from './S1Hook';
 
 const NOTIF: readonly {teks: string; n?: string; x: number; y: number; r: number}[] = [
@@ -25,8 +25,8 @@ const NOTIF: readonly {teks: string; n?: string; x: number; y: number; r: number
 ];
 
 const Notif: React.FC<{t: number}> = ({t}) => {
-  const pergi = gerak(t, 14.86, 15.16, 0, 1, kurva.masuk);
-  if (t < 13.4 || pergi >= 1) return null;
+  const pergi = gerak(t, CUE.tumpuk - 0.44, CUE.tumpuk - 0.14, 0, 1, kurva.masuk);
+  if (t < CUE.notif - 0.51 || pergi >= 1) return null;
   return (
     <>
       {NOTIF.map((q, i) => {
@@ -52,12 +52,12 @@ const Notif: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const JATUH = [15.28, 15.5, 15.7, 15.9, 16.06, 16.2];
+const JATUH = [-0.02, 0.2, 0.4, 0.6, 0.76, 0.9].map((d) => CUE.tumpuk + d);
 
 /** Kepala siluet + tumpukan kartu yang menekannya turun. */
 const Kepala: React.FC<{t: number; dy: number}> = ({t, dy}) => {
-  const naik = gerak(t, 11.55, 12.35, 0, 1, kurva.keluar);
-  if (naik <= 0 || t > 17.2) return null;
+  const naik = gerak(t, SAAT.rame[0] - 0.25, SAAT.rame[0] + 0.55, 0, 1, kurva.keluar);
+  if (naik <= 0 || t > CUE.cincin + 0.59) return null;
   return (
     <svg width={1080} height={1920} style={{position: 'absolute', overflow: 'visible', opacity: jepit(naik * 1.6)}}>
       <defs>
@@ -81,7 +81,7 @@ const Kepala: React.FC<{t: number; dy: number}> = ({t, dy}) => {
 };
 
 const Tumpukan: React.FC<{t: number; dasar: number}> = ({t, dasar}) => {
-  if (t < 15 || t > 17.25) return null;
+  if (t < CUE.tumpuk - 0.31 || t > CUE.cincin + 0.63) return null;
   const runtuh = Math.max(0, t - CUE.cincin);
   return (
     <>
@@ -120,9 +120,9 @@ const Tercecer: React.FC<{t: number; kata: Kata; y: number; keluar: number}> = (
 };
 
 const Jam: React.FC<{t: number}> = ({t}) => {
-  const o = jendela(t, 19.75, 21.75, 0.45, 0.35);
+  const o = jendela(t, SAAT.siang[0] - 0.07, CUE.hatiDigambar + 0.03, 0.45, 0.35);
   if (o <= 0) return null;
-  const ganti = gerak(t, 20.62, 20.9, 0, 1, kurva.halus);
+  const ganti = gerak(t, SAAT.siang[3] - 0.08, SAAT.siang[3] + 0.2, 0, 1, kurva.halus);
   const digit: React.CSSProperties = {position: 'absolute', left: 0, top: 0};
   return (
     <div style={{position: 'absolute', left: 130, width: 820, top: 812, opacity: o, textAlign: 'center', fontFamily: FONT.sans, fontWeight: 250, fontSize: 250, letterSpacing: '-0.055em', lineHeight: 1, color: alfa(W.krem, 0.92), fontVariantNumeric: 'tabular-nums'}}>
@@ -137,10 +137,10 @@ const Jam: React.FC<{t: number}> = ({t}) => {
 
 /** Isi hati seperti baterai yang tinggal sedikit. */
 const IsiHati: React.FC<{t: number}> = ({t}) => {
-  const o = jendela(t, 22.08, 23.55, 0.24, 0.35);
+  const o = jendela(t, CUE.hatiDigambar + 0.36, CUE.benangLunglai + 0.25, 0.24, 0.35);
   if (o <= 0) return null;
-  const level = campur(0.62, 0.13, gerak(t, 22.2, 23.05, 0, 1, kurva.halus));
-  const kedip = t > 22.9 ? 0.55 + 0.45 * Math.sign(Math.sin((t - 22.9) * 17)) : 1;
+  const level = campur(0.62, 0.13, gerak(t, SAAT.capek[3] - 0.5, SAAT.capek[3] + 0.35, 0, 1, kurva.halus));
+  const kedip = t > SAAT.capek[3] + 0.21 ? 0.55 + 0.45 * Math.sign(Math.sin((t - SAAT.capek[3] - 0.2) * 17)) : 1;
   const atas = 1320 - level * 470;
   let gel = `M200 ${atas}`;
   for (let x = 200; x <= 880; x += 20) gel += `L${x} ${(atas + Math.sin(x * 0.018 + t * 5) * 9).toFixed(1)}`;
@@ -150,7 +150,7 @@ const IsiHati: React.FC<{t: number}> = ({t}) => {
       <clipPath id="hatiKlip"><path d={`M${g.map((q) => q.join(' ')).join('L')}Z`} /></clipPath>
       <g clipPath="url(#hatiKlip)">
         <rect x={200} y={800} width={680} height={560} fill={alfa('#0B1316', 0.55)} />
-        <path d={`${gel}L880 1400L200 1400Z`} fill={campurWarna(W.emas, W.bata, gerak(t, 22.3, 22.95))} opacity={0.82 * (0.7 + 0.3 * kedip)} />
+        <path d={`${gel}L880 1400L200 1400Z`} fill={campurWarna(W.emas, W.bata, gerak(t, SAAT.capek[3] - 0.4, SAAT.capek[3] + 0.25))} opacity={0.82 * (0.7 + 0.3 * kedip)} />
       </g>
       <text x={540} y={1120} textAnchor="middle" fontFamily={FONT.sans} fontWeight={800} fontSize={104} letterSpacing="-4" fill={W.krem} opacity={0.7 + 0.3 * kedip}>
         {Math.round(level * 100 - 4)}%
@@ -176,7 +176,7 @@ export const benangBlues = (t: number, dy = 0): Garis => {
 };
 
 const LINTASAN_LAIN = new Array(8).fill(0).map((_, i) => ({
-  y: 1130 + [-150, -96, -48, 52, 104, 158, -196, 206][i], at: 18.04 + [0, 0.13, 0.3, 0.08, 0.24, 0.4, 0.48, 0.55][i], r: [17, 22, 15, 24, 17, 20, 13, 14][i],
+  y: 1130 + [-150, -96, -48, 52, 104, 158, -196, 206][i], at: CUE.lintasan + 0.06 + [0, 0.13, 0.3, 0.08, 0.24, 0.4, 0.48, 0.55][i], r: [17, 22, 15, 24, 17, 20, 13, 14][i],
 }));
 
 export const S2Blues: React.FC = () => {
@@ -184,22 +184,22 @@ export const S2Blues: React.FC = () => {
   // beban menekan kepala: tiap kartu mendarat, kepala turun sedikit
   const tekan = JATUH.reduce((v, at) => v + pegas(t, at, 260, 15) * 26, 0);
   const jatuhKepala = Math.max(0, t - CUE.cincin) ** 2 * 5200;
-  const turunAwal = gerak(t, 14.8, 15.25, 0, 176, kurva.halus);
+  const turunAwal = gerak(t, CUE.tumpuk - 0.5, CUE.tumpuk - 0.05, 0, 176, kurva.halus);
   const dy = turunAwal + tekan;
 
   const g = benangBlues(t, dy);
-  const persen = 0.64 + 0.03 * jendela(t, 17.28, 17.52, 0.12, 0.1) + 0.018 * jendela(t, 17.6, 17.8, 0.08, 0.1);
-  const tulis = gerak(t, CUE.coretMulai, 15.3, 0, 1, (p) => p ** 1.5);
+  const persen = 0.64 + 0.03 * jendela(t, SAAT.belumKelar[2] - 0.05, SAAT.belumKelar[2] + 0.19, 0.12, 0.1) + 0.018 * jendela(t, SAAT.belumKelar[2] + 0.27, SAAT.belumKelar[2] + 0.47, 0.08, 0.1);
+  const tulis = gerak(t, CUE.coretMulai, CUE.tumpuk, 0, 1, (p) => p ** 1.5);
   const sampai = t < CUE.cincin ? tulis : campur(1, persen, gerak(t, CUE.cincin, CUE.cincin + 0.4, 0, 1, kurva.halus)) + (1 - persen) * gerak(t, CUE.lintasan, CUE.lintasan + 0.3, 0, 1, kurva.halus);
   const ujung = titikDi(g, sampai);
 
   // titik emas mengikuti ujung benang; di luar itu punya jalurnya sendiri
-  const awal = lintas(t, [[10.6, TITIK_NIAT.x, TITIK_NIAT.y - 32], [10.8, 566, 808, 60], [11.5, 566, 808], [CUE.coretMulai, 566, 1064, 150]]);
+  const awal = lintas(t, [[SAAT.jujur[0] - 0.15, TITIK_NIAT.x, TITIK_NIAT.y - 32], [SAAT.jujur[0] + 0.05, 566, 808, 60], [SAAT.jujur[0] + 0.75, 566, 808], [CUE.coretMulai, 566, 1064, 150]]);
   let px = t < CUE.coretMulai ? awal.x : ujung[0];
   let py = t < CUE.coretMulai ? awal.y : ujung[1];
   if (t > CUE.lintasan) {
     const ke = gerak(t, CUE.lintasan, CUE.lintasan + 0.35, 0, 1, kurva.halus);
-    px = campur(px, 236 + gerak(t, 18.4, 19.4, 0, 60, kurva.linear), ke);
+    px = campur(px, 236 + gerak(t, SAAT.ketinggalan[2] - 0.09, SAAT.ketinggalan[2] + 0.91, 0, 60, kurva.linear), ke);
     py = campur(py, 1130, ke);
     const ke2 = gerak(t, CUE.cakrawalaRedup, CUE.cakrawalaRedup + 0.75, 0, 1, kurva.halus);
     px = campur(px, 540, ke2);
@@ -209,15 +209,15 @@ export const S2Blues: React.FC = () => {
     const ke4 = gerak(t, CUE.benangLunglai, CUE.benangLunglai + 0.6, 0, 1, kurva.halus);
     py = campur(py, 1240 + 250 - 14, ke4);
   }
-  const gugup = t > 17 && t < 18 ? riak(t * 26, 3) * 5 : t > 18.3 && t < 19.4 ? riak(t * 22, 5) * 4 : 0;
-  const redupTitik = t < 21.7 ? 1 : campur(1, 0.32, gerak(t, 21.9, 23.0));
-  const kecil = t < 10.8 ? 32 : t < CUE.coretMulai ? 20 : t < 16.6 ? 15 : t < 19.5 ? 24 : campur(24, 40, gerak(t, 19.5, 20.2)) * (t > 21.7 ? campur(1, 0.5, gerak(t, 21.7, 22.1)) : 1);
-  const warnaBenang = campurWarna('#DCE8E2', '#9DB0AE', gerak(t, 21.9, 23.2));
+  const gugup = t > SAAT.belumKelar[2] - 0.32 && t < CUE.lintasan + 0.01 ? riak(t * 26, 3) * 5 : t > SAAT.ketinggalan[2] - 0.18 && t < SAAT.ketinggalan[2] + 0.9 ? riak(t * 22, 5) * 4 : 0;
+  const redupTitik = t < CUE.hatiDigambar - 0.03 ? 1 : campur(1, 0.32, gerak(t, CUE.hatiDigambar + 0.18, CUE.hatiDigambar + 1.28));
+  const kecil = t < SAAT.jujur[0] + 0.04 ? 32 : t < CUE.coretMulai ? 20 : t < CUE.cincin - 0.03 ? 15 : t < CUE.cakrawalaRedup - 0.01 ? 24 : campur(24, 40, gerak(t, CUE.cakrawalaRedup, CUE.cakrawalaRedup + 0.7)) * (t > CUE.hatiDigambar - 0.01 ? campur(1, 0.5, gerak(t, CUE.hatiDigambar - 0.02, CUE.hatiDigambar + 0.38)) : 1);
+  const warnaBenang = campurWarna('#DCE8E2', '#9DB0AE', gerak(t, CUE.hatiDigambar + 0.18, CUE.hatiDigambar + 1.48));
 
   const oper = t >= BABAK.istimewa.dari - 1e-3; // mulai sini benang & titik digambar babak 3
 
-  const gelembung = pegas(t, 10.7, 300, 19);
-  const pergiG = gerak(t, 11.42, 11.72, 0, 1, kurva.masuk);
+  const gelembung = pegas(t, SAAT.jujur[0] - 0.05, 300, 19);
+  const pergiG = gerak(t, SAAT.rame[0] - 0.38, SAAT.rame[0] - 0.08, 0, 1, kurva.masuk);
 
   return (
     <AbsoluteFill>
@@ -245,29 +245,29 @@ export const S2Blues: React.FC = () => {
       ) : null}
 
       <Kinetik
-        kata={UCAP.rame} baris={[3, 3, 3]} y={330} ukuran={88} skalaKuat={1.24} jarakBaris={1.14} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFD9A0" keluar={14.72} durasiKeluar={0.26}
+        kata={UCAP.rame} baris={[3, 3, 3]} y={330} ukuran={88} skalaKuat={1.24} jarakBaris={1.14} warna={W.krem} warnaAksen={W.emas} warnaKuat="#FFD9A0" sebelum={UCAP.numpuk} durasiKeluar={0.26}
         tingkah={(tt, at, i) => (i === 7 && tt > at ? {transform: `translate(${riak(tt * 24, 1) * 6}px, ${riak(tt * 27, 2) * 5}px) rotate(${riak(tt * 19, 3) * 3}deg)`} : undefined)}
       />
 
       <Kinetik
-        kata={UCAP.numpuk} baris={[2, 2]} y={330} ukuran={104} skalaKuat={1.18} warna={W.krem} warnaAksen={W.emas} keluar={16.5} durasiKeluar={0.2}
+        kata={UCAP.numpuk} baris={[2, 2]} y={330} ukuran={104} skalaKuat={1.18} warna={W.krem} warnaAksen={W.emas} sebelum={UCAP.belumKelar} durasiKeluar={0.2}
         tingkah={(tt, at, i) => (i === 3 ? {transform: `scaleY(${1 - 0.2 * denyut(tt, at + 0.14, 0.05, 0.16)}) translateY(${(1 - pegas(tt, at - 0.05, 420, 24)) * -90}px)`, transformOrigin: '50% 100%'} : undefined)}
       />
 
       {/* target yang tak kunjung penuh */}
-      {t > CUE.cincin && t < 18.4 ? (
-        <svg width={1080} height={1920} style={{position: 'absolute', opacity: jendela(t, CUE.cincin + 0.3, 18.12, 0.25, 0.18)}}>
+      {t > CUE.cincin && t < SAAT.ketinggalan[2] - 0.1 ? (
+        <svg width={1080} height={1920} style={{position: 'absolute', opacity: jendela(t, CUE.cincin + 0.3, CUE.lintasan + 0.14, 0.25, 0.18)}}>
           <circle cx={540} cy={1100} r={246} fill="none" stroke={alfa('#CFE0DA', 0.13)} strokeWidth={9} />
           <text x={540} y={1152} textAnchor="middle" fontFamily={FONT.sans} fontWeight={800} fontSize={150} letterSpacing="-7" fill={W.krem} transform={`translate(${gugup * 0.5} 0)`}>{Math.round(persen * 100)}%</text>
         </svg>
       ) : null}
       <Kinetik
-        kata={UCAP.belumKelar} baris={[1, 2]} y={330} ukuran={104} skalaKuat={1.18} warna={W.krem} warnaAksen={W.emas} keluar={17.86} durasiKeluar={0.18}
+        kata={UCAP.belumKelar} baris={[1, 2]} y={330} ukuran={104} skalaKuat={1.18} warna={W.krem} warnaAksen={W.emas} sebelum={UCAP.ketinggalan} durasiKeluar={0.18}
         tingkah={(tt, at, i) => (i === 2 && tt > at ? {transform: `translateX(${riak(tt * 30, 8) * 5 * jepit(1.2 - (tt - at) * 1.6)}px)`} : undefined)}
       />
 
       {/* yang lain melesat, titik kita tertinggal */}
-      {t > 18 && t < 19.9 ? (
+      {t > CUE.lintasan + 0.03 && t < SAAT.siang[0] + 0.07 ? (
         <svg width={1080} height={1920} style={{position: 'absolute'}}>
           {LINTASAN_LAIN.map((l, i) => {
             const x = -80 + Math.max(0, t - l.at) ** 1.55 * 2100 + Math.max(0, t - l.at) * 420;
@@ -282,15 +282,15 @@ export const S2Blues: React.FC = () => {
           <defs><linearGradient id="ekor"><stop offset="0" stopColor="#C9DAD4" stopOpacity={0} /><stop offset="1" stopColor="#C9DAD4" stopOpacity={0.6} /></linearGradient></defs>
         </svg>
       ) : null}
-      <Kinetik kata={UCAP.ketinggalan.slice(0, 2)} baris={[2]} y={330} ukuran={104} warna={W.krem} warnaAksen={W.emas} keluar={19.52} durasiKeluar={0.24} />
-      {t > 18.4 && t < 19.8 ? <Tercecer t={t} kata={UCAP.ketinggalan[2]} y={442} keluar={19.52} /> : null}
+      <Kinetik kata={UCAP.ketinggalan.slice(0, 2)} baris={[2]} y={330} ukuran={104} warna={W.krem} warnaAksen={W.emas} sebelum={UCAP.siang} durasiKeluar={0.24} />
+      {t > SAAT.ketinggalan[2] - 0.08 && t < SAAT.siang[0] - 0.03 ? <Tercecer t={t} kata={UCAP.ketinggalan[2]} y={442} keluar={SAAT.siang[0] - 0.3} /> : null}
 
       <Jam t={t} />
-      <Kinetik kata={UCAP.siang} baris={[2, 2]} y={330} ukuran={104} warna={W.krem} warnaAksen={W.emas} keluar={21.55} durasiKeluar={0.22} />
+      <Kinetik kata={UCAP.siang} baris={[2, 2]} y={330} ukuran={104} warna={W.krem} warnaAksen={W.emas} sebelum={UCAP.capek} durasiKeluar={0.22} />
 
       <IsiHati t={t} />
       <Kinetik
-        kata={UCAP.capek} baris={[2, 2]} y={330} ukuran={104} skalaKuat={1.36} warna={W.krem} warnaAksen={W.emas} warnaKuat="#F1E6D0" keluar={23.42} durasiKeluar={0.3}
+        kata={UCAP.capek} baris={[2, 2]} y={330} ukuran={104} skalaKuat={1.36} warna={W.krem} warnaAksen={W.emas} warnaKuat="#F1E6D0" keluar={CUE.benangLunglai + 0.12} durasiKeluar={0.3}
         tingkah={(tt, at, i) => {
           if (i !== 3) return undefined;
           const j = gerak(tt, at + 0.16, at + 0.75, 0, 1, (p) => 1 - Math.cos(p * Math.PI * 2.2) * (1 - p) ** 1.6);
@@ -298,7 +298,7 @@ export const S2Blues: React.FC = () => {
         }}
       />
 
-      <Titik x={px + gugup} y={py} r={kecil} cahaya={redupTitik} o={t > 10.58 && !oper ? campur(0.45, 1, redupTitik) : 0} />
+      <Titik x={px + gugup} y={py} r={kecil} cahaya={redupTitik} o={t > SAAT.jujur[0] - 0.17 && !oper ? campur(0.45, 1, redupTitik) : 0} />
     </AbsoluteFill>
   );
 };

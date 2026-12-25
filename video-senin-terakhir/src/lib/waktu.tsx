@@ -1,7 +1,7 @@
 import React, {createContext, useContext} from 'react';
 import {Sequence, useCurrentFrame} from 'remotion';
 import envelope from '../data/envelope.json';
-import {FPS} from '../timeline';
+import {CUE, FPS, SAAT, TOTAL_DETIK} from '../timeline';
 import {jepit} from './anim';
 
 const Offset = createContext(0);
@@ -38,7 +38,7 @@ export const energi = (t: number) => {
  * Dipakai awan, partikel, dan bintang.
  */
 const LAJU: readonly (readonly [number, number])[] = [
-  [0, 1], [2.7, 1.2], [3.6, 5], [5.1, 7], [5.3, 0], [6.7, 0], [8.8, 0.7], [9.4, 0.1], [9.9, 1.2], [12, 1], [84, 1],
+  [0, 1], [CUE.gasPol - 0.02, 1.2], [CUE.gasPol + 0.88, 5], [CUE.rem - 0.14, 7], [CUE.rem + 0.06, 0], [SAAT.satuHal[0] - 0.08, 0], [CUE.hening - 0.06, 0.7], [CUE.niatMuncul - 0.08, 0.1], [CUE.titikMendarat + 0.08, 1.2], [CUE.coretMulai - 0.1, 1], [TOTAL_DETIK, 1],
 ];
 const tabel = (() => {
   const out: number[] = [0];

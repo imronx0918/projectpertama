@@ -71,6 +71,11 @@ export const UCAP = {
   komentar: [['Tulis', 78.5], ['di', 78.76], ['komentar.', 78.84, 'kuat']],
 } as const satisfies Record<string, readonly Kata[]>;
 
+/** Detik tiap kata per blok, mis. SAAT.siang[3] = saat "siang..." diucapkan. Beat di scene mengacu ke sini atau ke CUE. */
+export const SAAT = Object.fromEntries(Object.entries(UCAP).map(([blok, kata]) => [blok, kata.map((k) => k[1])])) as unknown as {
+  readonly [B in keyof typeof UCAP]: readonly number[];
+};
+
 /** Rentang tampil tiap babak (scene saling menumpang tipis untuk transisi menyatu). */
 export const BABAK = {
   hook: {nama: 'Babak 1 · Senin terakhir 2026', dari: 0, sampai: 11.0},

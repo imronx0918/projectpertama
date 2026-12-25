@@ -1,7 +1,7 @@
 import React from 'react';
 import {FONT} from '../theme';
 import {DAHULU, type Kata} from '../timeline';
-import {gerak, jepit, kurva, pegas} from '../lib/anim';
+import {denyut, gerak, jepit, kurva, pegas} from '../lib/anim';
 import {useDetik} from '../lib/waktu';
 
 /** Gerak tambahan per kata (dipanggil dengan detik global, detik kata, indeks). */
@@ -25,7 +25,9 @@ type Props = {
   warna: string;
   warnaAksen: string;
   warnaKuat?: string;
-  /** detik mulai menghilang */
+  /** blok kata berikutnya: blok ini selesai memudar tepat sebelum kata pertamanya muncul */
+  sebelum?: readonly Kata[];
+  /** atau: detik mulai menghilang, bila tidak langsung digantikan teks lain */
   keluar?: number;
   durasiKeluar?: number;
   jarakBaris?: number;
@@ -44,10 +46,11 @@ type Props = {
 /** Tipografi kinetik: tiap kata muncul tepat saat diucapkan narator. */
 export const Kinetik: React.FC<Props> = ({
   kata, baris, y, x = 130, w = 820, rata = 'left', ukuran, skalaAksen = 1.3, skalaKuat = 1, warna, warnaAksen, warnaKuat,
-  keluar, durasiKeluar = 0.32, jarakBaris = 1.08, rapat = 0.84, tebal = 700, masuk = 'naik', tingkah, bayang = 0, bayanganTeks, id,
+  sebelum, keluar, durasiKeluar = 0.32, jarakBaris = 1.08, rapat = 0.84, tebal = 700, masuk = 'naik', tingkah, bayang = 0, bayanganTeks, id,
 }) => {
   const t = useDetik();
-  const pk = keluar === undefined ? 0 : gerak(t, keluar, keluar + durasiKeluar, 0, 1, kurva.masuk);
+  const pergi = keluar ?? (sebelum ? sebelum[0][1] - DAHULU - durasiKeluar : undefined);
+  const pk = pergi === undefined ? 0 : gerak(t, pergi, pergi + durasiKeluar, 0, 1, kurva.masuk);
   if (pk >= 1) return null;
   let n = 0;
   const baris_ = baris.map((jml) => kata.slice(n, (n += jml)).map((k, i) => ({k, i: n - jml + i})));
@@ -73,7 +76,7 @@ export const Kinetik: React.FC<Props> = ({
             const arab = teks === 'ﷺ';
             const blur = (1 - jepit((t - s) / (masuk === 'hanyut' ? 0.5 : 0.2))) * (bayang ? 0 : masuk === 'hentak' ? 7 : 10);
             const dy = bayang ? 0 : (1 - p) * (masuk === 'hentak' ? 0 : 0.42);
-            const sk = bayang ? 1 + (t > s ? 0.05 * Math.exp(-(t - s) * 7) : 0) : masuk === 'hentak' ? 1 + (1 - p) * 0.32 : 1;
+            const sk = bayang ? 1 + 0.045 * denyut(t, s, 0.08, 0.15) : masuk === 'hentak' ? 1 + (1 - p) * 0.32 : 1;
             const ekstra = tingkah?.(t, at, i);
             return (
               <span

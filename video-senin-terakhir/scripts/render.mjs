@@ -12,7 +12,7 @@ import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 
 const NAIK_DB = 4.6; // gain master setelah campuran
-const BATAS_DB = -1.2; // langit-langit puncak
+const BATAS_DB = -2; // langit-langit puncak
 const arg = new Set(process.argv.slice(2));
 const jalan = (...a) => execFileSync('npx', ['remotion', ...a], {stdio: 'inherit', shell: process.platform === 'win32'});
 
@@ -49,7 +49,7 @@ const master = (masuk, keluar) => {
 
 mkdirSync('out', {recursive: true});
 const gambar = 'out/.gambar.mp4';
-if (!arg.has('--pakai-gambar') || !existsSync(gambar)) jalan('render', 'SeninTerakhir', gambar, '--muted');
+if (!arg.has('--pakai-gambar') || !existsSync(gambar)) jalan('render', 'SeninTerakhir', gambar, '--muted', '--x264-preset=slow');
 
 const versi = arg.has('--semua') ? [true, false] : [!arg.has('--tanpa-sfx')];
 for (const sfx of versi) {

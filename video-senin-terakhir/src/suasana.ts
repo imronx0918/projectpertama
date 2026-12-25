@@ -1,5 +1,6 @@
 import {campurWarna, terang} from './lib/warna';
 import {campur, kurva} from './lib/anim';
+import {CUE, SAAT, TOTAL_DETIK} from './timeline';
 
 /** Naskah warna: malam slate/emerald pekat → emerald jernih → krem & emas pagi. */
 export type Suasana = {
@@ -81,11 +82,11 @@ const terbitTenang = S({...terbit, atas: '#EFE3C6', tengah: '#F7ECD3', ufuk: '#F
 
 /** [detik, suasana] — di antara dua titik warna bertransisi halus (OKLab). */
 const NASKAH: readonly (readonly [number, Suasana])[] = [
-  [0, malam], [2.7, malam], [3.6, ngebut], [5.2, ngebut], [5.7, hening], [9.44, hening],
-  [9.9, niat], [10.6, niat], [11.7, slate], [19.3, slate], [20.3, slateUfuk], [21.6, slateUfuk], [22.7, slateCapek], [23.8, slateCapek],
-  [24.7, emerald], [27.2, emerald], [27.9, gerbang], [35.3, gerbang], [36.2, jernih], [39.8, jernih], [44.4, jernih],
-  [44.9, senja], [48.4, senja], [49.7, senjaBerat], [51.1, senjaBerat], [52.6, pagi], [58.9, pagi], [60.4, pagiLega], [66.8, pagiLega],
-  [68.0, pagiTinggi], [68.7, pagiTinggi], [69.7, jalan], [71.4, jalan], [72.7, terbit], [75.0, terbit], [76.0, terbitTenang], [84, terbitTenang],
+  [0, malam], [CUE.gasPol - 0.02, malam], [CUE.gasPol + 0.88, ngebut], [CUE.rem - 0.04, ngebut], [CUE.rem + 0.46, hening], [CUE.niatMuncul - 0.04, hening],
+  [CUE.titikMendarat + 0.08, niat], [SAAT.jujur[0] - 0.15, niat], [SAAT.rame[0] - 0.1, slate], [CUE.cakrawalaRedup - 0.2, slate], [CUE.cakrawalaRedup + 0.8, slateUfuk], [CUE.hatiDigambar - 0.12, slateUfuk], [SAAT.capek[3], slateCapek], [CUE.benangKencang - 0.07, slateCapek],
+  [CUE.benangKencang + 0.83, emerald], [CUE.gerbang1 - 0.15, emerald], [CUE.gerbang1 + 0.55, gerbang], [CUE.keluarGerbang, gerbang], [CUE.keluarGerbang + 0.9, jernih], [CUE.halamanPenuh - 0.24, jernih], [CUE.redup - 0.02, jernih],
+  [CUE.redup + 0.48, senja], [CUE.kartuMendarat - 0.05, senja], [CUE.melorot + 0.63, senjaBerat], [CUE.titikMasuk - 0.2, senjaBerat], [CUE.fajar + 0.55, pagi], [SAAT.panik[0] - 0.29, pagi], [SAAT.panik[0] + 1.21, pagiLega], [CUE.terbang - 0.45, pagiLega],
+  [CUE.terbang + 0.75, pagiTinggi], [CUE.jalan - 0.5, pagiTinggi], [CUE.jalan + 0.5, jalan], [CUE.terbit - 0.1, jalan], [CUE.terbit + 1.2, terbit], [CUE.kolomKomentar - 0.8, terbit], [CUE.kolomKomentar + 0.2, terbitTenang], [TOTAL_DETIK, terbitTenang],
 ];
 
 const ANGKA = ['kuatAwan', 'bintang', 'matahari', 'matahariY', 'berkas', 'vinyet', 'ufukY', 'bukit'] as const;
@@ -111,6 +112,6 @@ export const terangLangit = (t: number) => terang(suasanaPada(t).atas);
  * hadis menutupi layar. Dipakai Watermark.tsx untuk memunculkan bidang kontras lembut.
  */
 export const terangWatermark = (t: number) => {
-  const halaman = Math.min(1, Math.max(0, (t - 39.78) / 0.22)) * (1 - Math.min(1, Math.max(0, (t - 44.5) / 0.35)));
+  const halaman = Math.min(1, Math.max(0, (t - CUE.halamanPenuh + 0.26) / 0.22)) * (1 - Math.min(1, Math.max(0, (t - CUE.redup - 0.08) / 0.35)));
   return Math.max(terangLangit(t), halaman * 0.85);
 };
