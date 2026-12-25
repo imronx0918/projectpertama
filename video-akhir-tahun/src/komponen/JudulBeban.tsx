@@ -1,6 +1,6 @@
 import React from 'react';
 import { JUDUL } from '../timeline';
-import { E, lerp, pegas, prog } from '../lib/gerak';
+import { E, lerp, letak, pegas, prog } from '../lib/gerak';
 import { F, W } from '../lib/tema';
 import { useT } from '../lib/waktu';
 
@@ -19,7 +19,7 @@ export const JudulBeban: React.FC = () => {
         const kata = prog(t, j.masuk + 0.04, j.masuk + 0.4, E.out) * (1 - prog(t, j.jadiPenanda - 0.02, j.jadiPenanda + 0.2, E.in));
         return (
           <div key={j.nomor} style={{ opacity: 1 - o, transform: `translateY(${-20 * o}px)` }}>
-            <div data-teks={`angka-${j.nomor}`} style={{ position: 'absolute', left: lerp(92, 94, c), top: lerp(214, 187, c), width: 200, height: 330, transformOrigin: '0 0', transform: `scale(${s})` }}>
+            <div data-teks={`angka-${j.nomor}`} style={{ ...letak(lerp(92, 94, c), lerp(214, 187, c), `scale(${s.toFixed(5)})`), width: 200, height: 330, transformOrigin: '0 0' }}>
               <div style={{ fontFamily: F.serif, fontSize: 420, lineHeight: '330px', color: W.emas, opacity: prog(t, j.masuk, j.masuk + 0.22, E.out), transform: `translateY(${(1 - p) * 90}px)`, textShadow: `0 0 ${lerp(70, 0, c)}px rgba(244,205,130,.38)` }}>{j.nomor}</div>
             </div>
             {kata > 0.01 && (

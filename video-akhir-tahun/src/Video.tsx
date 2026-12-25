@@ -63,7 +63,7 @@ export const Video: React.FC<PropsVideo> = ({ efekSuara, zonaAman, periksa }) =>
   // kamera genggam yang sangat halus: gambar tidak pernah benar-benar diam
   const gx = 7 * noise2D('gx', t * 0.16, 0);
   const gy = 9 * noise2D('gy', t * 0.14, 3);
-  const gr = 0.22 * noise2D('gr', t * 0.12, 7);
+  const gr = 0.15 + 0.115 * noise2D('gr', t * 0.12, 7); // selalu di atas 0,03 derajat: lihat HALUS di lib/gerak.ts
   if (!font) return null;
   return (
     <Waktu.Provider value={nilai}>

@@ -5,7 +5,7 @@ import { Batu } from '../komponen/Batu';
 import { DuniaBeban } from '../komponen/DuniaBeban';
 import { Pejalan, PUNGGUNG } from '../komponen/Pejalan';
 import { PesawatKertas } from '../komponen/PesawatKertas';
-import { E, jepit, jendela, kunci, lerp, pegas, prog } from '../lib/gerak';
+import { E, jepit, jendela, kunci, lerp, letak, pegas, prog } from '../lib/gerak';
 import { CINCIN, diCincin, diJalan, JEJAK, JEJAK_ULANG, kamJalan, majuPesawat } from '../lib/pose';
 import { F, W } from '../lib/tema';
 import { useSuara, useT } from '../lib/waktu';
@@ -33,7 +33,7 @@ const KertasRencana: React.FC = () => {
   const rot = lerp(-9, -3.5, p) * (1 - lipat);
   return (
     <div style={{ opacity: prog(t, CUE.kertas, CUE.kertas + 0.2, E.out), transform: `scale(${lerp(0.55, 1, p)})`, transformOrigin: '515px 1060px' }}>
-      <div style={{ position: 'absolute', left: 515 - 215, top: y - 262, width: 430, height: 524, transform: `rotate(${rot}deg)`, opacity: isi > 0.02 ? 1 : 0, borderRadius: 7, background: `url(${staticFile('tekstur/kertas.png')}) center/520px, linear-gradient(168deg, #FBF5E7, #EEE4CD)`, boxShadow: `0 40px 80px rgba(0,0,0,${0.5 * isi}), 0 8px 18px rgba(0,0,0,${0.3 * isi})`, fontFamily: F.tangan, color: '#28463C' }}>
+      <div style={{ ...letak(515 - 215, y - 262, `rotate(${rot.toFixed(4)}deg)`), width: 430, height: 524, opacity: isi > 0.02 ? 1 : 0, borderRadius: 7, background: `url(${staticFile('tekstur/kertas.png')}) center/520px, linear-gradient(168deg, #FBF5E7, #EEE4CD)`, boxShadow: `0 40px 80px rgba(0,0,0,${0.5 * isi}), 0 8px 18px rgba(0,0,0,${0.3 * isi})`, fontFamily: F.tangan, color: '#28463C' }}>
         <div style={{ opacity: isi }}>
           <div data-teks="rencana-judul" style={{ position: 'absolute', left: 42, top: 34, fontSize: 66, lineHeight: '70px', whiteSpace: 'nowrap', color: W.tinta, clipPath: tulis(prog(t, 14.3, 14.75, E.lin)) }}>Rencana 2026</div>
           <svg width={430} height={524} style={{ position: 'absolute', inset: 0 }}><path d="M44 116 C 130 108 220 122 356 112" stroke={W.emasBenangTerang} strokeWidth={4} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - prog(t, 14.55, 14.9)} /></svg>
@@ -159,7 +159,7 @@ const DuaBelasBulan: React.FC = () => {
         const kena = Math.exp(-(((denyut - s) / 0.09) ** 2));
         const u = lerp(44, 34, i / 11);
         return (
-          <div key={b} data-teks={`bulan-${b}`} style={{ position: 'absolute', left: x + SISI[i][0] * k.s - 60, top: y + SISI[i][1] * k.s - 26, width: 120, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.sans, fontWeight: 700, fontSize: u, color: kena > 0.4 ? W.emasTerang : W.krem, opacity: lerp(0.8, 1, kena) * jepit((1.5 - k.s) / 0.3) * jepit((1590 - y - (SISI[i][1] + 26) * k.s) / 60), transform: `scale(${k.s * (1 + 0.12 * kena)})` }}>{b}</div>
+          <div key={b} data-teks={`bulan-${b}`} style={{ ...letak(x + SISI[i][0] * k.s - 60, y + SISI[i][1] * k.s - 26, `scale(${(k.s * (1 + 0.12 * kena)).toFixed(4)})`), width: 120, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.sans, fontWeight: 700, fontSize: u, color: kena > 0.4 ? W.emasTerang : W.krem, opacity: lerp(0.8, 1, kena) * jepit((1.5 - k.s) / 0.3) * jepit((1590 - y - (SISI[i][1] + 26) * k.s) / 60) }}>{b}</div>
         );
       })}
       <Pejalan x={fx} y={fy} s={0.74 * k.s} t={t} langkah={2.2 + 1.8 * prog(t, 24.6, 26.1, E.out)} gerak={1 - prog(t, 25.7, 26.2)} beban={1} miring={-0.1} />

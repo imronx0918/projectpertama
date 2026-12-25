@@ -4,7 +4,7 @@ import { CUE, K, LEBAR, TINGGI } from '../timeline';
 import { DuniaBeban, Tunas } from '../komponen/DuniaBeban';
 import { HalamanTahun } from '../komponen/Kalender';
 import { KAL, kamDunia, keLayar, taliY } from '../lib/dunia';
-import { acak, acakAntara, E, jepit, jendela, lerp, pegas, prog } from '../lib/gerak';
+import { acak, acakAntara, E, jepit, jendela, lerp, letak, pegas, prog } from '../lib/gerak';
 import { jalur } from '../lib/kurva';
 import { batang, batangDunia, bola, CHAT, DORONG, KERIKIL, LANTAI, pLantai, pTrampolin, yKerikil } from '../lib/pose';
 import { F, W } from '../lib/tema';
@@ -29,12 +29,12 @@ const Kerikil: React.FC = () => {
         const ay = 7 * Math.exp(-1.2 * Math.max(0, t - a)) * Math.sin((t - a) * 8);
         return (
           <React.Fragment key={k.tag}>
-            <svg width={2} height={2} style={{ position: 'absolute', left: k.x, top: yT + 900 * keluar * keluar, overflow: 'visible', opacity: p }}>
+            <svg width={2} height={2} style={{ ...letak(k.x, yT + 900 * keluar * keluar), overflow: 'visible', opacity: p }}>
               <line x1={0} y1={0} x2={Math.sin((ay * Math.PI) / 180) * GANTUNG[i]} y2={GANTUNG[i] * p} stroke={W.emas} strokeWidth={2.6} />
             </svg>
-            <Img src={staticFile(`tekstur/kerikil${i + 1}.png`)} style={{ position: 'absolute', left: k.x - d / 2, top: y - d / 2, width: d, height: d, transform: `rotate(${lerp(-50, 6 - i * 4, jatuh) + 50 * keluar}deg)`, filter: 'brightness(1.28)' }} />
+            <Img src={staticFile(`tekstur/kerikil${i + 1}.png`)} style={{ ...letak(k.x - d / 2, y - d / 2, `rotate(${(lerp(-50, 6 - i * 4, jatuh) + 50 * keluar).toFixed(3)}deg)`), width: d, height: d, filter: 'brightness(1.28)' }} />
             {p > 0.02 && (
-              <div style={{ position: 'absolute', left: k.x + Math.sin((ay * Math.PI) / 180) * GANTUNG[i], top: yT + GANTUNG[i] * p + 900 * keluar * keluar, width: 0, height: 0, display: 'flex', justifyContent: 'center', transform: `rotate(${-ay}deg) scale(${jepit(p, 0, 1.1)})`, transformOrigin: '0 0' }}>
+              <div style={{ ...letak(k.x + Math.sin((ay * Math.PI) / 180) * GANTUNG[i], yT + GANTUNG[i] * p + 900 * keluar * keluar, `rotate(${(-ay).toFixed(4)}deg) scale(${jepit(p, 0, 1.1).toFixed(4)})`), width: 0, height: 0, display: 'flex', justifyContent: 'center', transformOrigin: '0 0' }}>
                 <div data-teks={`tag-${i}`} style={{ flex: 'none', padding: '9px 26px 13px', borderRadius: 13, background: `linear-gradient(170deg, #FBF4E4, #E9DDC2)`, boxShadow: '0 16px 30px rgba(0,0,0,.34)', fontFamily: F.tangan, fontSize: 54, lineHeight: '58px', whiteSpace: 'nowrap', color: W.tinta, height: 80 }}>{k.tag}</div>
               </div>
             )}
@@ -127,7 +127,7 @@ export const PohonJauh: React.FC<{ t: number }> = ({ t }) => (
       <path d={`M488 ${LANTAI + 4} C 504 1400 502 1240 508 960 L 522 960 C 528 1240 526 1400 545 ${LANTAI + 4}Z`} fill="#9C6F38" />
       {CABANG.slice(0, 4).map(([v, dx, dy, ex, ey], i) => { const [x, y] = batang.di(v); return <path key={i} d={`M${x} ${y} Q ${x + dx} ${y + dy * 0.55} ${x + ex} ${y + ey}`} fill="none" stroke="#A9793E" strokeWidth={14 - i} strokeLinecap="round" />; })}
     </svg>
-    {DAUN.map((d, i) => <div key={i} style={{ position: 'absolute', left: d.x - d.s * 0.65 + 4 * Math.sin(t * 1.6 + d.y / 130), top: d.y - d.s * 0.65, width: d.s * 1.3, height: d.s * 1.3, borderRadius: '6% 74% 6% 74%', background: `linear-gradient(135deg, ${d.w}, rgba(40,80,62,.35)), ${d.w}`, transform: `rotate(${d.rot + 5 * Math.sin(t * 2 + i)}deg)` }} />)}
+    {DAUN.map((d, i) => <div key={i} style={{ ...letak(d.x - d.s * 0.65 + 4 * Math.sin(t * 1.6 + d.y / 130), d.y - d.s * 0.65, `rotate(${(d.rot + 5 * Math.sin(t * 2 + i)).toFixed(3)}deg)`), width: d.s * 1.3, height: d.s * 1.3, borderRadius: '6% 74% 6% 74%', background: `linear-gradient(135deg, ${d.w}, rgba(40,80,62,.35)), ${d.w}` }} />)}
   </>
 );
 
@@ -172,7 +172,7 @@ const Kepingan: React.FC = () => {
       {DAUN.map((d, i) => {
         const p = pegas(t - (54.32 + d.r * 0.42 + acak(i) * 0.22), 2.1, 0.55);
         if (p < 0.01) return null;
-        return <div key={i} style={{ position: 'absolute', left: d.x - d.s / 2 + angin(d.y), top: d.y - d.s / 2, width: d.s, height: d.s, borderRadius: '6% 74% 6% 74%', background: `linear-gradient(135deg, ${d.w}, rgba(40,80,62,.35)), ${d.w}`, transform: `rotate(${d.rot + 5 * Math.sin(t * 2 + i)}deg) scale(${p})`, opacity: 0.94 }} />;
+        return <div key={i} style={{ ...letak(d.x - d.s / 2 + angin(d.y), d.y - d.s / 2, `rotate(${(d.rot + 5 * Math.sin(t * 2 + i)).toFixed(3)}deg) scale(${p.toFixed(4)})`), width: d.s, height: d.s, borderRadius: '6% 74% 6% 74%', background: `linear-gradient(135deg, ${d.w}, rgba(40,80,62,.35)), ${d.w}`, opacity: 0.94 }} />;
       })}
       {KEPING.map((k) => {
         const lahir = CUE.ubin + 0.06 + k.i * 0.007;
@@ -195,7 +195,7 @@ const Kepingan: React.FC = () => {
         const s = lerp(p0 * (1 + 0.32 * berani * (1 - p2) + 0.05 * riak), 0.84, p2);
         const c = lerp(24, 6, p2), c2 = lerp(24, 74, p2);
         return (
-          <div key={k.i} style={{ position: 'absolute', left: x - SISI / 2, top: y - SISI / 2, width: SISI, height: SISI, borderRadius: `${c}% ${c2}% ${c}% ${c2}%`, background: k.warna, opacity: redup, transform: `rotate(${rot}deg) scale(${s})`, boxShadow: `0 ${14 * (1 - p1) + 5}px ${26 * (1 - p1) + 12}px rgba(0,0,0,${0.24 * (1 - p2)}), 0 0 ${54 * nyala}px rgba(250,214,140,${0.7 * nyala})`, zIndex: k.i === 0 ? 3 : 1 }}>
+          <div key={k.i} style={{ ...letak(x - SISI / 2, y - SISI / 2, `rotate(${rot.toFixed(3)}deg) scale(${s.toFixed(4)})`), width: SISI, height: SISI, borderRadius: `${c}% ${c2}% ${c}% ${c2}%`, background: k.warna, opacity: redup, boxShadow: `0 ${14 * (1 - p1) + 5}px ${26 * (1 - p1) + 12}px rgba(0,0,0,${0.24 * (1 - p2)}), 0 0 ${54 * nyala}px rgba(250,214,140,${0.7 * nyala})`, zIndex: k.i === 0 ? 3 : 1 }}>
             <div style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', background: 'linear-gradient(145deg, #FFF1C9, #EBC172)', opacity: nyala }} />
             <div style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', background: 'linear-gradient(150deg, rgba(255,255,255,.3), rgba(255,255,255,0) 45%, rgba(20,50,40,.16))' }} />
           </div>
@@ -224,7 +224,7 @@ export const Lepas3: React.FC = () => {
     <>
       {t < CUE.terang + 0.3 && <DuniaBeban masuk={[55.28, 55.56]} />}
       {p > 0.001 && o > 0.001 && (
-        <div style={{ position: 'absolute', left: 515 - KAL.w / 2, top: lerp(y0, 960, p) - KAL.h / 2, width: KAL.w, height: KAL.h, opacity: o, transform: `rotate(${lerp(1, -5, p)}deg) scale(${lerp(1, 8.6, p)})`, overflow: 'hidden', borderRadius: 4, background: '#F6F0E1' }}>
+        <div style={{ ...letak(515 - KAL.w / 2, lerp(y0, 960, p) - KAL.h / 2, `rotate(${lerp(1, -5, p)}deg) scale(${lerp(1, 8.6, p)})`), width: KAL.w, height: KAL.h, opacity: o, overflow: 'hidden', borderRadius: 4, background: '#F6F0E1' }}>
           <div style={{ position: 'absolute', inset: 0, opacity: 1 - prog(t, CUE.terang + 0.08, CUE.terang + 0.2, E.lin) }}><HalamanTahun tahun="2026" t={t} polos /></div>
         </div>
       )}

@@ -3,7 +3,7 @@ import { staticFile } from 'remotion';
 import { bidangBenang, titikBenang } from '../komponen/Benang';
 import { Kelupas } from '../komponen/Kelupas';
 import { AYAT, CUE, DAHULU, K, LEBAR, TINGGI } from '../timeline';
-import { acak, acakAntara, campur, E, jendela, jepit, kunci, lerp, pegas, prog } from '../lib/gerak';
+import { acak, acakAntara, campur, E, jendela, jepit, kunci, lerp, letak, pegas, prog } from '../lib/gerak';
 import { jalur } from '../lib/kurva';
 import { bentukMihrab, CX, LAMPU, LEMBAR, NAPAS, pAngin, rNapas, yLampu } from '../lib/pose';
 import { F, W } from '../lib/tema';
@@ -314,7 +314,7 @@ const Angin: React.FC = () => {
         const p = (t - d.lahir) / 1.35;
         if (p <= 0 || p >= 1) return null;
         const [x, y] = pAngin(p, t);
-        return <div key={i} style={{ position: 'absolute', left: x - d.s / 2, top: y + d.dy + 30 * Math.sin(p * 7 + i) - d.s / 2, width: d.s, height: d.s, borderRadius: '6% 74% 6% 74%', background: `linear-gradient(135deg, ${d.w}, rgba(60,90,70,.4)), ${d.w}`, transform: `rotate(${d.r + 420 * p}deg) rotateX(${340 * p}deg)`, opacity: Math.sin(Math.PI * p) ** 0.5 * o }} />;
+        return <div key={i} style={{ ...letak(x - d.s / 2, y + d.dy + 30 * Math.sin(p * 7 + i) - d.s / 2, `rotate(${d.r + 420 * p}deg) rotateX(${340 * p}deg)`), width: d.s, height: d.s, borderRadius: '6% 74% 6% 74%', background: `linear-gradient(135deg, ${d.w}, rgba(60,90,70,.4)), ${d.w}`, opacity: Math.sin(Math.PI * p) ** 0.5 * o }} />;
       })}
     </>
   );
@@ -343,7 +343,7 @@ const UntaianLampu: React.FC = () => {
       {BOHLAM.map(([x, a], i) => {
         const n = pegas(t - a + 0.03, 2.6, 0.5) * (0.95 + 0.12 * suara + 0.04 * Math.sin(t * 6 + i * 2));
         const y = yB(x);
-        return <div key={i} style={{ position: 'absolute', left: x - 260, top: y + 48 - 260, width: 520, height: 520, background: 'radial-gradient(circle, rgba(255,240,178,.95) 0%, rgba(255,226,142,.5) 20%, rgba(255,222,138,.17) 44%, rgba(255,222,138,0) 68%)', opacity: jepit(n) * 0.95, transform: `scale(${0.6 + 0.4 * n})` }} />;
+        return <div key={i} style={{ ...letak(x - 260, y + 48 - 260, `scale(${(0.6 + 0.4 * n).toFixed(4)})`), width: 520, height: 520, background: 'radial-gradient(circle, rgba(255,240,178,.95) 0%, rgba(255,226,142,.5) 20%, rgba(255,222,138,.17) 44%, rgba(255,222,138,0) 68%)', opacity: jepit(n) * 0.95 }} />;
       })}
       <svg width={LEBAR} height={TINGGI} style={{ ...isi, overflow: 'visible' }}>
         <defs><radialGradient id="bhl" cx="0.5" cy="0.62" r="0.62"><stop offset="0" stopColor="#FFFFFB" /><stop offset="0.5" stopColor="#FFF3C6" /><stop offset="1" stopColor="#F6CE73" /></radialGradient></defs>
@@ -369,7 +369,7 @@ const UntaianLampu: React.FC = () => {
         if (p < 0.02) return null;
         const s = sudutTag(t, m.a, i);
         return (
-          <div key={m.teks} style={{ position: 'absolute', left: m.x + s * m.tali, top: yB(m.x) + m.tali * p, width: 0, height: 0, display: 'flex', justifyContent: 'center', transform: `rotate(${(-s * 57.3).toFixed(2)}deg) scale(${jepit(p, 0, 1.12).toFixed(3)})`, transformOrigin: '0 0' }}>
+          <div key={m.teks} style={{ ...letak(m.x + s * m.tali, yB(m.x) + m.tali * p, `rotate(${(-s * 57.3).toFixed(4)}deg) scale(${jepit(p, 0, 1.12).toFixed(4)})`), width: 0, height: 0, display: 'flex', justifyContent: 'center', transformOrigin: '0 0' }}>
             <div data-teks={`masih-${i}`} style={{ flex: 'none', height: 86, padding: '10px 28px 14px', borderRadius: 14, background: 'linear-gradient(170deg, #FFFEF8, #F6EDD8)', boxShadow: '0 18px 34px rgba(70,90,60,.26), 0 3px 8px rgba(70,90,60,.16)', fontFamily: F.tangan, fontSize: 58, lineHeight: '62px', whiteSpace: 'nowrap', color: W.tinta }}>{m.teks}</div>
           </div>
         );

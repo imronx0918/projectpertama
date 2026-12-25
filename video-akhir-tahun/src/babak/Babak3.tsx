@@ -4,7 +4,7 @@ import { Batu } from '../komponen/Batu';
 import { titikBenang } from '../komponen/Benang';
 import { DuniaBeban, Tunas } from '../komponen/DuniaBeban';
 import { Pejalan, PUNGGUNG } from '../komponen/Pejalan';
-import { acak, acakAntara, E, jepit, lerp, pegas, prog } from '../lib/gerak';
+import { acak, acakAntara, E, jepit, lerp, letak, pegas, prog } from '../lib/gerak';
 import { jalur } from '../lib/kurva';
 import { diLereng, kamLereng, KEPALA, langkahPejalan, pLereng, xPejalan } from '../lib/pose';
 import { F, W } from '../lib/tema';
@@ -35,8 +35,8 @@ const BalonOmongan: React.FC = () => {
           <div
             key={i}
             style={{
-              position: 'absolute', left: lerp(o.x, -30, pergi), top: lerp(o.y, 1002, pergi), width: 0, height: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              transform: `translate(${gx}px, ${gy}px) rotate(${o.rot + Math.sin(t * 2 + i) * 0.7}deg) scale(${(p * (1 - 0.86 * pergi) * (1 + 0.02 * suara)).toFixed(4)})`, opacity: jepit((t - a) / 0.09) * (1 - prog(pergi, 0.55, 1, E.lin)),
+              ...letak(lerp(o.x, -30, pergi) + gx, lerp(o.y, 1002, pergi) + gy, `rotate(${(o.rot + Math.sin(t * 2 + i) * 0.7).toFixed(4)}deg) scale(${(p * (1 - 0.86 * pergi) * (1 + 0.02 * suara)).toFixed(4)})`),
+              width: 0, height: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: jepit((t - a) / 0.09) * (1 - prog(pergi, 0.55, 1, E.lin)),
               filter: pergi > 0.04 ? `blur(${7 * pergi}px)` : undefined,
             }}
           >
@@ -168,7 +168,7 @@ const LerengLatar: React.FC = () => {
       </svg>
       {/* cahaya turun pelan dari atas: hanya gradasi, tanpa tepi dan tanpa bentuk */}
       <div style={{ position: 'absolute', inset: -60, opacity: buka * (0.88 + 0.16 * suara), background: `radial-gradient(ellipse 760px 1560px at ${px + 40}px -260px, rgba(255,240,202,.6) 0%, rgba(255,235,188,.4) 26%, rgba(255,230,172,.2) 52%, rgba(255,228,165,.06) 78%, rgba(255,228,165,0) 100%)` }} />
-      <div style={{ position: 'absolute', left: px - 460, top: py - 560, width: 920, height: 920, opacity: buka * (0.75 + 0.2 * suara), background: 'radial-gradient(circle, rgba(255,232,178,.34) 0%, rgba(255,228,165,.13) 38%, rgba(255,228,165,0) 68%)' }} />
+      <div style={{ ...letak(px - 460, py - 560), width: 920, height: 920, opacity: buka * (0.75 + 0.2 * suara), background: 'radial-gradient(circle, rgba(255,232,178,.34) 0%, rgba(255,228,165,.13) 38%, rgba(255,228,165,0) 68%)' }} />
       <svg width={LEBAR} height={TINGGI} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
         <path d={`${jalur(garis)} L1160 1990 L-60 1990Z`} fill="url(#lrg)" />
         <g clipPath="url(#lrgk)"><ellipse cx={px} cy={py + 10} rx={430} ry={250} fill="url(#lrgc)" opacity={0.75 * buka} /></g>

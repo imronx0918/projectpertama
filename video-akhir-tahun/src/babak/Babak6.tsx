@@ -5,7 +5,7 @@ import { Tunas } from '../komponen/DuniaBeban';
 import { Pejalan } from '../komponen/Pejalan';
 import { CUE, DAHULU, K, LEBAR, PILIHAN, TINGGI } from '../timeline';
 import { susunAngka } from '../lib/angka';
-import { acak, acakAntara, E, getar, jendela, jepit, lerp, pegas, prog } from '../lib/gerak';
+import { acak, acakAntara, E, getar, jendela, jepit, lerp, letak, pegas, prog } from '../lib/gerak';
 import { jalur } from '../lib/kurva';
 import { CAKRAWALA_Y, cakrawala, CX, diFajar, kamFajar, KOMENTAR } from '../lib/pose';
 import { F, W } from '../lib/tema';
@@ -56,8 +56,8 @@ const FajarLatar: React.FC = () => {
   return (
     <div style={gerakFajar(t)}>
       {/* matahari */}
-      <div style={{ position: 'absolute', left: CX - 760, top: sy - 760, width: 1520, height: 1520, background: 'radial-gradient(circle, rgba(255,250,226,.98) 0%, rgba(255,240,196,.72) 17%, rgba(255,231,170,.34) 34%, rgba(255,228,160,.1) 54%, rgba(255,228,160,0) 70%)', opacity: 0.94 + 0.1 * suara }} />
-      <div style={{ position: 'absolute', left: CX - 196, top: sy - 196, width: 392, height: 392, borderRadius: 400, background: 'radial-gradient(circle at 50% 42%, #FFFFFB 0%, #FFFAE4 52%, #FFEFC0 100%)', boxShadow: '0 0 90px 24px rgba(255,246,214,.9)' }} />
+      <div style={{ ...letak(CX - 760, sy - 760), width: 1520, height: 1520, background: 'radial-gradient(circle, rgba(255,250,226,.98) 0%, rgba(255,240,196,.72) 17%, rgba(255,231,170,.34) 34%, rgba(255,228,160,.1) 54%, rgba(255,228,160,0) 70%)', opacity: 0.94 + 0.1 * suara }} />
+      <div style={{ ...letak(CX - 196, sy - 196), width: 392, height: 392, borderRadius: 400, background: 'radial-gradient(circle at 50% 42%, #FFFFFB 0%, #FFFAE4 52%, #FFEFC0 100%)', boxShadow: '0 0 90px 24px rgba(255,246,214,.9)' }} />
       <svg width={LEBAR} height={TINGGI} style={{ ...isi, overflow: 'visible' }}><Burung t={t} /></svg>
       {/* gunung jauh */}
       <div style={kedalaman(0.42, t)}>
@@ -181,8 +181,8 @@ const TigaPilihan: React.FC = () => {
         return (
           <React.Fragment key={o.nomor}>
             {m > 0.5 && <div style={{ position: 'absolute', left: KOLOM[i] - 118, top: 1000, width: 236, height: 40, borderRadius: '50%', background: `radial-gradient(ellipse, rgba(52,86,66,${(0.42 * (1 - 0.55 * lepas) * jepit((m - 0.5) * 2.2)).toFixed(3)}) 0%, rgba(52,86,66,0) 70%)`, transform: `scale(${1 - 0.18 * lepas - 0.08 * s})` }} />}
-            <div style={{ position: 'absolute', left: x - 260, top: y - 260, width: 520, height: 520, opacity: Math.max(s, 0.85 * lepas) * (0.88 + 0.2 * suara), background: 'radial-gradient(circle, rgba(255,226,140,.95) 0%, rgba(255,222,132,.55) 36%, rgba(255,226,150,0) 66%)' }} />
-            {lepas > 0.05 && Array.from({ length: 9 }, (_, j) => { const f = (((t - w28[9]) * 0.7 + acak(j * 3 + i)) % 1 + 1) % 1; return <div key={j} style={{ position: 'absolute', left: KOLOM[i] + acakAntara(j * 5 + i * 9, -96, 96) - 4, top: 1020 - 330 * f, width: 8, height: 8, borderRadius: 8, background: j % 2 ? '#FFFEF4' : '#E2B75D', opacity: Math.sin(Math.PI * f) * jepit(lepas) }} />; })}
+            <div style={{ ...letak(x - 260, y - 260), width: 520, height: 520, opacity: Math.max(s, 0.85 * lepas) * (0.88 + 0.2 * suara), background: 'radial-gradient(circle, rgba(255,226,140,.95) 0%, rgba(255,222,132,.55) 36%, rgba(255,226,150,0) 66%)' }} />
+            {lepas > 0.05 && Array.from({ length: 9 }, (_, j) => { const f = (((t - w28[9]) * 0.7 + acak(j * 3 + i)) % 1 + 1) % 1; return <div key={j} style={{ ...letak(KOLOM[i] + acakAntara(j * 5 + i * 9, -96, 96) - 4, 1020 - 330 * f), width: 8, height: 8, borderRadius: 8, background: j % 2 ? '#FFFEF4' : '#E2B75D', opacity: Math.sin(Math.PI * f) * jepit(lepas) }} />; })}
             <Batu i={i + 1} x={x} y={y} d={d} rot={lerp(c.rot, [-0.05, 0.03, 0.05][i], m) + 0.02 * Math.sin(t * 1.3 + i * 2) * lepas} nyala={0.9 + 0.5 * Math.max(s, lepas)} cahaya={1.02 + 0.08 * s} pagi opacity={redup} />
             {teks > 0.01 && (
               <div style={{ opacity: teks * redup }}>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { E, jepit, lerp } from '../lib/gerak';
+import { E, jepit, lerp, letak } from '../lib/gerak';
 
 type P = [number, number];
 const N: P = [118, -78], FW: P = [-122, -4], L: P = [-34, 30], B: P = [36, 58], Kk: P = [-18, 96], M: P = [6, 47];
@@ -16,7 +16,7 @@ const camp = (a: string, b: string, p: number) => { const x = rgb(a), y = rgb(b)
 
 /** lipat 0 = selembar kertas, 1 = pesawat. sudut = arah terbang (rad). */
 export const PesawatKertas: React.FC<{ x: number; y: number; s?: number; lipat?: number; sudut?: number; putar?: number; opacity?: number }> = ({ x, y, s = 1, lipat = 1, sudut = -0.58, putar = 0, opacity = 1 }) => (
-  <svg width={2} height={2} style={{ position: 'absolute', left: x, top: y, overflow: 'visible', opacity }}>
+  <svg width={2} height={2} style={{ ...letak(x, y), overflow: 'visible', opacity }}>
     <g transform={`rotate(${putar + ((sudut + 0.584) * lipat * 180) / Math.PI}) scale(${s})`}>
       {BIDANG.map((b, i) => {
         const p = E.inOut(jepit(lipat * 1.5 - (i === 0 ? 0 : i === 1 ? 0.18 : 0.42)));

@@ -1,6 +1,6 @@
 import React from 'react';
 import { AMAN, DAHULU, LEBAR, TEKS, type TeksLayar } from '../timeline';
-import { E, jepit, lerp, pegas, prog } from '../lib/gerak';
+import { E, HALUS, jepit, lerp, pegas, prog } from '../lib/gerak';
 import { CX } from '../lib/pose';
 import { F, terang, warnaAksen, warnaTeks } from '../lib/tema';
 import { useT } from '../lib/waktu';
@@ -55,7 +55,7 @@ const Blok: React.FC<{ x: TeksLayar; baris: Token[][] }> = ({ x, baris }) => {
         position: 'absolute', top: x.y,
         left: tengah ? CX - (LEBAR - AMAN.kiri - AMAN.kanan) / 2 : 92, width: LEBAR - AMAN.kiri - AMAN.kanan - (tengah ? 0 : 12),
         display: 'flex', flexDirection: 'column', alignItems: tengah ? 'center' : 'flex-start',
-        transform: `translateY(${apung.toFixed(2)}px)`,
+        transform: `translateY(${apung.toFixed(3)}px) ${HALUS}`,
       }}
     >
       {baris.map((br, bi) => {

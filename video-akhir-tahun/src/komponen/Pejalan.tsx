@@ -1,5 +1,5 @@
 import React from 'react';
-import { lerp } from '../lib/gerak';
+import { lerp, letak } from '../lib/gerak';
 import { W } from '../lib/tema';
 
 const L1 = 45, L2 = 46;
@@ -60,7 +60,7 @@ export const Pejalan: React.FC<{
     );
   };
   return (
-    <svg width={2} height={2} style={{ position: 'absolute', left: x, top: y, overflow: 'visible', opacity }}>
+    <svg width={2} height={2} style={{ ...letak(x, y), overflow: 'visible', opacity }}>
       <defs>
         <linearGradient id={`${id}j`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor={jaket[0]} /><stop offset="1" stopColor={jaket[1]} /></linearGradient>
       </defs>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { LEBAR, TINGGI, CUE } from '../timeline';
 import { BATU, kamDunia, kelupas, KAL, mendarat, PUSAT, statusBatu, TANAH_Y, taliY } from '../lib/dunia';
-import { acakAntara, campur, E, getar, jepit, lerp, pegas, prog } from '../lib/gerak';
+import { acakAntara, campur, E, getar, jepit, lerp, letak, pegas, prog } from '../lib/gerak';
 import { topengJudul } from '../lib/pose';
 import { terang, W } from '../lib/tema';
 import { useSuara, useT } from '../lib/waktu';
@@ -70,7 +70,7 @@ export const DuniaBeban: React.FC<{ masuk?: [number, number]; keluar?: [number, 
         </svg>
 
         {/* cahaya 2027 yang bocor dari balik halaman */}
-        <div style={{ position: 'absolute', left: 691 - 984, top: yKal + 296 - 984, width: 1968, height: 1968, background: `radial-gradient(circle closest-side, rgba(255,226,150,${(0.62 * jepit(kel * 1.5) * (1 + 0.15 * suara)).toFixed(3)}) 0%, rgba(250,210,130,${(0.2 * jepit(kel * 1.5)).toFixed(3)}) 34%, rgba(240,200,120,0) 62%)` }} />
+        <div style={{ ...letak(691 - 984, yKal + 296 - 984), width: 1968, height: 1968, background: `radial-gradient(circle closest-side, rgba(255,226,150,${(0.62 * jepit(kel * 1.5) * (1 + 0.15 * suara)).toFixed(3)}) 0%, rgba(250,210,130,${(0.2 * jepit(kel * 1.5)).toFixed(3)}) 34%, rgba(240,200,120,0) 62%)` }} />
 
         {/* tali tiap batu */}
         <svg width={LEBAR} height={TINGGI} style={{ position: 'absolute', inset: 0, overflow: 'visible', opacity: buka }}>

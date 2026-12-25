@@ -40,6 +40,7 @@ src/
   lib/pose.ts        semua bentuk benang & jadwal perubahannya (MORF)
   lib/dunia.ts       fisika tali & batu
   lib/angka.ts       jarak antar angka tahun, diukur dari tintanya
+  lib/gerak.ts       pegas, getaran, dan letak(): posisi sub-piksel (jangan gerakkan benda lewat left/top, hasilnya bergetar)
 scripts/
   periksa.mjs        QA tata letak otomatis
   lembar-kontak.mjs  cetak banyak detik jadi satu gambar (butuh ImageMagick)

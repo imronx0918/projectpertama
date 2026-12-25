@@ -52,3 +52,14 @@ export const acak = (n: number) => {
   return s - Math.floor(s);
 };
 export const acakAntara = (n: number, a: number, b: number) => a + acak(n) * (b - a);
+
+/**
+ * Letak sub-piksel. Chrome membulatkan `left`/`top` ke piksel utuh sehingga gerak pelan jadi bertangga; `transform` tidak.
+ * Pakai ini untuk semua benda yang bergerak: <div style={{ ...letak(x, y, 'rotate(3deg)'), width, height }} />
+ */
+export const letak = (x: number, y: number, lanjut = '') => ({ position: 'absolute', left: 0, top: 0, transform: `translate(${x.toFixed(3)}px, ${y.toFixed(3)}px) ${lanjut}`.trim() }) as const;
+/**
+ * Miring tak kasatmata (0,5 px dari ujung ke ujung baris). Kalau teks nyaris datar (di bawah ±0,028°), Chrome membulatkan
+ * letak tiap huruf ke piksel utuh dan teks yang bergerak pelan jadi bergetar; di atas itu hurufnya sub-piksel.
+ */
+export const HALUS = 'rotate(0.035deg)';

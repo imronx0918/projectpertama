@@ -20,7 +20,7 @@ export const Outro: React.FC = () => {
   const dekat = lerp(1, 1.022, prog(t, a, a + 3.65, E.lin));
   const dom = prog(t, a + 0.8, a + 1.4, E.out);
   return (
-    <div style={{ position: 'absolute', inset: 0, transform: `scale(${dekat})`, transformOrigin: `${CX}px ${GARIS_LOGO.y}px` }}>
+    <div style={{ position: 'absolute', inset: 0, transform: `scale(${dekat.toFixed(5)})`, transformOrigin: `${CX}px ${GARIS_LOGO.y}px` }}>
       <div style={{ position: 'absolute', left: CX - 640, top: GARIS_LOGO.y - 760, width: 1280, height: 1280, opacity: o(0.1, 1.2) * (0.85 + 0.1 * Math.sin(t * 1.5)), background: 'radial-gradient(circle, rgba(255,255,252,.95) 0%, rgba(255,253,244,.55) 34%, rgba(255,253,244,0) 66%)' }} />
       <div style={{ position: 'absolute', left: KIRI, top: ATAS, width: LW, height: LH }}>
         {lapis('merah', { opacity: o(0.28), transform: `translate(${(1 - p(0.28)) * -70}px, ${(1 - p(0.28)) * 26}px)` })}

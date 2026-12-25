@@ -3,7 +3,7 @@ import { staticFile } from 'remotion';
 import { CUE, DAHULU, K } from '../timeline';
 import { susunAngka } from '../lib/angka';
 import { KAL, kelupas, sudutTali, taliY } from '../lib/dunia';
-import { E, getar, lerp, pegas, prog } from '../lib/gerak';
+import { E, getar, lerp, letak, pegas, prog } from '../lib/gerak';
 import { F, W } from '../lib/tema';
 import { useT } from '../lib/waktu';
 import { Kelupas } from './Kelupas';
@@ -68,7 +68,7 @@ export const Kalender: React.FC = () => {
     0.03 * CUE.tarikHalaman.reduce((s, c, i) => s + getar(t - c, 2.2, 0.2) * (i % 2 ? 1 : -1), 0) + 0.05 * getar(t - CUE.hentak, 1.3, 0.14);
   const x0 = 515 - KAL.w / 2;
   return (
-    <div data-fokus="kalender" style={{ position: 'absolute', left: x0, top: yT + KAL.jarak, width: KAL.w, height: KAL.h, transformOrigin: `50% -${KAL.jarak}px`, transform: `rotate(${goyang.toFixed(5)}rad)` }}>
+    <div data-fokus="kalender" style={{ ...letak(x0, yT + KAL.jarak, `rotate(${goyang.toFixed(5)}rad)`), width: KAL.w, height: KAL.h, transformOrigin: `50% -${KAL.jarak}px` }}>
       <svg width={KAL.w} height={40} style={{ position: 'absolute', left: 0, top: -KAL.jarak, overflow: 'visible' }}>
         <path d={`M ${KAL.w / 2 - 78} ${KAL.jarak + 6} L ${KAL.w / 2} 0 L ${KAL.w / 2 + 78} ${KAL.jarak + 6}`} fill="none" stroke={W.emas} strokeWidth={2.6} strokeLinejoin="round" />
         <circle cx={KAL.w / 2} cy={0} r={5} fill={W.emasTerang} />
