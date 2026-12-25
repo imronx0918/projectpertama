@@ -35,7 +35,7 @@ export const Watermark: React.FC = () => {
   const bw = campur(WM.lebar + (pad + 2) * 2, LEBAR, p);
   const bh = campur(h0 + (pad - 2) * 2, TINGGI, p);
   const bidang = campur(terang * WM.bidangMaks, 1, jepit(p * 3.2));
-  const opasitas = campur(campur(WM.opasitasGelap, Math.min(1, WM.opasitasTerang + 0.2), terang), 1, jepit(p * 1.6));
+  const opasitas = campur(campur(WM.opasitasGelap, WM.opasitasTerang, terang), 1, jepit(p * 1.6));
 
   const td = CUE.outro + OUTRO.durasiMorph;
   const napas = 1 + 0.008 * Math.sin((t - td) * 1.5) * p;

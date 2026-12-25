@@ -154,7 +154,7 @@ export const WATERMARK = {
   y: 196,
   lebar: 172, // tinggi mengikuti rasio asli 759:259
   opasitasGelap: 0.5, // di latar gelap: logo saja
-  opasitasTerang: 0.55, // di latar terang: logo + bidang emerald lembut
+  opasitasTerang: 0.75, // di latar terang: huruf putihnya perlu lebih pekat, plus bidang emerald lembut
   bidangMaks: 0.56, // kepekatan maksimum bidang di latar terang
   masuk: 0.0,
 };
