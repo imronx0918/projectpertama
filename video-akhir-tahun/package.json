@@ -1,0 +1,30 @@
+{
+  "name": "video-akhir-tahun",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motion graphic vertikal 'Tiga Beban' (Remotion) - ZARS",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render TigaBeban out/tiga-beban-2026.mp4",
+    "render:vo": "remotion render TigaBeban out/tiga-beban-2026-vo-saja.mp4 --props=props/vo-saja.json",
+    "master": "node scripts/master.mjs out/tiga-beban-2026.mp4 out/tiga-beban-2026-final.mp4",
+    "still": "remotion still TigaBeban out/sampul.png --frame=0",
+    "periksa": "node scripts/periksa.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/media-utils": "4.0.551",
+    "@remotion/noise": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
