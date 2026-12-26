@@ -1,0 +1,26 @@
+{
+  "name": "zars-reels",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Video motion graphic vertikal ZARS (Remotion, 1080x1920, 30 fps)",
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/media-utils": "4.0.551",
+    "@remotion/paths": "4.0.551",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "5.9"
+  },
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render H2Muhasabah out/h2-2027-muhasabah.mp4",
+    "typecheck": "tsc --noEmit"
+  }
+}
