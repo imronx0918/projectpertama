@@ -45,6 +45,16 @@ export const Fajar: React.FC<{ airGelas: number }> = ({ airGelas }) => {
             <stop offset="0.6" stopColor="#B5CBBC" />
             <stop offset="1" stopColor="#94B4A6" />
           </linearGradient>
+          {/* riak meredup di pita kepala supaya tidak melintasi watermark dan penanda H-2 */}
+          <linearGradient id="pitaKepala" gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={100} y2={350}>
+            <stop offset="0" stopColor="#fff" />
+            <stop offset="0.28" stopColor="#000" />
+            <stop offset="0.66" stopColor="#000" />
+            <stop offset="1" stopColor="#fff" />
+          </linearGradient>
+          <mask id="bukanKepala" maskUnits="userSpaceOnUse" x={0} y={0} width={1080} height={1920}>
+            <rect width={1080} height={1920} fill="url(#pitaKepala)" />
+          </mask>
           <radialGradient id="pijarSurya">
             <stop offset="0" stopColor="#FFF0BF" />
             <stop offset="0.35" stopColor="#FFE3A0" stopOpacity={0.6} />
@@ -82,7 +92,7 @@ export const Fajar: React.FC<{ airGelas: number }> = ({ airGelas }) => {
         )}
 
         {/* riak */}
-        <g clipPath={rebah > 0 ? "url(#bawahUfuk)" : undefined}>
+        <g mask="url(#bukanKepala)" clipPath={rebah > 0 ? "url(#bawahUfuk)" : undefined}>
           {RIAK.map((b, i) => {
             const lama = i < 4 ? 1.9 : 3.4;
             return [0, 0.16].map((d, j) => {

@@ -17,26 +17,22 @@ export const Babak1Hook: React.FC = () => (
 
 /* ───────────── 10 resolusi yang luruh, tertahan, lalu tinggal 1 ───────────── */
 
-const RESOLUSI = [
-  "Olahraga tiap hari",
-  "Baca 12 buku",
-  "Nabung rutin",
-  "Bangun lebih pagi",
-  "Belajar bahasa baru",
-  "Lebih fokus kerja",
-  "Lari 5 kilo",
-  "Punya usaha sendiri",
-  "Masak sendiri",
-  "Lebih banyak relasi",
-].map((teks, i) => ({
-  teks,
-  no: i + 1,
-  x: [430, -40, 520, 60, 600, 330, -70, 560, 150, 420][i],
-  y: [120, 420, 760, 1080, 1290, -160, -420, -560, -860, 1560][i],
-  v: 150 + random(`rv${i}`) * 130,
-  fase: random(`rf${i}`) * 6.28,
-  skala: 0.86 + random(`rs${i}`) * 0.34,
-}));
+// teks, x, y awal, laju (px/detik), fase goyang, skala: disusun agar kertas tidak pernah saling
+// menimpa, dan saat tertahan semuanya berhenti di ruang kosong di bawah teks.
+const RESOLUSI = (
+  [
+    ["Olahraga tiap hari", 561, 695, 284, 3.66, 0.98],
+    ["Baca 12 buku", 45, 777, 237, 4.22, 0.94],
+    ["Nabung rutin", 81, 1288, 302, 0.15, 0.87],
+    ["Bangun lebih pagi", 132, 1026, 218, 5.23, 0.9],
+    ["Belajar bahasa baru", 23, 1528, 301, 1.46, 0.92],
+    ["Lebih fokus kerja", 541, 1692, 218, 6.05, 1],
+    ["Lari 5 kilo", 520, 504, 285, 5, 0.86],
+    ["Punya usaha sendiri", 529, 1090, 283, 3.28, 0.92],
+    ["Masak sendiri", 56, 546, 270, 5.08, 1.01],
+    ["Lebih banyak relasi", 82, 1785, 215, 3.77, 1.1],
+  ] as const
+).map(([teks, x, y, v, fase, skala], i) => ({ teks, no: i + 1, x, y, v, fase, skala }));
 
 /** Waktu jatuh kertas: normal, lalu nyaris berhenti di jeda setelah "2027". */
 const waktuKertas = buatJarak((t) => campur(1, 0.05, ramp(t, BEAT.beku, BEAT.beku + 0.55, E.sinus)), 8);
@@ -326,7 +322,9 @@ const CORETAN = BARIS_Y.flatMap((y, b) => {
   let k = 0;
   const batas = [900, 780, 930, 700][b];
   while (x < batas) {
-    const n = 3 + Math.floor(random(`cn${b}-${k}`) * 4);
+    // kata terakhir dipendekkan supaya tidak melewati ujung garis
+    const n = Math.min(3 + Math.floor(random(`cn${b}-${k}`) * 4), Math.floor((926 - x) / 27));
+    if (n < 2) break;
     let d = "";
     const langkah = n * 12;
     for (let i = 0; i <= langkah; i++) {
